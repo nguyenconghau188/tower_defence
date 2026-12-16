@@ -64,12 +64,12 @@ export function getEnemyName(type: EnemyType): string {
 
 export const TOWER_ROLES: Readonly<Record<TowerType, string>> = Object.freeze({
   gatling: 'Bắn nhanh cả trên không và mặt đất. Tự ưu tiên Bọ chớp.',
-  tank: 'Pháo nổ lan diện rộng (2×2), triển khai 1s.',
+  tank: 'Pháo nổ lan diện rộng (2×2), triển khai 5s.',
   missile: 'Ưu tiên quái bay, bắn được mục tiêu mặt đất, xuyên 90% giáp.',
   pulse: 'Phun tuyết hình quạt 75°, làm chậm quái mặt đất.',
   railgun: 'Tia điện từ xuyên thẳng hàng dài, xuyên 95% giáp.',
   flame: 'Phun lửa hình nón, gây cháy theo thời gian.',
-  laser: 'Khóa mục tiêu mặt đất, sát thương tăng dần.',
+  laser: 'Giữ tia tăng sát thương. Làm chậm quái bay, gây ×2 sát thương lên boss bay.',
 });
 
 export function getTowerRole(type: TowerType): string {
@@ -168,7 +168,7 @@ export const UI_TEXTS = Object.freeze({
   instructions: Object.freeze([
     'Chọn loại tháp ở bảng xây dựng rồi nhấp chuột trái vào ô đất trống trên bản đồ.',
     'Nhấn "Bắt đầu đợt" để quái vật bắt đầu tiến vào đường đi.',
-    'Nhấp vào tháp đã xây để xem chỉ số, nâng cấp (tối đa cấp 3) hoặc bán hoàn tiền.',
+    'Nhấp vào tháp đã xây để xem chỉ số, nâng cấp (tối đa cấp 4) hoặc bán hoàn tiền.',
     'Cuộn chuột trên bản đồ để phóng to / thu nhỏ góc nhìn.',
     'Sử dụng Tạm dừng hoặc 1× / 2× để kiểm soát nhịp độ trận đấu.',
   ]),

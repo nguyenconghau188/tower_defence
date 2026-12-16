@@ -1,4 +1,4 @@
-import type { EnemyType, TowerType } from './types';
+import type { EnemyType, Priority, TowerType } from './types';
 
 interface Matchup {
   strong: readonly EnemyType[];
@@ -13,8 +13,11 @@ export const matchups:Record<TowerType,Matchup>={
   missile:{strong:['wasp','armored'],weak:['swarm','runner'],air:true},
   flame:{strong:['swarm','regenerator'],weak:['armored','beast'],air:false},
   railgun:{strong:['armored','electricResistant'],weak:['swarm','runner'],air:false},
-  laser:{strong:['beast','regenerator'],weak:['swarm','splitter'],air:false},
+  laser:{strong:['beast','regenerator'],weak:['swarm','splitter'],air:true},
 };
+export function defaultPriority(type?:TowerType):Priority {
+  return type==='laser'||type==='missile' ? 'air' : 'first';
+}
 export const bonusPercent=35, penaltyPercent=25;
 export function matchupFactor(type:TowerType|undefined,enemy:EnemyType){
   if(enemy==='flash' && type!=='gatling') return 0;

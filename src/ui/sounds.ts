@@ -1,6 +1,6 @@
 import type { TowerType } from '../sim/types';
 
-type Cue = TowerType | 'blast' | 'hit' | 'build' | 'upgrade' | 'sell' | 'select' | 'deny'
+type Cue = TowerType | 'nuclear' | 'blast' | 'hit' | 'build' | 'upgrade' | 'sell' | 'select' | 'deny'
   | 'warning' | 'start' | 'clear' | 'escaped' | 'won' | 'lost' | 'ready';
 
 // Mono sound design. Layers share a short attack and ease to zero to avoid clicks.
@@ -17,6 +17,7 @@ const recipes: Record<Cue, Layer[]> = {
   railgun: [[0,.17,1800,140,.29,'metal'],[.02,.25,370,62,.38],[0,.13,0,0,.25,'hiss']],
   flame: [[0,.26,0,0,.46,'rumble'],[0,.22,0,0,.21,'hiss'],[0,.21,92,57,.13,'buzz']],
   laser: [[0,.175,1180,855,.142,'buzz'],[.018,.17,1760,1280,.074]],
+  nuclear: [[0,.13,0,0,.38,'hiss'],[0,.82,182,36,.61],[.04,1.95,0,0,.73,'rumble'],[.28,1.18,82,31,.32]],
   blast: [[0,.42,0,0,.57,'rumble'],[0,.37,126,46,.40],[0,.081,0,0,.22,'hiss']],
   hit: [[0,.105,382,107,.17,'buzz'],[0,.065,0,0,.13,'hiss']],
   build: [[0,.16,240,84,.31,'metal'],[0,.11,0,0,.21,'rumble'],[.074,.18,580,780,.20]],

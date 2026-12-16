@@ -1,35 +1,32 @@
+import {finish,towerTrim} from './towerFinish';
 import { towerLayout } from './towerLayout';
-import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import type { Material } from '@babylonjs/core/Materials/material';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { TowerSnapshot } from '../sim/types';
 import { Plates } from './plates';
 
-const ink='#0a1525', iron='#29394d', steel='#607992', silver='#c1d4e2', white='#eefaff';
-const gold='#ffb330', ice='#4ef5ff', horizontal=Math.PI/2;
-const trim = {
-  gatling:gold, tank:'#23deb6', missile:'#ff493d', pulse:ice,
-  railgun:'#478bff', flame:'#ff7619', laser:'#f541a9'
-};
+const {rubber:ink, graphite:iron, steel, silver, edge:white, sensor:ice}=finish;
+const gold='#ffad45', horizontal=Math.PI/2;
 
 function footing(p:Plates, color:string, level:number) {
   p.plate(0,.045,0,.96,.11,.96,ink);
   p.plate(0,.14,0,.86,.15,.86,steel,0,.81);
   p.drum(0,.235,0,.72,.10,ink);
   p.drum(0,.31,0,.64,.055,color);
-  p.drum(0,.44,0,.64,.21,iron,0,.73);
+  p.drum(0,.44,0,.64,.21,steel,0,.73);
   p.drum(0,.56,0,.56,.06,silver);
   for (const side of [-1,1]) {
     for (const z of [-.32,.32]) {
-      p.plate(side*.33,.18,z,.21,.22,.27,iron,0,.76);
+      p.plate(side*.33,.18,z,.21,.22,.27,steel,0,.76);
       p.plate(side*.33,.30,z,.15,.04,.14,steel);
-      p.plate(side*.33,.323,z,.115,.015,.07,gold);
+      p.plate(side*.33,.323,z,.132,.021,.084,color);
     }
     for (let i=0;i<level;i++) p.plate((i-(level-1)*.5)*.12,.174,side*.398,.078,.07,.046,white);
   }
 }
 
 function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, level:TowerSnapshot['level']) {
-  const color=trim[type];
+  const {paint:color}=towerTrim(level);
   const sides=[-1,1];
   switch(type) {
     case 'missile': {
@@ -39,15 +36,15 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
         p.plate(0,.015,0,.73,.20,.42,iron);
         for(const side of sides) p.plate(side*.29,.105,-.058,.15,.23,.35,steel,tilt);
         for(const x of layout.xs) {
-          p.plate(x,.18,0,.414,.42,.78,color,tilt);
-          p.plate(x,.28,-.095,.421,.27,.23,silver,tilt);
-          p.plate(x,.40,.316,.385,.373,.07,iron,tilt);
+          p.plate(x,.18,0,.414,.42,.78,silver,tilt);
+          p.plate(x,.28,-.095,.431,.36,.12,color,tilt);
+          p.plate(x,.40,.316,.405,.393,.076,color,tilt);
           p.drum(x,.415,.352,.305,.08,ink,horizontal+tilt);
           p.drum(x,layout.y,layout.z,.184,.063,gold,horizontal+tilt,.42);
         }
       } else if(tier===2) {
         for(const x of layout.xs) {
-          p.plate(x,.391,-.15,.34,.11,.46,iron,tilt);
+          p.plate(x,.391,-.15,.34,.11,.46,steel,tilt);
           for(const k of [-1,0,1]) p.plate(x,.445+.06*k,-.185+.09*k,.27,.04,.054,color,tilt);
         }
         if(level===2) for(const side of sides) {
@@ -63,31 +60,55 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
       break;
     }
     case 'pulse': {
-      const crystal=(x:number,z:number,y:number,d:number,h:number)=>{
-        p.drum(x,y+h*.32,z,d,h*.64,ice,0,.86,6);
-        p.drum(x,y+h*.82,z,d*.86,h*.36,white,0,.025,6);
-      };
-      if(tier===1) {
-        p.drum(0,.07,0,.77,.23,iron,0,.82,8);
-        p.drum(0,.202,0,.68,.071,silver,0,.87,8);
-        p.drum(0,.253,0,.52,.062,'#188adc',0,1,8);
-        crystal(0,0,.27,.36,.72);
-      } else {
-        for(const s of sides) {
-          if(tier===2) crystal(.26*s,.035,.18,.193,.49);
-          else crystal(0,s*.246,.19,.18,.38);
+      const blue='#148af0', frost='#bcfbff', navy='#103453';
+      const {y,z}=towerLayout('pulse',level);
+      if(tier===1){
+        // Recessed hexagonal ice core with a bright crown above a silver collar.
+        p.drum(0,.045,-.04,.77,.2,iron,0,.86,12);
+        p.drum(0,.122,-.04,.76,.075,color,0,1,12);
+        p.drum(0,.193,-.04,.738,.08,silver,0,.88,12);
+        p.drum(0,.245,-.088,.55,.09,navy,0,1,12);
+        p.drum(0,.294,-.088,.49,.038,ice,0,1,12);
+        p.drum(0,.326,-.088,.436,.055,steel,0,.91,12);
+        p.drum(0,.396,-.088,.297,.095,blue,0,1.25,6);
+        p.drum(0,.529,-.088,.371,.171,'#37cbff',0,.86,6);
+        p.drum(0,.684,-.088,.319,.139,frost,0,.16,6);
+        // A short flared outlet with a cold slit facing along the local Z axis.
+        p.plate(0,y,.31,.38,.245,.38,steel);
+        p.plate(0,y,.432,.435,.288,.095,color);
+        p.plate(0,y,z-.066,.5,.276,.123,silver);
+        p.plate(0,y,z,.43,.206,.035,navy);
+        p.plate(0,y,z+.02,.347,.095,.019,ice);
+        for(const side of sides) p.plate(side*.105,y,z+.031,.023,.14,.02,steel);
+      }else if(tier===2){
+        for(const side of sides){
+          const x=side*.335;
+          p.drum(x,.19,-.044,.208,.48,steel,0,1,8);
+          p.drum(x,.306,-.044,.218,.185,blue,0,1,8);
+          p.drum(x,.38,-.044,.226,.063,color,0,1,8);
+          p.drum(x,.45,-.044,.223,.082,silver,0,.76,8);
+          p.drum(x,.498,-.044,.116,.021,ice,0,1,8);
+        }
+      }else{
+        for(const side of sides){
+          const x=side*.25;
+          p.plate(x,.301,-.305,.156,.5,.176,silver,-.36,.8);
+          p.plate(x,.463,-.367,.163,.078,.178,color,-.36);
+          p.plate(x,.551,-.395,.103,.105,.104,ice,-.36,.54);
+          p.plate(side*.252,y,.32,.097,.166,.31,iron);
+          p.plate(side*.252,y+.088,.32,.061,.036,.243,ice);
         }
       }
       break;
     }
     case 'railgun':
       if(tier===1) {
-        p.plate(0,.11,-.13,.62,.35,.62,iron,0,.85);
+        p.plate(0,.11,-.13,.62,.35,.62,steel,0,.85);
         p.plate(0,.31,-.19,.32,.08,.39,color);
         for(const side of sides) {
           const x=side*.174;
           p.plate(x,.14,.30,.173,.22,.84,steel);
-          p.plate(x,.255,.33,.124,.037,.72,ink);
+          p.plate(x,.255,.33,.124,.037,.72,silver);
           p.plate(x,.281,.33,.055,.028,.66,ice);
           p.plate(x,.145,.654,.21,.253,.18,color);
           p.plate(x,.14,.751,.117,.115,.024,white);
@@ -113,10 +134,10 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
         p.drum(0,.11,.81,.17,.04,gold,horizontal);
         for(const side of sides) {
           const x=side*.26;
-          p.drum(x,.14,-.22,.335,.52,color,0,1,12);
-          for(const y of [-.07,.32]) p.drum(x,y,-.22,.355,.069,iron);
-          p.drum(x,.43,-.22,.30,.09,silver,0,.64);
-          p.drum(x,.51,-.22,.148,.095,ink);
+          p.drum(x,.14,-.22,.335,.52,silver,0,1,12);
+          for(const y of [-.07,.32]) p.drum(x,y,-.22,.355,.069,color);
+          p.drum(x,.43,-.22,.30,.09,steel,0,.64);
+          p.drum(x,.51,-.22,.148,.095,gold);
         }
       } else if(tier===2) {
         for(const x of sides) {
@@ -138,11 +159,11 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
         p.drum(0,.15,.16,.448,.62,silver,horizontal);
         for(const z of [.014,.235,.43]) p.drum(0,.15,z,.49,.073,ink,horizontal);
         p.drum(0,.15,.51,.41,.12,color,horizontal,.83);
-        p.drum(0,.15,.61,.31,.135,'#ffabe1',horizontal,.61,8);
+        p.drum(0,.15,.61,.31,.135,'#ff65b9',horizontal,.61,8);
         p.drum(0,.15,.69,.175,.077,white,horizontal,.45);
         p.plate(0,.397,.105,.14,.05,.52,color);
         for(const side of sides) for(const z of [-.34,-.20,-.06]) {
-          p.plate(side*.288,.17,z,.205,.45,.081,steel,-.39,.64);
+          p.plate(side*.288,.17,z,.205,.45,.081,silver,-.39,.64);
         }
       } else if(tier===2) {
         for(const x of sides) {
@@ -151,8 +172,8 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
         }
       } else {
         for(const x of sides) {
-          p.drum(x*.178,.416,-.18,.179,.509,color,horizontal);
-          p.drum(x*.178,.416,-.39,.207,.13,ink,horizontal);
+          p.drum(x*.178,.416,-.18,.179,.509,silver,horizontal);
+          p.drum(x*.178,.416,-.39,.207,.13,color,horizontal);
           p.drum(x*.178,.416,.07,.194,.109,silver,horizontal);
         }
         p.plate(0,.47,-.28,.081,.37,.125,steel,-.47);
@@ -161,23 +182,26 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
     case 'tank':
       for(const side of sides) {
         if(tier===2) {
-          p.plate(side*.43,.285,-.09,.15,.205,.665,silver,0,.78);
+          p.plate(side*.462,.317,-.086,.163,.21,.62,iron,0,.84);
+          p.plate(side*.459,.422,-.086,.151,.072,.56,silver,0,.74);
+          p.plate(side*.47,.46,-.089,.082,.029,.41,color);
         } else {
-          p.plate(side*.318,.406,-.155,.118,.074,.48,color);
+          p.plate(side*.316,.46,-.23,.128,.139,.41,steel,0,.87);
+          p.plate(side*.316,.536,-.235,.096,.035,.328,color);
         }
       }
       break;
   }
 }
 
-export function createOutpostTower(tower:TowerSnapshot, root:TransformNode, modules:TransformNode, surface:StandardMaterial) {
+export function createOutpostTower(tower:TowerSnapshot, root:TransformNode, modules:TransformNode, surface:Material) {
   const {towerType:type,id,level}=tower;
   if(type!=='tank') {
     const base=new Plates();
-    footing(base,trim[type],level);
+    footing(base,towerTrim(level).paint,level);
     base.mount('foundation-'+id,root,surface);
   }
-  for(let tier=type==='tank'?2:1;tier<=level;tier++) {
+  for(let tier=type==='tank'?2:1;tier<=Math.min(3,level);tier++) {
     const assembly=new Plates();
     buildAssembly(assembly,type,tier,level);
     const name = type === 'tank' ? (tier === 2 ? 'reactive-armor' : 'auxiliary-launcher') : type;

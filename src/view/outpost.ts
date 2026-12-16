@@ -1,3 +1,5 @@
+import {greenhouseBeds,waspNest} from '../data/greenhouse';
+import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial';
 import { crashedShuttle } from './wreck';
 import { createPath, LANE_OFFSET } from '../sim/path';
 import { roadSurface } from './road';
@@ -13,6 +15,7 @@ import { cellToWorld } from '../sim/grid';
 // Bake the scenery into a single vertex-coloured mesh, with no picking or per-frame work.
 export function createOutpost(scene: Scene, config: GameConfig) {
   const pieces: Mesh[] = [];
+  let roof:Mesh|undefined;
   const paint = (m: Mesh, x:number, y:number, z:number, hex:string) => {
     const {r,g,b} = Color3.FromHexString(hex);
     const colors = [];
@@ -49,7 +52,9 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     '#b7613b':'#416989','#813926':'#37436a','#984628':'#43567c','#bd6845':'#567fa1',
     '#e5915b':'#7ab4c8','#ce7746':'#4b91ac'
   };
-  const deposits=new Set(blockedCells.map(c=>c.x+','+c.z));
+  const structures=config.stage===6?[...greenhouseBeds,waspNest]:[];
+  const ridges=blockedCells.filter(cell=>!structures.some(b=>b.x===cell.x && b.z===cell.z));
+  const deposits=new Set(ridges.map(c=>c.x+','+c.z));
   const ridge=new Mesh('martian-ridges',scene);
   const positions:number[]=[],colors:number[]=[],indices:number[]=[],normals:number[]=[];
   type Point=[number,number,number];
@@ -57,10 +62,10 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     const index=positions.length/3;
     positions.push(...a,...b,...c);
     indices.push(index,index+1,index+2);
-    const tint=Color3.FromHexString(station ? lunar[hex]??hex : canyon ? basalt[hex]??hex : hex);
+    const tint=Color3.FromHexString(station || config.stage===6 || config.stage===7 ? lunar[hex]??hex : canyon ? basalt[hex]??hex : hex);
     for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b,1);
   }
-  blockedCells.forEach((cell,i)=>{
+  ridges.forEach((cell,i)=>{
     const {x,z}=cellToWorld(config.grid,cell);
     const neighbours=(dx:number,dz:number)=>deposits.has((cell.x+dx)+','+(cell.z+dz));
     const high=.59+.57*(.5+.5*Math.sin(i*4.3+1.5));
@@ -139,6 +144,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
   relief.uvs=new Float32Array(positions.length/3*2);
   relief.applyToMesh(ridge);
   pieces.push(ridge);
+  for(const b of structures) deposits.add(b.x+','+b.z);
   const road = new Set(config.grid.pathCells.map(c=>c.x+','+c.z));
   for(let col=0;col<width;col++) for(let row=0;row<depth;row++) {
     const key=col+','+row;
@@ -151,7 +157,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       const d=(.135+.035*Math.cos(seed))*(1-i*.27);
       const ox=x+i*.098,oz=z+Math.sin(seed+i)*.07;
       spire(ox-.02,-.017,oz,d*1.45,.004,d*1.45,'#56281e').scaling.z=.67;
-      spire(ox,-.012,oz,d,d*.66,d*.57,station ? '#77738b' : i===0?'#843d29':'#bc6541').rotation.y=seed+i;
+      spire(ox,-.012,oz,d,d*.66,d*.57,station || config.stage===6 || config.stage===7 ? '#77738b' : i===0?'#843d29':'#bc6541').rotation.y=seed+i;
     }
   }
   const path=config.path;
@@ -211,7 +217,58 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     spire(x+.34,.97,z,.01,.52,.6,'#0bc3e8');
     spire(x+.34,1.37,z,.6,.28,.01,'#c0ffff');
   }
-  if(station){
+  if(config.stage===7){
+    // Dish, receiver and antenna mast on three blocked ridges.
+    for(const [x,z] of [[2,2.5],[21.5,2.5],[19.5,12.5]]){
+      spire(x,1,z,.92,.32,.71,'#233c55');
+      spire(x,1.3,z,.36,.52,.24,'#728b9c');
+      spire(x,1.68,z,.38,.5,1.9,'#c6dae6');
+      spire(x,1.94,z,1.66,.055,1.72,'#719bac');
+      spire(x,1.99,z,1.26,.045,1.32,'#acc8d8');
+      spire(x,2.24,z,.08,.54,.05,'#293843');
+      spire(x,2.53,z,.2,.15,.14,'#ffad48');
+      for(const sign of [-1,1]){
+        box(x+sign*.36,2.19,z,.05,.88,.05,'#edfaff').rotation.z=sign*.94;
+        box(x+sign*.47,1.18,z,.36,.08,.26,'#63ebff');
+      }
+    }
+  } else if(config.stage===6){
+    // Grow lights, planter trays and tomato vines under a glazed barrel vault.
+    const x=14,z=7;
+    box(x,.13,z,4,.26,2,'#172f43');
+    box(x,.29,z,3.95,.09,1.97,'#4ee7d9');
+    for(const side of [-1,1]){
+      box(x,.39,z+side*.45,3.88,.15,.79,'#214438');
+      for(let i=0;i<8;i++){
+        const u=x-1.72+i*.49,v=z+side*.46;
+        spire(u,.61,v,.32,.36,.43,i%2?'#52b639':'#82cb31');
+        spire(u,.82,v,.37,.28,.1,'#c2ea48');
+        spire(u+.13,.76,v-.12,.16,.16,.13,'#ff5023');
+      }
+      box(x,.66,z+side*.94,4,.08,.07,'#9cefff');
+    }
+    const panes:Mesh[]=[];
+    for(let i=0;i<8;i++){
+      const angle=(i-3.5)*Math.PI/8;
+      const y=.68+.91*Math.cos(angle),v=z+.91*Math.sin(angle);
+      const pane=CreateBox('greenhouse-pane',{width:3.96,height:.015,depth:.37},scene);
+      pane.position.set(x,y,v);
+      pane.rotation.x=angle;
+      panes.push(pane);
+      for(let rib=0;rib<=4;rib++){
+        box(x-1.96+rib*.98,y,v,.065,.065,.39,'#daf5ff').rotation.x=angle;
+      }
+    }
+    box(x,1.61,z,4,.07,.09,'#84fff7');
+    roof=Mesh.MergeMeshes(panes,true,true)!;
+    const glass=new StandardMaterial('greenhouse-glass',scene);
+    glass.diffuseColor.set(.24,.86,.94);
+    glass.emissiveColor.set(.03,.28,.35);
+    glass.alpha=.32;
+    roof.material=glass;
+    roof.isPickable=false;
+    roof.freezeWorldMatrix();
+  } else if(station){
     // Pressure vessels and observation bands along the quarantine perimeter.
     for(const [x,z] of [[1,1],[8,12.9],[17.4,12.85],[23,12.9]]){
       spire(x,.48,z,1.87,1.05,1.74,'#262d46');
@@ -268,6 +325,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
   }
   const mesh=Mesh.MergeMeshes(pieces,true,true)!;
   mesh.name='outpost';
+  if(roof) mesh.onDisposeObservable.addOnce(()=>roof?.dispose(false,true));
   mesh.isPickable=false;
   mesh.freezeWorldMatrix();
   return mesh;

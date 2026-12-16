@@ -68,3 +68,34 @@ it('awards early calls only between waves and never twice',()=>{
   expect(sim.snapshot().money).toBe(1020);
   expect(earlyReward(300)).toBe(0);
 });
+
+it('strikes ground, air and bosses once, except flash bugs, with a 90s cooldown',()=>{
+  const sim=createSimulation({...config,waves:[{spawns:[
+    {enemyType:'beast',atTick:0},{enemyType:'wasp',atTick:0},
+    {enemyType:'beast',boss:'lord',atTick:0},{enemyType:'flash',atTick:0}
+  ]}]},1);
+  sim.dispatch({type:'StartWave',requestId:'start'});
+  sim.step();
+  sim.dispatch({type:'UseAbility',requestId:'a',ability:'nuclear',cell:{x:0,z:3}});
+  sim.dispatch({type:'UseAbility',requestId:'b',ability:'nuclear',cell:{x:0,z:3}});
+  expect(sim.step().at(-1)).toMatchObject({accepted:false,reason:'LOCKED'});
+  expect(sim.snapshot().abilities!.nuclear-sim.snapshot().tick).toBe(90*30);
+  sim.step();
+  expect(sim.snapshot().enemies).toHaveLength(4);
+  for(const e of sim.snapshot().enemies)
+    expect(e.hp/e.maxHp).toBeCloseTo(e.boss ? .85 : e.enemyType==='flash' ? 1 : .4);
+});
+
+it('rejects invalid strike cells and leaves enemies outside the three-tile radius untouched',()=>{
+  const sim=createSimulation({...config,waves:[{spawns:[{enemyType:'beast',atTick:0}]}]},1);
+  sim.dispatch({type:'StartWave',requestId:'start'});
+  sim.step();
+  sim.dispatch({type:'UseAbility',requestId:'a',ability:'nuclear',cell:{x:-1,z:3}});
+  expect(sim.step().at(-1)).toMatchObject({accepted:false,reason:'OUT_OF_BOUNDS'});
+  expect(sim.snapshot().abilities?.nuclear).toBe(0);
+  sim.dispatch({type:'UseAbility',requestId:'b',ability:'nuclear',cell:{x:4,z:3}});
+  expect(sim.step().at(-1)).toMatchObject({accepted:true});
+  const e=sim.snapshot().enemies[0];
+  expect(e.hp).toBe(e.maxHp);
+  expect(sim.snapshot().strikeCenter).toEqual({x:4.5,z:3.5});
+});

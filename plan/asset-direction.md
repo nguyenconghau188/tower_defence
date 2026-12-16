@@ -1,69 +1,29 @@
-# Định hướng và lựa chọn model
+# Định hướng đồ hoạ · Chiến dịch Bình Minh
 
-> Trạng thái: đã được người dùng giao quyền tự chọn model miễn phí. Đây là lựa chọn nguồn và chỉ đạo mỹ thuật, chưa phải xác nhận model đã tải, xem trong engine hoặc đạt chất lượng cuối.
+[Trở về kế hoạch](README.md) · [Quy trình thử](code-power-implementation.md)
 
-## 1. Ràng buộc đã chốt
+## Hình ảnh cần giữ
 
-- Chỉ dùng asset miễn phí với quyền sử dụng phù hợp. Không mua, không đăng ký gói trả phí.
-- 3D cách điệu nhưng có chất quân sự/sinh học nghiêm túc; không chọn kiểu cute chỉ vì dễ tìm.
-- Gợi cảm giác StarCraft: bên thủ công nghiệp hạng nặng, bên địch sinh học bầy đàn. Không sao chép đơn vị nhận diện, tên, logo, model hoặc âm thanh StarCraft.
-- Có quyền tự chọn asset trong các ràng buộc này; nếu không tìm được model miễn phí đạt chuẩn thì báo thiếu, không lặng lẽ hạ chuẩn hay dùng tài sản không rõ quyền.
+- Màn chọn hồ sơ nhìn từ ghế lái tàu Bình Minh ra Sao Hỏa. [Ảnh nền buồng lái](../src/ui/cockpit.png) tạo bằng OpenAI ImageGen cho dự án. Bảng hồ sơ, PLAY và tiến độ tải khớp với mặt kính nghiêng giữa hai cụm điều khiển. Dùng nền đen, nét xanh mảnh, radar bên trái và sơ đồ tàu bên phải. Ẩn radar khi màn hình hẹp.
+- Khoa học viễn tưởng nhìn từ trên cao. Nền không gian nhìn về Trái Đất, bề mặt Sao Hỏa màu đất đỏ, đá như đỉnh núi, đường bê tông ghép tấm. Phobos, lõi tàu và Mặt Trăng có bối cảnh riêng.
+- Lối quái vào có dấu đỏ, mục tiêu phòng thủ màu xanh. Đọc được đường mặt đất, chỗ thắt và đường bay nét đứt khi thu nhỏ. Màn 05 cần thấy rõ vị trí xe cuối và hang đang hoạt động. Màn 06 có một đường xoắn ốc trên nền Mặt Trăng. Hai luống cà chua dưới mái kính trong suốt nằm ở tâm. Giữ đường bay nét đứt từ tổ ong bên phải tới cổng xanh. Màn 07 có ba chảo ăng-ten, vòng vàng nét đứt ở cửa ra đường hầm và [cảnh kết Selene](../src/ui/selene.png) tạo bằng OpenAI ImageGen.
+- Thân trụ bằng kim loại xám bạc, viền đỏ ở cấp 1–3 và chuyển sang cam ở cấp 4 trên cả 7 loại trụ. Xe tăng thấp với hai dải xích tách mắt và bánh dẫn. Trụ băng có lõi tinh thể xanh, đầu phun dẹt và hai bình làm lạnh từ cấp 2. Quái tối hơn nền đường. Giữ tương phản cho thanh máu, giáp, vòng chọn trụ và vùng ngắm.
+- Bảng điều khiển nền xanh đậm, điểm nhấn xanh ngọc. Thanh % trên mỗi trụ đang xây hoặc nâng. Khi hoàn thành cấp 4, dấu ★ + nhắc chọn nhánh đến khi người chơi chọn xong.
 
-## 2. Lựa chọn hiện tại
+## Sửa model và hiệu ứng
 
-### Tháp: dựng module riêng — hướng chính
+| Thành phần | Điểm vào | Kiểm tra trực quan |
+| --- | --- | --- |
+| Hình dáng và bề mặt | [towerView](../src/view/towerView.ts), [towerFinish](../src/view/towerFinish.ts), [tankView](../src/view/tankView.ts), [gatlingView](../src/view/gatlingView.ts) | Đọc được loại trụ khi đặt sát nhau. Thử xoay ở mọi cấp |
+| Vị trí đầu nòng | [towerLayout](../src/view/towerLayout.ts), [weaponEffects](../src/view/weaponEffects.ts) | Gatling, xe tăng và tên lửa giữ bố cục đôi từ cấp 3 sang 4. Hiệu ứng xuất phát đúng đầu nòng |
+| Đạn và khói | [exhaust](../src/view/exhaust.ts), [fieldEffects](../src/view/fieldEffects.ts) | Đạn Gatling có vệt ngắn, đạn xe tăng bay thẳng, tên lửa lượn theo mục tiêu và có khói |
+| Băng và lửa | [frostSpray](../src/view/frostSpray.ts), [weaponEffects](../src/view/weaponEffects.ts) | Bụi tuyết mịn trộn sương, vùng phun 75°. Lửa liền mạch. Tránh che quái hoặc thanh tiến độ |
+| Quái và hướng dẫn | [creatureView](../src/view/creatureView.ts), [towerPreview](../src/view/towerPreview.ts) | Kiểm tra chuyển động, tạm dừng, đổi model trong popup, đóng mở lại và đổi màn |
 
-Không phụ thuộc bộ tháp có sẵn. Dùng hình khối/mesh riêng cho chân đế, giáp, đầu xoay và vũ khí; phát triển từ prototype thành model có chi tiết phù hợp.
+Kiểm tra trên bản đồ ở kích thước chơi thực tế trước khi chốt chi tiết từ mô hình xem gần. Hình ảnh minh hoạ không quyết định phạm vi sát thương. Chẳng hạn, vòng Hạt nhân cần chiếu từ cùng tâm ô và bán kính 3 ô với mô phỏng. [Hiệu ứng nổ](../src/view/nuclearBurst.ts) gồm sóng xung kích, mây nấm và rung bản đồ theo thời gian trận đấu. Chế độ giảm chuyển động tắt rung và ánh chớp toàn màn chơi.
 
-- Gatling: chân đế rộng, cụm nhiều nòng, hộp tiếp đạn, giáp nghiêng.
-- Xe tăng công thành (thay tháp pháo): thân bánh xích nặng, giáp nghiêng, tháp pháo xoay, nòng dài có cơ cấu giật, chân chống triển khai. Đã chốt tạo hình/cơ cấu biến hình gợi Siege Tank nhưng thiết kế riêng, không sao chép model gốc. Đặt cố định như mọi tháp khác, không có animation di chuyển. Đề xuất biến hình lúc xây: hạ thân, mở chân chống/giáp, nâng hoặc duỗi cụm pháo; cần tách các mesh và pivot tương ứng. Không mặc định có hai chế độ chiến đấu hoặc nút chuyển chế độ.
-- Tên lửa: hai cụm ống phóng, đầu cảm biến, giáp bảo vệ.
-- Tháp xung: cuộn phát, tụ điện, vòng giáp; không dùng quả cầu neon làm toàn bộ ngoại hình.
-- Màu chủ đạo đề xuất: xanh thép/xám than, kim loại tối, điểm nhấn vàng cảnh báo và đèn xanh lạnh tiết chế.
-- Cấp nâng cấp thêm module/giáp/cụm vũ khí, không chỉ phóng to model.
-- Quy mô đã tăng lên 7 tháp. Ba thiết kế bổ sung đề xuất: Railgun nòng ray kép và tụ điện; tháp phun lửa có bình nhiên liệu/đầu phun; laser có bộ quang học và tản nhiệt. Giữ hình dáng khác nhau ở góc camera chơi.
+## Tài nguyên và truy xuất nguồn
 
-### Quái: chọn Quaternius Ultimate Monsters làm bộ nguồn thử đầu tiên
-
-- Nguồn: https://quaternius.com/packs/ultimatemonsters.html
-- Trang giới thiệu ghi 50 model có animation, giấy phép CC0, hỗ trợ FBX/OBJ/Blend và liệt kê glTF.
-- Đây là bộ nguồn để sàng lọc, không có nghĩa cả 50 model đều hợp game hoặc đã chọn được 4 file cụ thể.
-- Ưu tiên sinh vật có dáng thấp, chân/móng, vỏ giáp và chuyển động phù hợp chạy theo tuyến; loại humanoid dễ thương, hình khối mềm quá mức hoặc fantasy không phù hợp.
-- Đề xuất bảng màu vỏ tím than/nâu đen, thịt đỏ nâu, điểm sáng hổ phách hoặc xanh axit rất hạn chế. Chỉnh material không đủ nếu hình dáng gốc không đạt.
-- Cần mở file và kiểm tra clip animation thực tế trước khi gán đủ 7 vai trò đề xuất: bầy nhỏ, săn đuổi, chiến thú, cự thú bọc giáp, tái sinh, kháng điện và phân bào. Bộ nguồn chưa được xác nhận đủ 7 model đạt chuẩn.
-- Các loại đặc biệt cần hình dáng hoặc bộ phận nhận diện riêng, không chỉ đổi màu. Có thể tái sử dụng rig để giảm công nếu phù hợp; con sinh từ phân bào dùng lại model bầy nhỏ, không thêm loại thứ 8.
-- Nếu không đủ ứng viên đạt hình dáng mong muốn, tiếp tục tìm nguồn CC0/CC-BY phù hợp; không chốt bộ này bằng mọi giá.
-
-### Đạo cụ: Quaternius Sci-Fi Essentials Kit Standard miễn phí
-
-- Nguồn: https://quaternius.com/packs/scifiessentialskit.html
-- Trang xác nhận CC0 và có phiên bản Standard miễn phí; Pro/Source là các cấp khác, không dùng nếu yêu cầu trả phí.
-- Chỉ chọn đạo cụ thực sự có trong bản miễn phí sau kiểm tra archive. Không mặc định toàn bộ 65 model quảng bá đều nằm trong Standard.
-- Dùng cho thùng hàng, thiết bị và chi tiết tiền đồn nếu hợp; không dùng robot của bộ này thay phe quái sinh học.
-- Nguồn dự phòng cho bối cảnh: https://kenney.nl/assets/space-kit — trang ghi 150 file 3D, CC0.
-
-### Không ưu tiên
-
-- Quaternius Animated Alien Pack: quyền sử dụng phù hợp nhưng tác giả mô tả là cute; không chọn làm bộ quái chính cho hướng mỹ thuật này.
-- Model rip hoặc fan recreation của đơn vị StarCraft mà quyền sử dụng không rõ.
-- Model AI có hình đẹp nhưng mesh lỗi, thiếu quyền xuất/sử dụng hoặc không có khả năng animation phù hợp.
-
-## 3. Cổng duyệt trước khi tích hợp hàng loạt
-
-1. Kiểm tra file giấy phép trong gói, lưu URL/tác giả/phiên bản/ngày tải và ghi công khi được yêu cầu.
-2. Chọn một tháp mẫu tự dựng và một sinh vật mẫu; xuất/chuẩn hóa GLB khi cần.
-3. Xem ở đúng camera góc chéo cố định: hình dáng rõ, hai phe tương phản và không có chất đồ chơi/cute ngoài ý muốn.
-4. Kiểm tra scale, trục hướng, pivot, vật liệu, rig và clip chạy/chết; không coi nhãn Animated là bảo đảm có mọi clip cần thiết.
-5. Benchmark nhiều bản sao sinh vật trong trình duyệt cùng tháp và hiệu ứng; quyết định ngân sách polygon, bone, vật liệu và texture từ số đo.
-6. Chỉ sau đó chọn đủ model cho bảy vai trò. Lưu manifest nguồn asset khi thực sự tải/tích hợp, không tạo thông tin giấy phép giả định.
-
-## 4. Vai trò AI
-
-Gemini/công cụ tạo ảnh có thể hỗ trợ concept nếu người dùng yêu cầu tạo ảnh. Ảnh render không phải mesh 3D. Chưa dùng công cụ image-to-3D làm nguồn model chính và chưa tạo ảnh trong giai đoạn này.
-
-## 5. Việc tiếp theo khi triển khai
-
-- Tải đúng bản miễn phí và kiểm tra file/giấy phép thực tế.
-- Lập danh sách file model được chọn và animation tương ứng.
-- Đưa hai mẫu vào scene thử, ghi kết quả mỹ thuật và hiệu năng.
-- Báo rõ nếu bộ quái miễn phí không đạt phong cách thay vì dùng cho đủ số lượng.
+- Model Shell Bug của br-n518 có bản chạy [shellbug-refined.glb](../public/assets/creatures/shellbug-refined.glb). [Manifest](../assets/manifest.json) ghi nguồn, phiên bản, mã băm và giấy phép CC0. [Tệp nguồn](../assets/source/) và [bằng chứng giấy phép](../assets/licenses/shellbug/) dùng để đối chiếu.
+- Ảnh nền và ảnh kết màn ở [src/ui](../src/ui/). Xem cách ghép ảnh trong [story](../src/ui/story.ts) và [CSS](../src/ui/hud.css).
+- Khi thay tài nguyên bên ngoài, kiểm tra quyền sử dụng và lưu nguồn, giấy phép, bản chuyển đổi, đường dẫn chạy và mã băm tương ứng. Đối chiếu cả tải thành công và cách hiển thị khi thiếu tài nguyên. Các ứng viên được đề cập trong tài liệu cũ không mặc nhiên là tài nguyên đang dùng.

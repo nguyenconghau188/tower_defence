@@ -1,3 +1,4 @@
+import {frostSprays} from './frostSpray';
 import { createFlameJet } from './flameJet';
 import { towerScale, towerLayout } from './towerLayout';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -5,9 +6,6 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
-import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
-import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
-import { FROST_HALF_ANGLE } from '../sim/weapons/pulse';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import type { SimEvent, SimSnapshot, TowerSnapshot, VecXZ } from '../sim/types';
@@ -22,7 +20,7 @@ export interface TimedEffect {
 interface ShotVisual {
   readonly twin?: Mesh;
   readonly snow?: Mesh;
-  readonly radius?: number;
+  readonly spray?: (age:number)=>void;
   readonly jet?: ReturnType<typeof createFlameJet>;
   readonly rounds?: {head: Mesh; flash: Mesh; start: Vector3; end: Vector3}[];
   readonly mesh: Mesh;
@@ -86,8 +84,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   const missileImpactMaterial = makeMat('fx-missile-impact', '#fb7185', '#e11d48', 0.9);
   const gatlingMaterial = makeMat('fx-gatling', '#f9ffff', '#c9faff', 0.95);
   const muzzleMaterial = makeMat('fx-muzzle', '#fdba74', '#f97316', 0.9);
-  const pulseMaterial = makeMat('fx-pulse', '#22d3ee', '#06b6d4', 0.85);
-  const snowMaterial = makeMat('snowflakes','#daffff','#a9efff',.98);
+  const frost=frostSprays(scene);
   const railMaterial = makeMat('fx-rail', '#cffafe', '#38bdf8', 0.95);
   const laserMaterial = makeMat('fx-laser', '#f472b6', '#ec4899', 0.92);
 
@@ -96,7 +93,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
     missileImpactMaterial,
     gatlingMaterial,
     muzzleMaterial,
-    pulseMaterial, snowMaterial,
+
     railMaterial,
     laserMaterial,
   ];
@@ -114,7 +111,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
     let template = templates.get(key);
     if (!template) { template = create(); template.name = `template-${key}`; template.isVisible = false; template.isPickable = false;
       template.material = ({ gatling: gatlingMaterial, flash: muzzleMaterial, tail: blastMaterial, tank: muzzleMaterial, missile: muzzleMaterial,
-        pulse: pulseMaterial, snow:snowMaterial, rail: railMaterial, impact: blastMaterial, 'missile-impact': missileImpactMaterial } as Record<string, StandardMaterial>)[key];
+        rail: railMaterial, impact: blastMaterial, 'missile-impact': missileImpactMaterial } as Record<string, StandardMaterial>)[key];
       templates.set(key, template); }
     const mesh = template.clone(name, null, true)!; mesh.isVisible = true; return mesh;
   };
@@ -143,14 +140,14 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
           const rounds = points.map((start,index) => {
             const name = 'fx-round-'+event.id+'-'+index;
             const head = effectMesh('gatling',name,() =>
-              CreateSphere('template',{diameterX:.108,diameterY:.155,diameterZ:.108,segments:5},scene));
+              CreateSphere('template',{diameterX:.085,diameterY:.142,diameterZ:.085,segments:5},scene));
             orientAlongSegment(head,start,start.y,end,end.y);
             const tail = effectMesh('tail',name+'-tail',() =>
-              CreateCylinder('template',{diameterTop:.092,diameterBottom:.008,height:.30,tessellation:6},scene));
+              CreateCylinder('template',{diameterTop:.071,diameterBottom:.005,height:.27,tessellation:6},scene));
             tail.parent = head;
-            tail.position.y = -.175;
+            tail.position.y = -.156;
             const flash = effectMesh('flash',name+'-flash',() =>
-              CreateSphere('template',{diameter:.195,segments:5},scene));
+              CreateSphere('template',{diameter:.159,segments:5},scene));
             flash.position.copyFrom(start);
             return {head,flash,start,end};
           });
@@ -165,34 +162,12 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
         return {mesh,twin,kind:'muzzle',tick:event.tick,duration:towerType==='tank' ? 5 : 6};
       }
       case 'pulse': {
-        const mesh = effectMesh('pulse', `fx-pulse-${event.id}`, () => CreateTube('template', {
-          path: Array.from({length:25}, (_,i) => {
-            const a = (i/12-1)*FROST_HALF_ANGLE;
-            return new Vector3(Math.sin(a), 0, Math.cos(a));
-          }), radius:.014, tessellation:6
-        }, scene));
-        mesh.material = pulseMaterial;
-        mesh.isPickable = false;
-        mesh.position.set(event.from.x, 0.18, event.from.z);
-        const snow = effectMesh('snow','snow-'+event.id,()=>{
-          const flakes:Mesh[]=[];
-          for(let i=0;i<38;i++){
-            const angle=((i*.618034)%1*2-1)*FROST_HALF_ANGLE, r=Math.sqrt((i+.5)/38);
-            for(let k=0;k<3;k++){
-              const arm=CreateBox('flake',{width:.075,height:.012,depth:.012},scene);
-              arm.position.set(Math.sin(angle)*r,(i%7)*.07,Math.cos(angle)*r);
-              arm.rotation.y=angle+k*Math.PI/3;
-              flakes.push(arm);
-            }
-          }
-          return Mesh.MergeMeshes(flakes,true)!;
-        });
-        snow.position.copyFrom(mesh.position);
-        snow.rotation.y = mesh.rotation.y = Math.atan2(event.impactPoint.x-event.from.x, event.impactPoint.z-event.from.z);
-        return {mesh,snow,radius:towerRange?.(tower)??3,kind:'pulse',tick:event.tick,duration:16};
+        const yaw=Math.atan2(event.impactPoint.x-event.from.x,event.impactPoint.z-event.from.z);
+        const {mesh,snow,update}=frost.cast(event.id,event.from.x,event.from.z,yaw,towerRange?.(tower)??3);
+        return {mesh,snow,spray:update,kind:'pulse',tick:event.tick,duration:17};
       }
       case 'railgun': {
-        const mesh = effectMesh('rail', `fx-rail-${event.id}`, () => CreateCylinder('template', { diameter: 0.14, height: 1, tessellation: 8 }, scene));
+        const mesh = effectMesh('rail', `fx-rail-${event.id}`, () => CreateCylinder('template', { diameter: 0.115, height: 1, tessellation: 8 }, scene));
         mesh.material = railMaterial;
         mesh.isPickable = false;
         const start = tips?.(tower.id)?.[0];
@@ -289,7 +264,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
           const start = tips?.(tower.id)?.[0];
           const len = orientAlongSegment(beam.mesh,start??tower.position,start?.y??.78,tower.aimPoint,airborne?1.2:.35);
           const ramp = Math.min(1, Math.max(0, time - beam.lockStart) / 60);
-          const thickness = 0.75 + ramp * 1.45;
+          const thickness = 0.64 + ramp * 1.23;
           beam.mesh.scaling.set(thickness, len, thickness);
           beam.mesh.visibility = 0.65 + ramp * 0.35;
         }
@@ -345,14 +320,11 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
             }
             continue;
           }
-          if (fx.snow && fx.radius) {
-            const radius = fx.radius*(1-.91*(1-p)**3);
-            fx.mesh.scaling.set(radius,1,radius);
-            fx.snow.scaling.set(radius,1,radius);
-            fx.snow.position.y=.79-.69*p;
-
-            fx.snow.visibility=Math.min(1,4*(1-p));
-          } else if (fx.kind === 'muzzle') {
+          if (fx.spray) {
+            fx.spray(p);
+            continue;
+          }
+          if (fx.kind === 'muzzle') {
             fx.mesh.scaling.setAll(1 - p * 0.5);
           }
           fx.mesh.visibility = 1 - p;
@@ -370,6 +342,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
       effects.clear();
       for (const fx of shotEffects.values()) { disposeShot(fx); }
       shotEffects.clear();
+      frost.dispose();
       for (const beam of laserBeams.values()) beam.mesh.dispose();
       laserBeams.clear();
       towers.clear();

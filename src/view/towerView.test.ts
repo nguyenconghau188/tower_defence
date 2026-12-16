@@ -5,6 +5,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { allTowers } from '../data/towers';
 import { prototypeConfig } from '../data/prototype';
 import { createSimulation } from '../sim/simulation';
+import { towerTrim } from './towerFinish';
 import { createTowerView } from './towerView';
 import { createWorld } from './world';
 import type { TowerSnapshot } from '../sim/types';
@@ -13,7 +14,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
   const engine = new NullEngine(), scene = new Scene(engine);
   const armor = new StandardMaterial('armor', scene), dark = new StandardMaterial('dark', scene);
   const counts: number[] = [];
-  for (const level of [1, 2, 3] as const) {
+  for (const level of [1, 2, 3, 4] as const) {
     const tower: TowerSnapshot = { id: 1, towerType: definition.type, level, cell: { x: 1, z: 1 },
       position: { x: 2, z: 2 }, footprint: definition.footprint, state: 'ready', deployProgress: 1,
       cooldownTicks: 0, targetId: null, aimPoint: { x: 3, z: 2 } };
@@ -25,13 +26,24 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
       const foot = scene.getMeshByName('foundation-1')!;
       expect(foot.parent).toBe(rig.root);
       expect(rig.turret.rotation.y).toBeCloseTo(Math.PI / 2);
-      expect(scene.meshes).toHaveLength(1 + level);
+      expect(scene.meshes).toHaveLength(1 + Math.min(3,level));
       for (const mesh of scene.meshes) {
         expect(mesh.getVerticesData('color')?.length).toBe(mesh.getTotalVertices() * 4);
         expect(mesh.getVerticesData('normal')?.every(Number.isFinite)).toBe(true);
         expect(mesh.getTotalIndices()).toBeGreaterThan(0);
       }
     }
+    const paints=new Set<string>();
+    for(const mesh of scene.meshes){
+      const data=mesh.getVerticesData('color');
+      if(!data) continue;
+      for(let i=0;i<data.length;i+=4){
+        const hex=[0,1,2].map(k=>Math.round(data[i+k]*255).toString(16).padStart(2,'0')).join('');
+        paints.add('#'+hex);
+      }
+    }
+    expect(paints.has(towerTrim(level).paint)).toBe(true);
+    expect(paints.has(towerTrim(level===4?3:4).paint)).toBe(false);
     counts.push(scene.meshes.length);
     if (definition.type === 'tank') {
       expect(rig.supports).toHaveLength(4);
@@ -46,6 +58,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
   }
   expect(counts[1]).toBeGreaterThan(counts[0]);
   expect(counts[2]).toBeGreaterThan(counts[1]);
+  expect(counts[3]).toBe(counts[2]);
   armor.dispose(); dark.dispose(); scene.dispose(); engine.dispose();
 });
 
@@ -121,6 +134,13 @@ for(const type of ['gatling','tank','missile'] as const) {
         expect(shot.getChildMeshes()).toHaveLength(level===3?1:0);
         const twin = shot.getChildMeshes()[0];
         if(twin) expect(twin.getAbsolutePosition().subtract(tips[1]).length()).toBeCloseTo(0);
+        if(type==='missile'){
+          const quarter=snap.projectiles.map(q=>({...q,position:{x:2.75,z:2},flightProgress:.25}));
+          world.render(snap,{...snap,projectiles:quarter},1,tick+.6,[]);
+          expect(Math.abs(shot.position.z-(2+(tips[0].z-2)*.75))).toBeGreaterThan(.1);
+          expect(world.exhaust.samples.filter(p=>p.born===tick+.6)).toHaveLength(tips.length);
+          if(twin) expect(twin.getAbsolutePosition().z).toBeLessThan(shot.position.z);
+        }
         const halfway = snap.projectiles.map(q=>({...q,position:{x:3.5,z:2},flightProgress:.5}));
         world.render(snap,{...snap,towers:[],projectiles:halfway},1,tick+1,[]);
         expect(shot.position.y).toBeCloseTo((tips[0].y+.3)/2+(type==='tank'?0:.9));
@@ -130,6 +150,11 @@ for(const type of ['gatling','tank','missile'] as const) {
       }
       world.render(snap,base,1,tick+10,[]);
       expect(world.shells.size).toBe(0);
+      if(type==='missile'){
+        expect(world.exhaust.samples.length).toBeGreaterThan(0);
+        world.render(base,base,1,tick+18,[]);
+        expect(world.exhaust.samples).toHaveLength(0);
+      }
     }
     world.dispose();scene.dispose();engine.dispose();
   });

@@ -24,8 +24,8 @@ test('each victory pays its own stars, even when the best score is unchanged',()
     const flame=config.towers.find(t=>t.type==='flame')!;
     next.towers.find(t=>t.type==='flame')!.levels.forEach(({stats},i)=>{
       const base=flame.levels[i].stats;
-      expect(stats.damage).toBeCloseTo(base.damage*1.2);
-      expect(stats.weapon).toMatchObject({kind:'cone',burn:{damage:(5+3*i)*1.2}});
+      expect(stats.damage).toBeCloseTo(base.damage*1.1);
+      expect(stats.weapon).toMatchObject({kind:'cone',burn:{damage:(5+3*Math.min(i,2))*1.1}});
     });
   }
 });

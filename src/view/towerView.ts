@@ -2,7 +2,7 @@ import { towerScale, towerLayout } from './towerLayout';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { createOutpostTower } from './outpostTowers';
-import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import type { Material } from '@babylonjs/core/Materials/material';
 import type { Scene } from '@babylonjs/core/scene';
 import type { TowerSnapshot } from '../sim/types';
 import { createGatlingView } from './gatlingView';
@@ -12,9 +12,9 @@ import { createTankView } from './tankView';
 export function createTowerView(
   scene: Scene,
   tower: TowerSnapshot,
-  armor: StandardMaterial,
-  dark: StandardMaterial,
-  tankSurface?: StandardMaterial,
+  armor: Material,
+  dark: Material,
+  tankSurface?: Material,
 ) {
   const surface = tankSurface ?? armor;
   const tank = tower.towerType === 'tank' ? createTankView(scene, tower.id, armor, dark, surface, tower.level) : null;
@@ -46,7 +46,7 @@ export function createTowerView(
       else {
         root.position.set(snapshot.position.x, 0, snapshot.position.z);
         if (snapshot.aimPoint) head.rotation.y = Math.atan2(snapshot.aimPoint.x - snapshot.position.x, snapshot.aimPoint.z - snapshot.position.z);
-        modules.position.z = tower.towerType !== 'flame' && time - shotTick < 4 ? -.06 * (1 - Math.max(0, time - shotTick) / 4) : 0;
+        modules.position.z = tower.towerType !== 'flame' && tower.towerType !== 'pulse' && time - shotTick < 4 ? -.06 * (1 - Math.max(0, time - shotTick) / 4) : 0;
       }
     }, dispose() { root.dispose(false); },
   };

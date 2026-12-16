@@ -23,7 +23,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   const {width,depth} = config.grid;
   const allCells = Array.from({length:width*depth},(_,i)=>({x:i%width,z:Math.floor(i/width)}));
   // Different priorities produce different footprints, coverage and damage mixtures.
-  const cells = name === 'A' ? [ { x: 3, z: 4 }, { x: 5, z: 6 }, { x: 8, z: 4 }, { x: 6, z: 6 }, { x: 8, z: 6 } ]
+  const cells = name === 'A' ? [ { x: 3, z: 4 }, { x: 7, z: 5 }, { x: 10, z: 3 }, { x: 10, z: 6 }, { x: 2, z: 4 } ]
     : [ { x: 5, z: 4 }, { x: 7, z: 5 }, { x: 10, z: 3 }, { x: 10, z: 6 }, { x: 2, z: 4 } ];
   // Extend the defence along the road before filling distant edge cells.
   for (const [x,z] of [[6,5],[7,6],[11,4],[12,2],[12,6],[15,7],[17,8],[18,8],[16,5],[18,5],[10,5],[5,3],[11,2],[8,2],[15,2],[19,7],[13,6],[15,5],[13,8],[15,9],[19,6],[21,7]])
@@ -32,9 +32,15 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     const nearBends=type==='railgun' ? [{x:6,z:7},{x:8,z:3},{x:13,z:3}]
       : type==='flame' ? [{x:5,z:7},{x:8,z:7},{x:10,z:2}] : [];
     if(config.stage===5) return [...cells,...allCells];
-    if(config.stage===4 || config.stage===2) return [...cells,...allCells];
+    if(config.stage===7 || config.stage===6 || config.stage===4 || config.stage===2) return [...cells,...allCells];
     return [...nearBends,...cells,...allCells];
   };
+  if(config.stage===7){
+    cells.splice(0,cells.length,...[[8,6],[10,6],[8,7],[10,5],[7,6],[8,5],[6,6],[10,7],[12,6],[13,5],[15,6],[13,7],[15,7],[13,6],[15,5],[16,6],[17,6],[17,5],[19,5],[19,7],[16,4],[17,4],[19,6],[20,6],[12,5],[7,7],[6,7],[5,7]].map(([x,z])=>({x,z})));
+  }
+  if(config.stage===6){
+    cells.splice(0,cells.length,...[[16,3],[18,8],[19,9],[14,10],[18,7],[19,6],[16,10],[15,8],[18,6],[20,8],[17,10],[19,8],[18,9],[19,7],[13,10],[15,10],[12,10],[10,3],[9,2],[7,3],[10,10],[9,11],[8,10],[6,3],[6,8],[4,9],[4,5],[8,5]].map(([x,z])=>({x,z})));
+  }
   if(config.stage===4){
     cells.splice(0,cells.length,...[[9,8],[14,8],[8,6],[15,6],[9,5],[14,5],[11,8],[12,8],[11,7],[11,5],[8,9],[15,9],[9,10],[14,10],[6,7],[17,7],[8,4],[15,4],[6,3],[17,3],[5,5],[18,5],[4,3],[19,3],[6,10],[17,10],[11,9],[12,9]].map(([x,z])=>({x,z})));
   }
@@ -44,6 +50,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   if(config.stage===2){
     cells.splice(0,cells.length,...[[6,6],[10,6],[5,6],[9,8],[9,4],[12,7],[12,5],[7,6],[10,8],[10,4],[13,7],[13,5],[14,8],[16,8],[16,5],[18,6],[17,9],[18,9],[19,8],[20,4],[16,3],[19,3],[20,6],[3,8],[3,4],[5,8],[5,3],[10,9],[10,3]].map(([x,z])=>({x,z})));
   }
+  let relocated=0;
   while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < 100000) {
     const s = sim.snapshot();
     if(config.stage===5 && s.phase!=='combat'){
@@ -54,15 +61,36 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
       cells.splice(0,cells.length,...Array.from({length:24},(_,i)=>({
         x:x+direction*(Math.floor(i/2)-3),z:z+(i%2?1:-1)
       })));
-      if(s.phase==='intermission' && (s.wave.next===9||s.wave.next===17)){
+      if(s.phase==='intermission' && relocated!==leg){
+        relocated=leg;
         for(const tower of s.towers) send({type:'SellTower',towerId:tower.id});
         for(const [i,towerType] of (['gatling','missile','pulse','gatling','missile','gatling'] as const).entries()){
           send({type:'BuildTower',towerType,cell:cells[i]});
         }
       }
     }
-    if (s.phase !== 'combat') send({ type: 'StartWave', manual:true });
+    if (s.phase !== 'combat' && !s.towers.some(t=>t.state==='deploying') && !commands.length && !s.towers.length){
+      const type=types.find(t=>config.towers.find(d=>d.type===t)!.unlockWave===1);
+      const cell=type && placement(type).find(c=>queryBuild(config,s,type,c).verdict.accepted);
+      if(type && cell) send({type:'BuildTower',towerType:type,cell});
+      else send({type:'StartWave',manual:true});
+    }else if(s.phase!=='combat'&&!s.towers.some(t=>t.state==='deploying')){
+      const reserve=config.stage===1 && types.includes('missile') && (s.wave.next===5 || s.wave.next===6) && !s.towers.some(t=>t.towerType==='missile');
+      const site=reserve && placement('missile').find(c=>queryBuild(config,s,'missile',c).verdict.accepted);
+      const up=s.towers.find(t=>queryUpgrade(config,s,t.id).verdict.accepted);
+      if(site) send({type:'BuildTower',towerType:'missile',cell:site});
+      else if(up && !reserve) send({type:'UpgradeTower',towerId:up.id});
+      else send({type:'StartWave',manual:true});
+    }
     if (s.phase === 'combat' && s.tick % 30 === 0) {
+      if(types.length>1 && (s.abilities?.nuclear??0)<=s.tick){
+        const target=s.enemies.find(e=>e.boss) ??
+          (config.stage===1 && s.wave.current<=7 ? s.enemies.find(e=>e.enemyType==='armored' && e.pathDistance>7):undefined) ?? (config.waves[s.wave.current-1].spawns.some(e=>e.boss)?undefined:s.enemies.find(e=>e.enemyType!=='flash' &&
+          s.enemies.filter(o=>Math.hypot(e.position.x-o.position.x,e.position.z-o.position.z)<2.6).length>=6));
+        if(target) send({type:'UseAbility',ability:'nuclear',cell:{
+          x:Math.floor(target.position.x-config.grid.origin.x),z:Math.floor(target.position.z-config.grid.origin.z)
+        }});
+      }
       const offset=config.stage===5?convoy.entries[convoyLeg(s.wave.current)]:0;
       // Concentrate damage when a boss or armoured column is in range.
       if (types.length>1 && (s.abilities?.surge ?? 0) <= s.tick &&
@@ -70,7 +98,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
         send({type:'UseAbility',ability:'surge'});
       }
       for (const t of s.towers) {
-        if (t.level === 3 && !t.branch) send({ type: 'Specialize', towerId: t.id, branch: 'power' });
+        if (t.level === 4 && !t.branch) send({ type: 'Specialize', towerId: t.id, branch: 'power' });
       }
       if (types.length>1 &&  (s.abilities?.freeze??0)<=s.tick &&
           s.enemies.some(e=>(e.boss || e.enemyType==='armored') && e.pathDistance-offset>9 && e.pathDistance-offset<22))
@@ -95,11 +123,11 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
       if(!built && prioritizeRail && piercer && queryUpgrade(config,s,piercer.id).verdict.accepted)
         send({type:'UpgradeTower',towerId:piercer.id});
       const savingForMissile=types.includes('missile') && !types.includes('tank') &&
-        s.wave.current>=5 && !s.towers.some(t=>t.towerType==='missile');
+        s.wave.current>=(config.stage===1?4:5) && !s.towers.some(t=>t.towerType==='missile');
       if (!built && !prioritizeRail && !savingForMissile) {
-        const upgrade = s.towers.find(t => queryUpgrade(config, s, t.id).verdict.accepted);
+        const upgrade = s.towers.find(t => t.level<3 && s.towers.filter(v=>v.state==='ready').length>4 && queryUpgrade(config, s, t.id).verdict.accepted);
         if (upgrade) send({ type: 'UpgradeTower', towerId: upgrade.id });
-        else if (s.towers.length < (s.wave.current >= 16 ? 27 : 15)) {
+        else if (s.towers.length < (s.wave.current >= 16 ? 27 : available.length===1 && config.stage!==1?3:15)) {
           const type = available.includes('missile') && (config.stage===1 ? s.towers.length % 3 === 0 : s.wave.current>=6 && s.towers.length % 4 !== 3)
             ? 'missile' : available[s.towers.length % available.length];
           for (const cell of placement(type)) {

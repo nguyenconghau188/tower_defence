@@ -1,4 +1,7 @@
 // @vitest-environment happy-dom
+import type {Stage} from '../sim/stages';
+import {level7Config} from '../data/level7';
+import {level6Config} from '../data/level6';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -857,7 +860,7 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
     });
 
     expect(root.textContent).toContain('Trụ băng #5');
-    expect(root.textContent).toContain('Cấp 1 / 3');
+    expect(root.textContent).toContain('Cấp 1 / 4');
     expect(root.textContent).toContain('Làm chậm 49,5%');
 
     const upgradeBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.startsWith('Lên cấp 2'))!;
@@ -888,7 +891,7 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
     expect(upgradeBtn.disabled).toBe(true);
     expect(sellBtn.disabled).toBe(false);
 
-    // Level 3 shows max level
+    // Level 3 now offers the free final upgrade
     emit({
       state: makeState({
         snapshot: makeSnapshot({
@@ -904,8 +907,8 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
       events: [{ id: 10, tick: 4, type: 'TowerUpgraded', towerId: 5, towerType: 'pulse', level: 3, cost: 242 }],
       results: [{ requestId: '0:3', tick: 4, accepted: true }],
     });
-    expect(upgradeBtn.textContent).toBe(UI_TEXTS.maxLevelReached);
-    expect(upgradeBtn.disabled).toBe(true);
+    expect(upgradeBtn.textContent).toContain('4');
+    expect(upgradeBtn.disabled).toBe(false);
     expect(root.textContent).toContain('Đã nâng cấp Trụ băng lên cấp 3 (-242 tiền).');
   });
 });
@@ -988,7 +991,7 @@ it('pauses for the intro, skips, switches language live and replays the unlocked
     expect(dialog.open).toBe(false);
     expect(controls.setPaused).toHaveBeenLastCalledWith(false);
     emit({state:makeState({paused:true})});
-    root.querySelectorAll<HTMLButtonElement>('.stage-list button')[5].click();
+    root.querySelector<HTMLButtonElement>('.stage-list .story-trigger')!.click();
     expect(dialog.open).toBe(true);
     next.click(); next.click();
     await new Promise(resolve=>setTimeout(resolve,10));
@@ -1019,7 +1022,7 @@ it('keeps the canyon ending hidden until victory and shows the rescued crew in E
   };
   change('en');
   try {
-    root.querySelectorAll<HTMLButtonElement>('.stage-list button')[5].click();
+    root.querySelector<HTMLButtonElement>('.stage-list .story-trigger')!.click();
     next.click();
     await new Promise(resolve=>setTimeout(resolve,10));
     expect(dialog.textContent).toContain('26 waves');
@@ -1036,7 +1039,7 @@ it('keeps the canyon ending hidden until victory and shows the rescued crew in E
 
 it('unlocks Phobos on a Blue Canyon victory and travels there',()=>{
   let open=false;
-  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==3||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const campaign={unlocked:true,available:(stage:Stage)=>stage!==3||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
   const {root,emit,getButton}=setupHud(makeState(),campaign,level2Config);
   const third=root.querySelectorAll<HTMLButtonElement>('.stage-list button')[2];
   const travel=getButton('Màn 03 · Trạm kiểm dịch Phobos →')!;
@@ -1069,7 +1072,7 @@ it('awards once on victory, spends from results and remembers stars in the menu'
   button.click();
   expect(progress.points).toBe(2);
   expect(progress.rank('gatling')).toBe(1);
-  expect(button.querySelector('b')!.textContent).toBe('+10%');
+  expect(button.querySelector('b')!.textContent).toBe('+5%');
   root.querySelector<HTMLButtonElement>('.upgrade-shop > button')!.click();
   expect(root.querySelector('.upgrade-shop')).toBeNull();
   expect(root.querySelector('.battle-reward button')!.textContent).toContain('★ 2');
@@ -1102,7 +1105,7 @@ it('uses saved points in the stage menu and keeps an active match intact',async(
 
 it('opens Dawn after Phobos and records the reactor ending and stars',()=>{
   let open=false;
-  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==4||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const campaign={unlocked:true,available:(stage:Stage)=>stage!==4||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
   const {root,emit,getButton}=setupHud(makeState({epoch:1}),campaign,level3Config);
   const fourth=root.querySelectorAll<HTMLButtonElement>('.stage-list button')[3];
   expect(fourth.disabled).toBe(true);
@@ -1124,12 +1127,13 @@ it('opens Dawn after Phobos and records the reactor ending and stars',()=>{
 
 it('unlocks lunar escort after Dawn and records the arrival',()=>{
   let open=false;
-  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==5||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const campaign={unlocked:true,available:(stage:Stage)=>stage!==5||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
   const ship=setupHud(makeState({epoch:1}),campaign,level4Config);
   const fifth=ship.root.querySelectorAll<HTMLButtonElement>('.stage-list button')[4];
   expect(fifth.disabled).toBe(true);
   ship.emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
   expect(fifth.disabled).toBe(false);
+  expect(fifth.textContent).toContain('32 đợt');
   ship.getButton('Màn 05 · Đoàn xe Mặt Trăng →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(5);
   let value:string|null=null;
@@ -1141,4 +1145,40 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   moon.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:14})})});
   expect(moon.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('haven.png');
   expect(createProgress(storage).best(5)).toBe(2);
+  expect(moon.root.textContent).toContain('Đã mở Nhà kính Trăng non · 34 đợt.');
+  moon.getButton('Màn 06 · Nhà kính Trăng non →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(6);
+  const garden=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level6Config);
+  const intro=garden.root.querySelector<HTMLDialogElement>('.mission-story')!;
+  expect(intro.textContent).toContain('Hạt giống cuối cùng');
+  intro.querySelector('button')!.click();
+  garden.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:20})})});
+  expect(createProgress(storage).best(6)).toBe(3);
+  expect(createProgress(storage).best(5)).toBe(2);
+  garden.getButton('Màn 07 · Đài tiếp sóng Selene →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(7);
+  expect(garden.root.textContent).toContain('Đã mở Đài tiếp sóng Selene · 36 đợt.');
+  const relay=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level7Config);
+  const story7=relay.root.querySelector<HTMLDialogElement>('.mission-story')!;
+  expect(story7.textContent).toContain('Bản tin còn thiếu');
+  story7.querySelector('button')!.click();
+  relay.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:12})})});
+  expect(createProgress(storage).best(7)).toBe(2);
+  expect(relay.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('selene.png');
+  relay.getButton('← Màn 01 · Tiền đồn khai khoáng')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(1);
+});
+it.each([true,false])('opens the frost guide and restores pause state %s',async paused=>{
+  const {root,controls}=setupHud(makeState({epoch:1,selectedTower:'pulse',paused}),{unlocked:true,clear:vi.fn(),change:vi.fn()});
+  root.querySelector<HTMLButtonElement>('.build-heading button')!.click();
+  const dialog=root.querySelector<HTMLDialogElement>('.armory')!;
+  expect(dialog.open).toBe(true);
+  expect(dialog.querySelectorAll('nav button')).toHaveLength(7);
+  expect(dialog.querySelector('h3')!.textContent).toBe('Trụ băng');
+  dialog.querySelectorAll<HTMLButtonElement>('.armory-levels button')[2].click();
+  expect(dialog.textContent).toContain('3.1');
+  dialog.querySelector<HTMLButtonElement>('header button')!.click();
+  await new Promise(resolve=>setTimeout(resolve,10));
+  if(paused) expect(controls.setPaused).not.toHaveBeenCalled();
+  else expect(controls.setPaused).toHaveBeenLastCalledWith(false);
 });

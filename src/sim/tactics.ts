@@ -2,13 +2,13 @@ import type { TankStats } from './config';
 import type { TowerType, EnemySnapshot, Boss, Branch } from './types';
 
 export const bosses = {
-  hunter:{name:'Thợ săn Nguyệt thực',hp:5600,armor:16,speed:.79,reward:300,leak:12,trait:'Tăng tốc hai lần khi mất máu'},
-  breaker:{name:'Kẻ phá cửa',hp:6200,armor:18,speed:.76,reward:325,leak:12,trait:'Phá cửa khoang phải · giáp dày'},
-  matriarch:{name:'Mẫu Hậu Phobos',hp:6700,armor:16,speed:.94,reward:310,leak:10,trait:'Gọi hai Bọ chạy nhanh mỗi 6 giây'},
-  guardian:{name:'Hộ vệ Lam',hp:6400,armor:14,speed:1.04,reward:260,leak:8,trait:'Khiên giảm 45% sát thương cho đồng minh trong 3,5 ô'},
-  scorpion:{name:'Bọ cạp khổng lồ',hp:1500,armor:5,speed:.86,reward:105,leak:4,trait:'Giáp dày · chậm'},
-  queen:{name:'Ong chúa',hp:3100,armor:4,speed:1.16,reward:145,leak:5,trait:'Bay · gọi ong mỗi 5 giây'},
-  lord:{name:'Chúa tể Sao Hỏa',hp:8200,armor:24,speed:.91,reward:250,leak:8,trait:'Ba giai đoạn · tăng tốc khi mất máu'}
+  hunter:{name:'Thợ săn Nguyệt thực',hp:5600,armor:19.2,speed:.79,reward:300,leak:12,trait:'Tăng tốc hai lần khi mất máu'},
+  breaker:{name:'Kẻ phá cửa',hp:6200,armor:21.6,speed:.76,reward:325,leak:12,trait:'Phá cửa khoang phải · giáp dày'},
+  matriarch:{name:'Mẫu Hậu Phobos',hp:6700,armor:19.2,speed:.94,reward:310,leak:10,trait:'Gọi hai Bọ chạy nhanh mỗi 6 giây'},
+  guardian:{name:'Hộ vệ Lam',hp:6400,armor:16.8,speed:1.04,reward:260,leak:8,trait:'Khiên giảm 45% sát thương cho đồng minh trong 3,5 ô'},
+  scorpion:{name:'Bọ cạp khổng lồ',hp:1500,armor:6.0,speed:.86,reward:105,leak:4,trait:'Giáp dày · chậm'},
+  queen:{name:'Ong chúa',hp:3100,armor:4.8,speed:1.16,reward:145,leak:5,trait:'Bay · gọi ong mỗi 5 giây'},
+  lord:{name:'Chúa tể Sao Hỏa',hp:8200,armor:28.8,speed:.91,reward:250,leak:8,trait:'Ba giai đoạn · tăng tốc khi mất máu'}
 } as const;
 export function bossPhase(enemy:EnemySnapshot) {
   return (enemy.boss==='lord'||enemy.boss==='hunter') ? (enemy.hp<=enemy.maxHp/3 ? 3 : enemy.hp<=enemy.maxHp*2/3 ? 2 : 1) : 1;
@@ -44,6 +44,7 @@ export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankSt
 }
 export const earlyReward=(ticks:number)=>Math.ceil(Math.max(0,300-ticks)/30)*2;
 export const abilities={
+  nuclear:{label:'Hạt nhân',radius:3,duration:0,recharge:2700},
   freeze:{label:'Đóng băng',duration:90,recharge:1050},
   surge:{label:'Cường hóa',duration:180,recharge:1350}
 } as const;

@@ -449,3 +449,41 @@ summary::marker {color:var(--mint)}
 .lunar .threat {background:#183642;color:#c9f6ff;border-color:#7ee3ff}
 .lunar .map-legend span:last-child:before {background:#a7b4cb}
 @media(max-width:1320px){.lunar .hud-brand small{display:none}}
+
+.hud-bottom-grid .hud-controls-group:has(.powers) {grid-template-columns:auto auto auto auto}
+.hud-controls-group .powers {margin:0;padding-left:12px;border-left:1px solid #40546a}
+.hud-controls-group .powers button {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
+  height:42px;min-width:0;width:112px;padding:4px;font-size:13px;overflow:hidden;
+}
+.powers .nuclear:enabled {background:#562630;color:#ffb399;border-color:#df6b52}
+.powers svg {width:22px;height:22px;flex:none;filter:drop-shadow(0 0 4px currentColor)}
+.powers .freeze svg {color:#72eaff}
+.powers .surge svg {color:#ffcb57}
+.powers .nuclear svg {color:#ff8062}
+.powers button:disabled {opacity:.72}
+.powers button:has(.skill-timer:not(:empty)) .skill-name,.skill-timer:empty {display:none}
+.powers button:has(.skill-timer:not(:empty))::after {
+  content:'';position:absolute;bottom:0;left:0;height:3px;width:var(--ready);background:currentColor;
+}
+@media(max-width:1130px) {
+  .hud-controls-group .powers {gap:4px;padding-left:6px}
+  .hud-controls-group .powers button {width:62px;flex-direction:column;gap:1px;font-size:10px}
+}
+@media(min-width:651px) and (max-width:850px){
+  .hud-controls-group .powers button {width:36px}
+  .powers .skill-name {position:absolute;clip-path:inset(50%)}
+  .hud-controls-group:has(.powers) .audio-controls input {width:36px}
+  .hud-controls-group:has(.powers) .pause-toggle {min-width:0}
+  .hud-controls-group:has(.powers) .wave-start {width:112px}
+}
+@media(max-width:650px) {
+  .hud-bottom-grid .hud-controls-group:has(.powers) {grid-template-columns:1fr 1fr}
+  .hud-bottom-grid:has(.powers) {bottom:calc(166px + env(safe-area-inset-bottom))}
+  .hud-controls-group .powers {grid-column:1/-1;padding:0;border:none}
+  .hud-controls-group .powers button {flex:1;flex-direction:row;font-size:12px;height:36px}
+  .wide-map:has(.powers) .hud-feedback-box {bottom:calc(164px + env(safe-area-inset-bottom))}
+}
+
+.powers .nuclear[aria-pressed=true]{background:#963f25;border-color:#ffd08b;box-shadow:0 0 12px #ff885389}
+.hud-controls-group .powers button:has(.skill-timer:not(:empty)){opacity:1;color:#fff}

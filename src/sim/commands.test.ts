@@ -1,3 +1,4 @@
+import {level1Config} from '../data/level1';
 import { describe, expect, it } from 'vitest';
 import { prototypeConfig } from '../data/prototype';
 import { allTowers, coreTowers } from '../data/towers';
@@ -157,4 +158,51 @@ describe('CP-13 transactions', () => {
     }
     expect(run(1)).toEqual(run(2));
   });
+});
+
+it('times each campaign level, reserves five free slots and unlocks branches only at completion',()=>{
+  const sim=createSimulation({...config,stage:1,towers:level1Config.towers},1);
+  const wait=(n:number)=>{for(let i=0;i<n;i++)sim.step();};
+  for(let i=0;i<6;i++) sim.dispatch({type:'BuildTower',towerType:'gatling',cell:{x:i+1,z:1},requestId:'b'+i});
+  expect(sim.step().every(r=>r.accepted)).toBe(true);
+  const ids=sim.snapshot().towers.map(t=>t.id);
+  expect(ids).toHaveLength(6);
+  for(const level of [1,2,3,4]){
+    if(level>1){
+      const money=sim.snapshot().money;
+      for(const towerId of ids) sim.dispatch({type:'UpgradeTower',towerId,requestId:level+'-'+towerId});
+      const results=sim.step();
+      expect(results.slice(0,5).every(r=>r.accepted)).toBe(true);
+      if(level===4){
+        expect(results[5]).toMatchObject({accepted:false,reason:'LOCKED'});
+        expect(sim.snapshot().money).toBe(money);
+        expect(queryUpgrade({...config,stage:1,towers:level1Config.towers},sim.snapshot(),ids[5]).verdict.accepted).toBe(false);
+      }
+    }
+    wait(75*level);
+    expect(sim.snapshot().towers[0]).toMatchObject({state:'deploying',deployProgress:.5});
+    expect(send(sim,{type:'Specialize',requestId:'early'+level,towerId:ids[0],branch:'power'}).accepted).toBe(false);
+    wait(75*level-2);
+    expect(sim.snapshot().towers[0].state).toBe('deploying');
+    sim.step();
+    expect(sim.snapshot().towers[0]).toMatchObject({state:'ready',level});
+  }
+  expect(send(sim,{type:'Specialize',requestId:'done',towerId:ids[0],branch:'reach'}).accepted).toBe(true);
+  expect(send(sim,{type:'SellTower',requestId:'sell',towerId:ids[0]}).accepted).toBe(true);
+  expect(send(sim,{type:'UpgradeTower',requestId:'replace',towerId:ids[5]}).accepted).toBe(true);
+});
+
+it('disables firing for every tick of an upgrade and resumes at the new level',()=>{
+  const sim=createSimulation({...config,stage:1,towers:level1Config.towers,
+    enemies:config.enemies.map(e=>({...e,speed:.01,maxHp:50000})),
+    waves:[{spawns:[{enemyType:'swarm',atTick:0}]}]},1);
+  const id=build(sim,'gatling');
+  for(let i=0;i<150;i++) sim.step();
+  send(sim,{type:'StartWave',requestId:'go'});
+  expect(sim.drainEvents().some(e=>e.type==='ShotFired')).toBe(true);
+  send(sim,{type:'UpgradeTower',requestId:'up',towerId:id});
+  for(let i=0;i<299;i++) sim.step();
+  expect(sim.drainEvents().some(e=>e.type==='ShotFired')).toBe(false);
+  sim.step();
+  expect(sim.drainEvents().map(e=>e.type)).toEqual(expect.arrayContaining(['TowerUpgraded','ShotFired']));
 });

@@ -22,7 +22,7 @@ describe('CP-12 full roster integration', () => {
           events.push(...sim.drainEvents());
         }
         expect(sim.snapshot().phase).toBe('won');
-        const groundOnly = !['gatling','missile'].includes(tower.type);
+        const groundOnly = !['gatling','missile','laser'].includes(tower.type);
         const canFire = enemy.type==='flash' ? tower.type==='gatling' : enemy.type !== 'wasp' || !groundOnly;
         expect(events.some(e => e.type === 'ShotFired')).toBe(canFire);
         if (!canFire) expect(events.some(e => e.type === 'EnemyEscaped')).toBe(true);
@@ -68,6 +68,18 @@ describe('CP-12 full roster integration', () => {
     sim.dispatch({ type: 'StartWave', requestId: 's' });
     return sim;
   }
+  it('keeps the beam on the flying queen as she summons faster escorts', () => {
+    const sim = startLaser(resetLaserConfig(allEnemies, [{ atTick: 0, enemyType: 'wasp', boss: 'queen' }]));
+    for (let i=0; i<165; i++) sim.step();
+    const { enemies, towers } = sim.snapshot();
+    const queen = enemies.find(e=>e.boss==='queen')!;
+    expect(enemies).toHaveLength(3);
+    expect(towers[0].targetId).toBe(queen.id);
+    expect(queen.status?.slow?.factor).toBeCloseTo(.8);
+    expect(queen.hp).toBeLessThan(queen.maxHp);
+    expect(enemies.filter(e=>!e.boss).every(e=>e.hp===e.maxHp)).toBe(true);
+    expect(sim.drainEvents()).toContainEqual(expect.objectContaining({type:'ShotFired',airborne:true}));
+  });
   it('runtime laser clears aim on death and restarts the next target at base damage', () => {
     const sim = startLaser(resetLaserConfig([{ ...allEnemies[0], maxHp: 3, speed: .01 }],
       [{ atTick: 0, enemyType: 'swarm' }, { atTick: 2, enemyType: 'swarm' }]));
@@ -381,7 +393,7 @@ describe('simulation foundation', () => {
     const sim = createSimulation(prototypeConfig, 0);
     expect(sim.snapshot()).toEqual({
       tick: 0, phase: 'preparing', money: 300, baseDurability: 10,
-      abilities:{freeze:0,surge:0},intermissionTick:0,
+      abilities:{freeze:0,surge:0,nuclear:0},intermissionTick:0,
       wave: { current: 0, completed: 0, total: 2, elapsedTicks: 0, pendingSpawns: 0, next: 1 },
       towers: [], enemies: [], projectiles: [],
     });

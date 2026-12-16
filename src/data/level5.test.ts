@@ -24,13 +24,15 @@ test('only a catch at the moving rear damages the convoy',()=>{
   throw Error('no catch');
 });
 test('fresh ambushes stay behind the convoy and the lead rover finishes at the gate',()=>{
-  expect(level.waves).toHaveLength(24);
+  expect(level.waves).toHaveLength(32);
+  expect([11,12,22,23,32].map(convoyLeg)).toEqual([0,1,1,2,2]);
+  expect(level.waves.at(-1)!.spawns.some(e=>e.boss==='hunter')).toBe(true);
   expect(level.waves[0].healthScale).toBeCloseTo(1.5*1.2**4);
   const length=createPath(level.path).length;
-  for(let wave=1;wave<=24;wave++){
-    expect(rearDistance(length,24,wave,0)-convoy.entries[convoyLeg(wave)]).toBeGreaterThan(9);
+  for(let wave=1;wave<=level.waves.length;wave++){
+    expect(rearDistance(length,level.waves.length,wave,0)-convoy.entries[convoyLeg(wave)]).toBeGreaterThan(9);
   }
-  expect(rearDistance(length,24,24,convoy.travelTicks)+convoy.spacing*2).toBeCloseTo(length);
+  expect(rearDistance(length,level.waves.length,level.waves.length,convoy.travelTicks)+convoy.spacing*2).toBeCloseTo(length);
 });
 test('only sell during downtime to get the full build and upgrade cost',()=>{
   const sim=createSimulation(level,1);
@@ -53,14 +55,14 @@ test('escort convoy through three legs',()=>{
 
 test('clearing an ambush early does not teleport the convoy or trigger an early win',()=>{
   const sim=createSimulation({...level,waves:level.waves.map(()=>({spawns:[]}))},1);
-  for(let i=1;i<=24;i++){
+  for(let i=1;i<=level.waves.length;i++){
     const start=sim.snapshot().convoyRear!;
     sim.dispatch({type:'StartWave',requestId:String(i)});
     sim.step();
     expect(sim.snapshot().phase).toBe('combat');
     expect(sim.snapshot().convoyRear!-start).toBeLessThan(.01);
     for(let t=1;t<convoy.travelTicks;t++) sim.step();
-    expect(sim.snapshot().phase).toBe(i===24?'won':'intermission');
+    expect(sim.snapshot().phase).toBe(i===level.waves.length?'won':'intermission');
     const rear=sim.snapshot().convoyRear;
     sim.step();
     expect(sim.snapshot().convoyRear).toBe(rear);

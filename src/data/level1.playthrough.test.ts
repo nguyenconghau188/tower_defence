@@ -17,7 +17,7 @@ test('CP16 deterministic full Level-1 playthrough evidence', () => {
     expect(r.activeTicks).toBeGreaterThanOrEqual(28800);
     expect(r.activeTicks).toBeLessThanOrEqual(43200);
     expect(r.actions.TowerSold).toBe(1);
-    expect(r.levels).toEqual([2, 3]);
+    expect(r.levels).toEqual([2, 3, 4]);
   }
   expect(reports[0].builtTypes).not.toEqual(reports[1].builtTypes);
   for (const r of reports.slice(2)) expect(r.phase).toBe('lost');

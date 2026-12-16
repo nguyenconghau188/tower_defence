@@ -12,7 +12,7 @@ const spawn=(enemyType:EnemyType,id=1):EnemySnapshot=>({
 
 for(const t of allTowers) it(t.type+' has distinct strong and weak targets at every level',()=>{
   const profile=matchups[t.type];
-  const air = t.type === 'gatling' || t.type === 'missile';
+  const air = t.type === 'gatling' || t.type === 'missile' || t.type === 'laser';
   expect(profile.air).toBe(air);
   expect(!!selectTarget([spawn('wasp')],{x:0,z:0},3,t.type)).toBe(air);
   expect(profile.strong.length).toBeGreaterThan(0);

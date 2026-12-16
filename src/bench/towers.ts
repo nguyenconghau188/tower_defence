@@ -1,3 +1,4 @@
+import {towerFinish} from '../view/towerFinish';
 import {languagePicker,localize} from '../ui/language';
 import { Engine } from '@babylonjs/core/Engines/engine';
 import { Scene } from '@babylonjs/core/scene';
@@ -5,8 +6,7 @@ import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { Camera } from '@babylonjs/core/Cameras/camera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
-import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { allTowers } from '../data/towers';
 import { createTowerView } from '../view/towerView';
 import type { TowerSnapshot } from '../sim/types';
@@ -27,12 +27,10 @@ camera.setTarget(Vector3.Zero());
 camera.mode=Camera.ORTHOGRAPHIC_CAMERA;
 camera.orthoTop=3.5; camera.orthoBottom=-3.5;
 camera.orthoLeft=-7; camera.orthoRight=7;
-const surface=new StandardMaterial('surface',scene);
-surface.emissiveColor=Color3.FromHexString('#1a1d24');
-surface.specularColor.set(.16,.16,.2);
+const surface=towerFinish(scene);
 const rigs: ReturnType<typeof createTowerView>['root'][]=[];
 for(const [i,def] of allTowers.entries()) for(const level of [1,2,3] as const) {
-  const scale=def.type==='tank' ? .78 : 1.12;
+  const scale=def.type==='tank' ? 1.18 : 1.48;
   const position={x:2*(i-3),z:((2-level)*7/3-.49)*Math.hypot(16,20)/16};
   const snapshot:TowerSnapshot={id:i*3+level,level,towerType:def.type,position,cell:{x:0,z:0},
     footprint:def.footprint,state:'ready',deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};

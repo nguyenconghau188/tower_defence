@@ -7,7 +7,7 @@ import { prototypeConfig } from '../data/prototype';
 import type { GameConfig } from '../sim/config';
 import { createClock } from '../sim/clock';
 import { createSimulation } from '../sim/simulation';
-import { queryBuild } from '../sim/grid';
+import { cellToWorld, queryBuild } from '../sim/grid';
 import { detachedReadonly, type BuildPreview, type Cell, type Command, type CommandResult, type EntityId, type SimEvent, type SimSnapshot, type TowerSnapshot, type TowerType } from '../sim/types';
 import { createGameScene } from '../view/scene';
 import { createInput } from '../view/input';
@@ -20,6 +20,7 @@ export interface GameReadModel {
   readonly speed: 1 | 2;
   readonly selectedTower: TowerType | null;
   readonly inspectedTowerId: EntityId | null;
+  readonly aiming?:boolean;
   readonly hoverCell: Cell | null;
   readonly preview: BuildPreview | null;
   readonly autoWave?: boolean;
@@ -32,6 +33,7 @@ export interface GameUpdate {
   readonly results: readonly CommandResult[];
 }
 export interface GameControls {
+  aimStrike?(value:boolean):void;
   tactics?(command: Omit<Extract<Command,{type:'SetPriority'}>,'requestId'> |
     Omit<Extract<Command,{type:'UseAbility'}>,'requestId'> |
     Omit<Extract<Command,{type:'Specialize'}>,'requestId'>):string|null;
@@ -85,6 +87,7 @@ export function createGame(options: GameOptions): Game {
     return first ? first.type : null;
   };
   let previous = sim.snapshot(), current = previous;
+  let aiming=false;
   let paused = false, speed: 1 | 2 = 1, selectedTower: TowerType | null = pickInitialTower(), inspectedTowerId: EntityId | null = null, hoverCell: Cell | null = null;
   let preview: BuildPreview | null = null, alpha = 0, visualTime = 0, lastTime: number | null = null;
   const hasTimer = isCampaign(config);
@@ -97,7 +100,7 @@ export function createGame(options: GameOptions): Game {
   const listeners = new Set<(update: GameUpdate) => void>();
   // Snapshots already are immutable DTOs: retain their cache instead of deep-cloning each render.
   const state = (): GameReadModel => Object.freeze({ epoch, snapshot: current, paused, speed, selectedTower, inspectedTowerId,
-    hoverCell: hoverCell ? Object.freeze({ ...hoverCell }) : null, preview,
+    aiming, hoverCell: hoverCell ? Object.freeze({ ...hoverCell }) : null, preview,
     autoWave: hasTimer ? autoWave : undefined,
     waveSeconds: waiting() && autoWave ? Math.ceil(remaining / 30) : undefined,
     creatureAssetStatus: view?.world.creatures.status ?? 'ready' });
@@ -111,7 +114,9 @@ export function createGame(options: GameOptions): Game {
       cell.z >= t.cell.z && cell.z < t.cell.z + t.footprint.depth,
     );
   const updatePreview = () => {
-    preview = selectedTower && hoverCell && !towerAtCell(hoverCell) ? queryBuild(config, current, selectedTower, hoverCell) : null;
+    if(current.phase!=='combat') aiming=false;
+    if(canvas.style) canvas.style.cursor=aiming?'crosshair':'';
+    preview = !aiming && selectedTower && hoverCell && !towerAtCell(hoverCell) ? queryBuild(config, current, selectedTower, hoverCell) : null;
     view.world.preview(preview,effectiveRange(config.towers.find(t => t.type === selectedTower)?.levels[0].stats.range??0,current));
   };
   type Intent = Command extends infer C ? C extends Command ? Omit<C, 'requestId'> : never : never;
@@ -124,7 +129,12 @@ export function createGame(options: GameOptions): Game {
   const controlsFor = (owner: number): GameControls => {
     const valid = () => !disposed && owner === epoch;
     return {
-      selectTower(type) { if (valid()) { selectedTower = type; updatePreview(); publish(); } },
+      aimStrike(value){
+        if(!valid()) return;
+        aiming=value && !paused && current.phase==='combat' && (current.abilities?.nuclear??0)<=current.tick;
+        updatePreview();publish();
+      },
+      selectTower(type) { if (valid()) { aiming=false;selectedTower = type; updatePreview(); publish(); } },
       inspectTower(towerId) {
         if (valid()) {
           const next = towerId !== null && current.towers.some(t => t.id === towerId) ? towerId : null;
@@ -154,6 +164,12 @@ export function createGame(options: GameOptions): Game {
     input = createInput(canvas, view.scene, config.grid, {
       hover(cell) { hoverCell = cell; updatePreview(); publish(); },
       place(cell) {
+        if(aiming){
+          if(paused||cell.x<0||cell.z<0||cell.x>=config.grid.width||cell.z>=config.grid.depth) return;
+          dispatch({type:'UseAbility',ability:'nuclear',cell});
+          controls.aimStrike!(false);
+          return;
+        }
         const existing = towerAtCell(cell);
         if (paused || !selectedTower || current.phase === 'won' || current.phase === 'lost') {
           const next = existing ? existing.id : null;
@@ -177,6 +193,7 @@ export function createGame(options: GameOptions): Game {
   };
   const restart = () => {
     if (disposed) return;
+    aiming=false;if(canvas.style) canvas.style.cursor='';
     epoch++; hud?.dispose(); input.dispose(); view.dispose(); listeners.clear();
     config = options.restartConfig?.() ?? config;
     sim = createSimulation(config, options.seed ?? 1); clock.reset();
@@ -216,7 +233,9 @@ export function createGame(options: GameOptions): Game {
     }
     view.world.render(previous, current, alpha, visualTime, events, inspectedTowerId);
     view.scene.render();
-    view.effects?.draw(current,previous,visualTime,alpha,events);
+    view.effects?.draw(current,previous,visualTime,alpha,events,
+      aiming && hoverCell && hoverCell.x>=0 && hoverCell.z>=0 && hoverCell.x<config.grid.width && hoverCell.z<config.grid.depth
+        ? cellToWorld(config.grid,hoverCell):undefined);
     publish(events, results);
   };
   mount(); host.window.addEventListener('resize', resize); host.document.addEventListener('visibilitychange', visibility);

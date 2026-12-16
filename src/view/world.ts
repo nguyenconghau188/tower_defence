@@ -1,3 +1,6 @@
+import {rocketExhaust} from './exhaust';
+import {Space} from '@babylonjs/core/Maths/math.axis';
+import {towerFinish} from './towerFinish';
 import {lunarEscort} from './lunar';
 import {createShip} from './ship';
 import {effectiveRange} from '../sim/canyon';
@@ -29,6 +32,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
   const terrain = material('terrain', '#a85235'), path = material('path', '#394c61');
   if(config.stage===4) terrain.diffuseColor.set(.095,.157,.23);
   const armor = material('armor', '#628f79'), dark = material('metal', '#202d35');
+  const satin=towerFinish(scene);
   const tankSurface = material('tank-surface', '#ffffff');
   tankSurface.emissiveColor = Color3.FromHexString('#1a1d24');
   tankSurface.specularColor.set(0.16, 0.16, 0.2);
@@ -80,7 +84,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
     if (!merged) throw new Error('Không gộp được lưới địa hình');
     merged.name = mergeNames.get(m)!; merged.material = m; merged.isPickable = false;
     if (m===terrain && config.stage!==4 && isCampaign(config)) {
-      coverWithDust(merged,m,config.grid,config.stage===5);
+      coverWithDust(merged,m,config.grid,(config.stage??0)>=5);
       if(config.stage===2) m.diffuseColor.set(.76,.92,1.3);
       if(config.stage===3) m.diffuseColor.set(.53,1.14,1.95);
     }
@@ -105,6 +109,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
   const weaponEffects = createWeaponEffects(scene, id => tanks.get(id)?.tips(),
     rangeFor);
   const enemies = new Map<number, Mesh>(), shells = new Map<number, Mesh>();
+  const exhaust=rocketExhaust();
   const shellStarts = new Map<number, { offsets: ReturnType<ReturnType<typeof createTowerView>['tips']>; twin?: Mesh }>();
   const previews: Mesh[] = [];
   const reconcile = <T extends { readonly id: number }>(map: Map<number, Mesh>, entities: readonly T[], create: (entity: T) => Mesh, update: (mesh: Mesh, entity: T) => void) => {
@@ -113,7 +118,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
     for (const entity of entities) { let mesh = map.get(entity.id); if (!mesh) { mesh = create(entity); mesh.isPickable = false; map.set(entity.id, mesh); } update(mesh, entity); }
   };
   let previewKey = '';
-  return { tanks, enemies, shells, effects: weaponEffects.effects, weaponEffects, creatures,
+  return { tanks, enemies, shells, exhaust, effects: weaponEffects.effects, weaponEffects, creatures,
     preview(preview: BuildPreview | null, range = 0) {
       const key = preview ? JSON.stringify([preview.cells, preview.verdict.accepted, range]) : '';
       if (key === previewKey) return;
@@ -146,7 +151,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
       for (const tower of current.towers) {
         const old = tanks.get(tower.id);
         if (old && (old.level !== tower.level || old.towerType !== tower.towerType)) { old.dispose(); tanks.delete(tower.id); }
-        if (!tanks.has(tower.id)) tanks.set(tower.id, createTowerView(scene, tower, armor, dark, tankSurface));
+        if (!tanks.has(tower.id)) tanks.set(tower.id, createTowerView(scene, tower, armor, dark, satin));
       }
       for (const event of events) {
         if (event.type === 'ShotFired') tanks.get(event.towerId)?.shot(event.tick);
@@ -182,10 +187,11 @@ export function createWorld(scene: Scene, config: GameConfig) {
         if (!current.projectiles.some(p => p.id === id)) shellStarts.delete(id);
       }
       weaponEffects.render(previous, current, time, events);
+      exhaust.update(time);
       reconcile(shells, current.projectiles, e => {
         const isMissile = e.kind === 'missile';
         const m = isMissile ? launchRocket(e.id)
-          : CreateSphere('shell-'+e.id,{diameter:.16,segments:6},scene);
+          : CreateSphere('shell-'+e.id,{diameter:.135,segments:6},scene);
         if (!isMissile) m.material = shellMaterial;
         const rig = tanks.get(e.sourceTowerId);
         if (rig) {
@@ -211,21 +217,44 @@ export function createWorld(scene: Scene, config: GameConfig) {
         const first = launch?.offsets[0];
         const hitY = e.kind==='missile' && current.enemies.some(enemy =>
           enemy.id===e.targetId && enemy.enemyType==='wasp') ? 1.2 : .3;
-        mesh.position.set(x+(first?.x ?? 0)*(1-p), hitY*p+(first?.y ?? .9)*(1-p)+arc,
-          z+(first?.z ?? 0)*(1-p));
+
         if (e.kind === 'missile') {
-          // Face along the tangent of the climb and dive while tracking the live target.
-          const slope = hitY - (first?.y ?? .9) + .9 * Math.PI * Math.cos(Math.PI*p);
-          mesh.lookAt(new Vector3(e.impactPoint.x,mesh.position.y+slope*(1-p),e.impactPoint.z));
+          // A tapered S-turn around the tracked path. The lateral offset and
+          // its derivative both vanish at launch and impact.
+          const dx=e.impactPoint.x-x,dz=e.impactPoint.z-z;
+          const distance=Math.hypot(dx,dz);
+          const ux=dx/(distance||1),uz=dz/(distance||1);
+          const length=distance/Math.max(.001,1-p);
+          const amplitude=Math.min(.36,length*.095);
+          const theta=Math.PI*p;
+          const sway=amplitude*Math.sin(theta)*Math.sin(2*theta);
+          const turn=amplitude*Math.PI*(Math.cos(theta)*Math.sin(2*theta)+2*Math.sin(theta)*Math.cos(2*theta));
+          const steer=(part:Mesh,offset:Vector3|undefined,side:number)=>{
+            const start=offset??new Vector3(0,.9,0);
+            const pos=new Vector3(x+start.x*(1-p)+side*uz*sway,
+              hitY*p+start.y*(1-p)+arc,z+start.z*(1-p)-side*ux*sway);
+            part.setAbsolutePosition(pos);
+            part.computeWorldMatrix(true);
+            const tangent=new Vector3(ux*length-start.x+side*uz*turn,
+              hitY-start.y+.9*Math.PI*Math.cos(theta),uz*length-start.z-side*ux*turn);
+            part.lookAt(pos.add(tangent),0,0,0,Space.WORLD);
+            part.computeWorldMatrix(true);
+            exhaust.emit(part,time);
+          };
+          steer(mesh,first,launch?.twin?-1:e.id%2?1:-1);
+          if(launch?.twin) steer(launch.twin,launch.offsets[1],1);
+          return;
         }
+        mesh.position.set(x+(first?.x ?? 0)*(1-p),hitY*p+(first?.y ?? .9)*(1-p),z+(first?.z ?? 0)*(1-p));
         if (launch?.twin) {
           const [left,right] = launch.offsets;
-          // Keep the separation in world coordinates even when the parent pitches.
           const delta = right.subtract(left).scaleInPlace(1-p);
           launch.twin.setAbsolutePosition(delta.addInPlace(mesh.position));
         }
       });
     }, dispose() {
+      exhaust.dispose();
+      satin.dispose();
       lunar?.dispose();
       ship?.dispose();
       light?.dispose();

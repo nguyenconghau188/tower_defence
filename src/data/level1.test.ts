@@ -10,11 +10,11 @@ import { prototypeConfig } from './prototype';
 import { allTowers, coreTowers } from './towers';
 
 describe('level1Config content & gradual unlocks', () => {
-  it('passes validateConfig with 24 waves, 7 towers x 3 levels, and 9 enemy types', () => {
+  it('passes validateConfig with 24 waves, 7 towers x 4 levels, and 9 enemy types', () => {
     expect(() => validateConfig(level1Config)).not.toThrow();
     expect(level1Config.waves).toHaveLength(24);
     expect(level1Config.towers).toHaveLength(7);
-    expect(level1Config.towers.every(t => t.levels.length === 3)).toBe(true);
+    expect(level1Config.towers.every(t => t.levels.length === 4)).toBe(true);
     expect(new Set(level1Config.towers.map(t => t.type))).toEqual(new Set(allTowers.map(t => t.type)));
     expect(level1Config.enemies).toHaveLength(9);
     expect(new Set(level1Config.enemies.map(e => e.type))).toEqual(new Set(allEnemies.map(e => e.type)));
@@ -24,8 +24,8 @@ describe('level1Config content & gradual unlocks', () => {
     const levels = level1Config.towers.find(t => t.type === 'tank')!.levels;
     const armor = level1Config.enemies.find(e => e.type === 'armored')!.armor;
     levels.forEach(({stats},i) => {
-      expect(mitigatedDamage(stats.damage,armor,stats)).toBeCloseTo([4,6.6,10.4][i]);
-      expect(mitigatedDamage(stats.damage,0,stats)).toBe([40,66,104][i]);
+      expect(mitigatedDamage(stats.damage,armor,stats)).toBeCloseTo([4,6.6,10.4,10.4][i]);
+      expect(mitigatedDamage(stats.damage,0,stats)).toBe([40,66,104,104][i]);
     });
   });
 

@@ -33,3 +33,11 @@ it('limits base range, both level gains and the optional reach bonus',()=>{
     expect(specialize(stats,tower.type,'power').range).toBe(stats.range);
   }
 });
+
+it('reduces missile flight speed at every level while keeping launch intervals',()=>{
+  const missile=allTowers.find(t=>t.type==='missile')!;
+  missile.levels.forEach(({stats},i)=>{
+    expect(stats.shellSpeed).toBeCloseTo(9*.75*(1+i*.15));
+    expect(stats.cooldownTicks).toBe(Math.floor(48*(1-i*.12)));
+  });
+});

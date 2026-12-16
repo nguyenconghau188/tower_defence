@@ -13,7 +13,7 @@ export function createGameScene(engine: AbstractEngine, config: GameConfig) {
   const light = new HemisphericLight('sky', new Vector3(0.4, 1, -0.3), scene); light.intensity = 1.15;
   const camera = createCamera(scene, config.grid);
   const world = createWorld(scene, config);
-  const effects=fieldEffects(scene,config);
+  const effects=fieldEffects(scene,config,world.exhaust);
   let disposed = false;
   return { scene, camera, world, effects, dispose() {
     if (disposed) return; disposed = true;

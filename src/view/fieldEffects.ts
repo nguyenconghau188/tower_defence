@@ -1,3 +1,5 @@
+import {blastShift,burstTicks,drawBurst} from './nuclearBurst';
+import type {rocketExhaust} from './exhaust';
 import {convoy,convoyLeg} from '../sim/convoy';
 import {shieldRadius,tunnel} from '../sim/canyon';
 import { isCampaign } from '../sim/config';
@@ -9,7 +11,7 @@ import type { SimEvent,SimSnapshot,VecXZ } from '../sim/types';
 import { abilities } from '../sim/tactics';
 
 type Pop={tick:number;pos:VecXZ;kind:'blast'|'build'|'upgrade'|'money';value:number;air:boolean};
-export function fieldEffects(scene:Scene,config:GameConfig) {
+export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<typeof rocketExhaust>) {
   const canvas=scene.getEngine().getRenderingCanvas();
   if(!canvas?.parentElement || !isCampaign(config)) return;
   const layer=canvas.ownerDocument.createElement('canvas');
@@ -18,12 +20,31 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
   const c=layer.getContext('2d');
   if(!c) return;
   canvas.after(layer);
+  const motion=canvas.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let shift='';
+  function shake(next:string){
+    if(next===shift) return;
+    canvas!.style.translate=layer.style.translate=shift=next;
+  }
+  // Cache soft edges once instead of allocating a gradient per puff per frame.
+  const smoke=canvas.ownerDocument.createElement('canvas');
+  smoke.width=smoke.height=32;
+  const brush=smoke.getContext('2d');
+  if(brush){
+    const falloff=brush.createRadialGradient(16,16,0,16,16,16);
+    falloff.addColorStop(0,'#f1f6ffbc');
+    falloff.addColorStop(.44,'#c5d4ea73');
+    falloff.addColorStop(1,'#8493a900');
+    brush.fillStyle=falloff;
+    brush.fillRect(0,0,32,32);
+  }
   const pops:Pop[]=[];
   const grid=config.grid;
   const escort=config.stage===5?createPath(config.path,config.bendRadius):null;
   let lastHit=-100;
   const air=flightPath(config);
-  const tunnels=config.secondaryPath?[config.path,config.secondaryPath].map(points=>
+  const roads=config.secondaryPath?[config.path,config.secondaryPath]:[config.path];
+  const tunnels=config.enemies.some(e=>e.type==='burrower')?roads.map(points=>
     createPath(points,config.bendRadius,config.bottlenecks)):[];
   const markers=air?[.19,.5,.81].map(t=>air.sample(air.length*t)):[];
   let trail:Path2D|undefined,projection='';
@@ -31,7 +52,7 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
   const identity=Matrix.Identity();
   const point=new Vector3();
   let layout='';
-  function draw(s:SimSnapshot,previous:SimSnapshot,time:number,alpha:number,events:readonly SimEvent[]){
+  function draw(s:SimSnapshot,previous:SimSnapshot,time:number,alpha:number,events:readonly SimEvent[],aim?:VecXZ){
     const w=canvas!.clientWidth,h=canvas!.clientHeight;
     if(!w||!h||!scene.activeCamera) return;
     const key=[canvas!.offsetLeft,canvas!.offsetTop,w,h].join('/');
@@ -51,7 +72,26 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
     const circle=(x:number,y:number,r:number,col:string)=>{
       ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
     };
-    const elapsed=(k:'surge'|'freeze')=>time-(s.abilities?.[k]??0)+abilities[k].recharge;
+    const elapsed=(k:keyof typeof abilities)=>time-(s.abilities?.[k]??0)+abilities[k].recharge;
+    const age=elapsed('nuclear');
+    const reduced=motion?.matches??false;
+    const strike=age>=0 && age<burstTicks?s.strikeCenter:undefined;
+    shake(strike?blastShift(age,unit,reduced):'');
+    const center=aim??strike;
+    if(center){
+      const p=project(center.x,center.z,.12);
+      const reach=abilities.nuclear.radius;
+      const a=project(center.x+reach,center.z,.12), b=project(center.x,center.z+reach,.12);
+      if(aim){
+        ctx.save();
+        ctx.transform(a.x-p.x,a.y-p.y,b.x-p.x,b.y-p.y,p.x,p.y);
+        ctx.lineWidth=2/(unit*reach);
+        ctx.strokeStyle='#ffd49c';
+        circle(0,0,1,'#ff532c42');ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-.15,0);ctx.lineTo(.15,0);ctx.moveTo(0,-.15);ctx.lineTo(0,.15);ctx.stroke();
+        ctx.restore();
+      }else drawBurst(ctx,age,p,a,b,unit*reach,reduced);
+    }
     const frozen=elapsed('freeze')<abilities.freeze.duration;
     const boosted=elapsed('surge')<abilities.surge.duration;
     if(s.gravityTicks){
@@ -199,11 +239,29 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
       ctx.restore();
     }
     for(const [index,route] of tunnels.entries()){
-      if(!s.enemies.some(e=>e.buried && Number(!!e.secondary)===index)) continue;
+      const digging=s.enemies.some(e=>e.buried && Number(!!e.secondary)===index);
+      if(!digging && config.stage!==7) continue;
       const exit=route.sample(tunnel[1]).position,p=project(exit.x,exit.z,.15);
+      ctx.save();
+      if(!digging) ctx.setLineDash([5,3]);
       ctx.strokeStyle='#ffbd47';ctx.lineWidth=2.5;ctx.beginPath();
       ctx.ellipse(p.x,p.y,unit*.61,unit*.44,0,0,Math.PI*2);ctx.stroke();
-      circle(p.x,p.y,unit*(.18+.07*Math.sin(time*.35)),'#ffb540cc');
+      ctx.restore();
+      if(digging) circle(p.x,p.y,unit*(.18+.07*Math.sin(time*.35)),'#ffb540cc');
+    }
+    if(exhaust){
+      ctx.save();
+      for(const puff of exhaust.samples){
+        const age=Math.max(0,(time-puff.born)/exhaust.life);
+        if(age>=1) continue;
+        const {x,y,z}=puff.pos;
+        const p=project(x+.07*age*Math.sin(puff.born*.65),z,y+age*.28);
+        const r=unit*(.093+.19*age);
+        ctx.globalAlpha=(1-age)**1.65;
+        ctx.drawImage(smoke,p.x-r,p.y-r,r*2,r*2);
+        if(age<.08) circle(p.x,p.y,r*.44,'#ffdf9fbd');
+      }
+      ctx.restore();
     }
     const old=new Map(previous.enemies.map(e=>[e.id,e]));
     for(const e of s.enemies){
@@ -295,6 +353,27 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
       }
     }
     ctx.globalAlpha=1;
+    ctx.save();
+    ctx.font='bold 11px system-ui';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    for(const tower of s.towers){
+      if(tower.state!=='deploying' && (tower.level!==4 || tower.branch)) continue;
+      const p=project(tower.position.x,tower.position.z,1.3);
+      const x=Math.round(p.x), y=Math.max(13,Math.round(p.y)-7);
+      const progress=tower.deployProgress;
+      const width=Math.max(26,Math.min(42,Math.round(unit)-2));
+      const color=tower.upgradingTo===4||tower.level===4?'#ffdc7c':'#71f6db';
+      ctx.fillStyle='#041225ed';
+      ctx.beginPath();ctx.roundRect(x-width/2,y-10,width,21,5);ctx.fill();
+      ctx.fillStyle=color;
+      ctx.fillText(tower.level===4?'★ +':Math.floor(progress*100)+'%',x,y-2,width-2);
+      if(tower.state==='deploying'){
+        ctx.fillStyle='#34475a';ctx.fillRect(x-width/2+2,y+6,width-4,3);
+        ctx.fillStyle=color;ctx.fillRect(x-width/2+2,y+6,(width-4)*progress,3);
+      }
+    }
+    ctx.restore();
   }
-  return {draw,dispose(){pops.length=0;layer.remove();}};
+  return {draw,dispose(){shake('');pops.length=0;layer.remove();}};
 }

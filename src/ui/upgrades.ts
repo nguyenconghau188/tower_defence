@@ -11,7 +11,7 @@ export function upgrades(progress:Progress,config:GameConfig,refresh:()=>void){
   dialog.className='upgrade-shop';
   dialog.setAttribute('aria-label','Nâng cấp vũ khí');
   dialog.innerHTML=`<header><strong>Nâng cấp vũ khí</strong><b aria-live="polite"></b></header>
-    <p>Mỗi điểm cộng 10% sát thương gốc ở mọi cấp trụ.</p>
+    <p>Mỗi điểm cộng 5% sát thương gốc ở mọi cấp trụ.</p>
     <section></section><p>Thắng lại màn cũ để kiếm thêm điểm.</p>
     <small></small><button class="hud-btn hud-btn-primary">Xong</button>`;
   const balance=dialog.querySelector('b')!;
@@ -29,7 +29,7 @@ export function upgrades(progress:Progress,config:GameConfig,refresh:()=>void){
     const name=button.querySelector('strong')!;
     const bonus=document.createElement('b');
     const action=document.createElement('span');
-    action.textContent='+10%';
+    action.textContent='+5%';
     button.replaceChildren(button.querySelector('svg')!,name,bonus,action);
     button.onclick=()=>{
       if(!progress.upgrade(tower.type)) return;
@@ -39,10 +39,10 @@ export function upgrades(progress:Progress,config:GameConfig,refresh:()=>void){
     };
     dialog.querySelector('section')!.append(button);
     return ()=>{
-      const percent=progress.rank(tower.type)*10;
+      const percent=progress.rank(tower.type)*5;
       bonus.textContent='+'+percent+'%';
       button.disabled=!progress.points;
-      button.setAttribute('aria-label',getTowerName(tower.type)+' +'+percent+'% → +'+(percent+10)+'%');
+      button.setAttribute('aria-label',getTowerName(tower.type)+' +'+percent+'% → +'+(percent+5)+'%');
     };
   });
   function draw(){

@@ -12,6 +12,7 @@ const bugs=pack('swarm',8),dash=pack('runner',12),heavy=pack('beast',26),armor=p
 const heal=pack('regenerator',22),split=pack('splitter',23),shell=pack('electricResistant',16);
 const elite=(boss:'scorpion'|'hunter',tick:number)=>({...pack(boss==='scorpion'?'armored':'beast',1)(1,tick),boss});
 const waves=[
+  // Leg 1 · waves 1–11
   [bugs(16),dash(5,107)],
   [dash(8),bugs(18,92)],
   [heavy(3),bugs(17,58),dash(7,165)],
@@ -19,7 +20,11 @@ const waves=[
   [split(5),bugs(20,75),dash(9,202)],
   [heavy(6),dash(10,90),bugs(20,195)],
   [armor(2),split(6,65),dash(13,170)],
+  [bugs(26),heavy(6,102),split(5,221)],
+  [dash(14),armor(3,104),bugs(20,194)],
+  [split(7),heavy(6,117),dash(12,246)],
   [elite('scorpion',0),heavy(7,25),bugs(25,123),dash(11,268)],
+  // Leg 2 · waves 12–22
   [bugs(23),dash(12,122),split(6,241)],
   [heavy(8),shell(10,129),bugs(24,244)],
   [split(9),dash(16,117),heal(7,256)],
@@ -27,6 +32,9 @@ const waves=[
   [shell(14),bugs(26,102),split(10,245)],
   [heal(10),armor(5,145),dash(19,256)],
   [bugs(34),heavy(11,133),split(10,315)],
+  [shell(16),split(11,138),dash(18,297)],
+  [heavy(11),heal(10,159),bugs(32,303)],
+  [armor(6),dash(20,120),split(10,277),bugs(18,417)],
   [armor(6),elite('scorpion',85),heal(11,149),shell(14,311),dash(16,452)],
   [dash(18),bugs(30,110),heavy(9,278)],
   [split(12),heal(9,149),dash(18,285)],
@@ -35,6 +43,8 @@ const waves=[
   [heal(14),armor(8,172),bugs(40,352)],
   [shell(20),split(14,147),heavy(11,345),dash(15,501)],
   [armor(10),bugs(38,193),heal(12,357),dash(22,506)],
+  [dash(24),heavy(14,147),shell(18,332),split(12,524)],
+  [bugs(42),armor(11,171),heal(14,364),dash(24,559)],
   [heavy(10),elite('hunter',109),armor(8,163),split(13,306),bugs(34,477),dash(22,650)]
 ];
 export const level5Config:GameConfig=detachedReadonly({

@@ -14,7 +14,7 @@ export const coreTowers = [
     } }] },
   { type: 'missile', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 130, refund: 91, stats: {
-      damage: 65, range: 5.4, cooldownTicks: 48, shellSpeed: 9, blastRadius: .65, deployTicks: 0,
+      damage: 65, range: 5.4, cooldownTicks: 48, shellSpeed: 6.75, blastRadius: .65, deployTicks: 0,
       armorPierce: .9, weapon: { kind: 'homing' },
     } }] },
   { type: 'pulse', footprint: { width: 1, depth: 1 }, unlockWave: 1,

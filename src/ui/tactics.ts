@@ -1,5 +1,5 @@
 import {convoyLeg} from '../sim/convoy';
-import { matchups } from '../sim/matchups';
+import { defaultPriority, matchups } from '../sim/matchups';
 import {effectiveRange} from '../sim/canyon';
 import { abilities, bosses, bossPhase, branches, priorities, specialize } from '../sim/tactics';
 import type { GameConfig } from '../sim/config';
@@ -41,13 +41,25 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
   for(const button of [a,b]) button.onclick=()=>{
     if(selected!==undefined) controls.tactics?.({type:'Specialize',towerId:selected,branch:button===a?'power':'reach'});
   };
-  const skills=(['freeze','surge'] as const).map(key=>{
+  const icons={
+    freeze:'<path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l4-1-1-4m10 12-1-4 4-1M4 13l4 1-1 4M17 6l-1 4 4 1"/>',
+    surge:'<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
+    nuclear:'<g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2.5"/>'+[0,120,240].map(a=>'<path transform="rotate('+a+' 12 12)" d="M7 3.34a10 10 0 0 1 10 0l-3 5.2a4 4 0 0 0-4 0z"/>').join('')+'</g>'
+  };
+  const skills=(['freeze','surge','nuclear'] as const).map(key=>{
     const button=node('button','hud-btn '+key);
     button.type='button';
-    button.title=key==='freeze'?'Dừng quái trong 3 giây, trừ Bọ chớp · Hồi 35 giây':'+50% sát thương trực tiếp trong 6 giây · Hồi 45 giây';
-    button.onclick=()=>controls.tactics?.({type:'UseAbility',ability:key});
+    button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+icons[key]+'</svg>';
+    const title=node('span','skill-name',abilities[key].label);
+    const timer=node('span','skill-timer');
+    button.append(title,timer);
+    button.setAttribute('aria-label',abilities[key].label);
+    button.title=key==='nuclear'?'Chọn vùng bán kính 3 ô · Mất 60% máu tối đa, boss 15%, Bọ chớp miễn nhiễm · Hồi 90 giây':key==='freeze'?'Dừng quái trong 3 giây, trừ Bọ chớp · Hồi 35 giây':'+50% sát thương trực tiếp trong 6 giây · Hồi 45 giây';
+    button.onclick=()=>key==='nuclear'
+      ? controls.aimStrike?.(button.getAttribute('aria-pressed')!=='true')
+      : controls.tactics?.({type:'UseAbility',ability:key});
     spells.append(button);
-    return {key,button};
+    return {key,button,timer};
   });
   function render(state:GameReadModel,tower?:TowerSnapshot){
     const s=state.snapshot;
@@ -57,12 +69,12 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     if(tower){
       const type=tower.towerType;
       const levels=config.towers.find(t=>t.type===type)?.levels;
-      const base=levels?.[tower.level-1]?.stats, next=levels?.[tower.level]?.stats;
+      const base=levels?.[tower.level-1]?.stats, next=tower.level===3?undefined:levels?.[tower.level]?.stats;
       label(total,'Tổng ST '+Math.round(tower.damageDealt??0).toLocaleString('vi-VN'));
       priority.hidden=false;
       priority.disabled=locked;
       priority.options[3].hidden=!matchups[type].air;
-      const order=tower.priority??(type==='missile'?'air':'first');
+      const order=tower.priority??defaultPriority(type);
       if(priority.value!==order) priority.value=order;
       if(base){
         const cur=specialize(base,type,tower.branch);
@@ -71,18 +83,20 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
           ' · Hồi '+change(+(cur.cooldownTicks/30).toFixed(2),next?+(next.cooldownTicks/30).toFixed(2):undefined)+'s'
           +(tower.branch?' · '+branches[type][tower.branch==='power'?0:1]:''));
       }
-      choices.hidden=tower.level!==3||!!tower.branch;
+      choices.hidden=tower.level!==4||!!tower.branch;
       label(a,branches[type][0]);label(b,branches[type][1]);
       a.disabled=b.disabled=locked;
     }
-    for(const {key,button} of skills){
+    for(const {key,button,timer} of skills){
       const ability=abilities[key], wait=Math.max(0,(s.abilities?.[key]??0)-s.tick);
       const active=wait-ability.recharge+ability.duration;
       button.disabled=locked||s.phase!=='combat'||wait>0;
+      if(key==='nuclear') button.setAttribute('aria-pressed',String(!!state.aiming));
       button.classList.toggle('casting',active>0);
-      label(button,ability.label+(wait?' '+Math.ceil((active>0?active:wait)/30)+'s':''));
+      label(timer,wait?Math.ceil((active>0?active:wait)/30)+'s':'');
+      button.style.setProperty('--ready',(100-100*wait/ability.recharge).toFixed(1)+'%');
     }
-    const boss=s.enemies.find(e=>e.boss);
+    const activeBosses=s.enemies.filter(e=>e.boss);
     const wave=s.phase==='combat'?s.wave.current:s.wave.next;
     const entries=wave?config.waves[wave-1]?.spawns??[]:[];
     const upcoming=entries.slice(entries.length-(s.phase==='combat'?s.wave.pendingSpawns:entries.length)).find(e=>e.boss)?.boss;
@@ -104,16 +118,16 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     }
     if(entries.some(e=>e.enemyType==='burrower') && (s.phase!=='combat'||s.enemies.some(e=>e.buried)))
       warning.push('Bọ đào hang · Canh điểm trồi lên');
-    if(boss?.boss==='guardian') warning.push('Khiên đồng minh −45% sát thương');
+    if(activeBosses.some(e=>e.boss==='guardian')) warning.push('Khiên đồng minh −45% sát thương');
     if(entries.some(e=>e.enemyType==='flash')) warning.push('⚡ Bọ chớp · Chỉ Gatling đánh trúng');
-    if(boss?.boss) warning.push(bosses[boss.boss].name+' · '+Math.ceil(boss.hp)+' HP'+((boss.boss==='lord'||boss.boss==='hunter')?' · Pha '+bossPhase(boss):''));
-    else if(upcoming) warning.push('BOSS · '+bosses[upcoming].name+' · '+bosses[upcoming].trait);
+    for(const boss of activeBosses) if(boss.boss) warning.push(bosses[boss.boss].name+' · '+Math.ceil(boss.hp)+' HP'+((boss.boss==='lord'||boss.boss==='hunter')?' · Pha '+bossPhase(boss):''));
+    if(upcoming) warning.push('BOSS · '+bosses[upcoming].name+' · '+bosses[upcoming].trait);
     if(s.phase!=='combat'){
       if(entries.some(e=>!e.boss&&e.enemyType==='wasp')) warning.push('Quái bay');
       if(entries.some(e=>!e.boss&&e.enemyType==='armored')) warning.push('Giáp nặng');
     }
     const strength=wave ? config.waves[wave-1] : undefined;
-    if(!boss && !upcoming && strength && (strength.healthScale??1)>1){
+    if(!activeBosses.length && !upcoming && strength && (strength.healthScale??1)>1){
       const speed=Math.round(((strength.speedScale??1)-1)*100);
       warning.push('Máu ×'+Number(strength.healthScale!.toFixed(2)).toLocaleString('vi-VN')+
         (speed?' · Tốc độ '+(speed>0?'+':'')+speed+'%':''));

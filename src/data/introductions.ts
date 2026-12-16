@@ -64,7 +64,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       towerTypeName: undefined,
       name: 'Xe tăng hạng nặng',
       unlockWave: 1,
-      role: 'Pháo nổ lan diện rộng (2×2 ô), cần 1 giây triển khai.',
+      role: 'Pháo nổ lan diện rộng (2×2 ô), cần 5 giây triển khai.',
       counterNote: 'Dọn nhóm quái đi sát nhau.',
     },
     {
@@ -99,7 +99,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       towerType: 'laser',
       name: 'Trụ laser',
       unlockWave: 16,
-      role: 'Khóa mục tiêu mặt đất, sát thương tăng dần.',
+      role: 'Giữ tia tăng sát thương. Làm chậm quái bay, gây ×2 sát thương lên boss bay.',
       counterNote: 'Tiêu diệt nhanh quái máu trâu như chiến thú và bọ tái sinh.',
     },
   ].map(({ towerType, name, unlockWave, role, counterNote }) => ({
@@ -150,7 +150,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       name: 'Ong bay',
       introducedAtWave: 8,
       trait: 'Bay theo đường nét đứt, tránh xe tăng, lửa và pháo điện từ.',
-      counterNote: 'Chỉ Gatling và tên lửa đánh được quái bay.',
+      counterNote: 'Gatling, tên lửa và laser đều bắn được quái bay.',
     },
     {
       enemyType: 'regenerator',

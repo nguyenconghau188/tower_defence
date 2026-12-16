@@ -1,82 +1,37 @@
-# Code-power — triển khai tuần tự M1 → M2
+# Hướng dẫn triển khai trên dự án hiện tại
 
-> Kế hoạch giao việc, 2026-11-11. CP-01 hoàn thành contract tài liệu; chưa triển khai code, tải asset hoặc chạy kiểm chứng game.
-> Đã đọc toàn bộ `plan/*.md`; không tìm thấy `AGENTS.md` trong workspace hoặc tại gốc `D:\`.
-> Giữ baseline [README.md §0](README.md), dùng phân kỳ chi tiết của [backlog.md](backlog.md). Chỉ triển khai M1 rồi M2 sau cổng kiểm chứng; không mở M3.
+[Cách chạy](../README.md) · [Quy tắc game](implementation-contracts.md) · [Backlog](backlog.md)
 
-## 1. Phạm vi và điều phối
+## Tìm đúng nơi cần sửa
 
-- M1: bản đồ prototype, xe tăng cố định tự triển khai rồi bắn một viên nổ lan, địch đi tuyến, xây tháp, HUD tiếng Việt, vài wave, thắng/thua/chơi lại; kiểm định một sinh vật animated thật và benchmark trình duyệt.
-- M2: đủ **7 tháp × 3 cấp nâng cấp/tháp**, **7 loại địch**, **màn 1 đủ 30 wave**. “3 cấp” là cấp tháp, không phải ba bản đồ. Màn 1 giới thiệu dần đơn vị; không cần mở cả bộ ngay wave đầu.
-- Không làm checkpoint, localStorage, campaign/unlock màn, màn 2–5, hosting, tài khoản, mua asset hay sản xuất toàn bộ asset cuối. Đây là giới hạn đợt giao việc, không sửa phạm vi sản phẩm 5 màn đã duyệt.
-- Code-power giao **một task mỗi lần**, theo thứ tự bảng; nhận bàn giao, review và chạy acceptance trước task kế tiếp. Không spawn nhánh song song, không giao trọn M1–M2 trong một lượt.
-- Mỗi bàn giao ghi file đổi, lệnh và kết quả thực chạy, bằng chứng trình duyệt nếu có, lỗi/giới hạn, trạng thái `PASS / FAIL / BLOCKED / NOT RUN`. Không coi mô tả, ảnh concept, build thành công hoặc test headless là bằng chứng asset/FPS đã đạt.
-- Routing theo yêu cầu người dùng cập nhật 2026-11-12 (Claude hết quota → chuyển lại sang GPT cho các task nặng, giữ fallback mặc định Gemini 3.8 Flash):
-  - **Planner:** ưu tiên `9router/cx/gpt-6.1-sol#high`; nếu hết token/quota thì fallback về `9router/ag/gemini-3.8-flash`.
-  - **Implementer:** `9router/ag/gemini-3.8-flash` cho task rõ, rủi ro thấp (`CP-14`, `CP-15`); `9router/cx/gpt-6.1-sol#medium` cho task phức tạp/rủi ro cao (`CP-10`–`CP-13`, `CP-16`) theo yêu cầu dùng GPT 6.1 medium; nếu hết token/quota thì fallback về mặc định `9router/ag/gemini-3.8-flash` và ghi rõ trong báo cáo.
-  - **Reviewer:** `9router/ag/gemini-4-argon-medium` (fallback `9router/cx/gpt-6.1-sol#high` hoặc `9router/ag/gemini-3.8-flash` nếu hết quota).
-  - **Auto-fix:** `9router/ag/gemini-3.8-flash`.
-  - Cập nhật routing tài liệu này không khẳng định backend đang chạy đã tự động chuyển model nếu chưa bắt đầu lượt subagent mới.
+| Mục tiêu | Mã nguồn chính | Kiểm tra liên quan |
+| --- | --- | --- |
+| Vào game, tải sau PLAY | [main](../src/main.ts), [hồ sơ](../src/ui/profiles.ts), [launch](../src/launch.ts) | URL gốc, hồ sơ mới và bản lưu cũ, tải xong mới khởi tạo trận |
+| Sao và nâng vĩnh viễn | [profiles](../src/app/profiles.ts), [progress](../src/app/progress.ts), [shop](../src/ui/upgrades.ts) | Thắng lại, đổi hồ sơ, tải lại, giữ điểm và tên riêng |
+| Nhịp trận và input | [game](../src/app/game.ts), [clock](../src/sim/clock.ts), [input](../src/view/input.ts) | 1×/2×, tạm dừng, tự động, chuyển tab, Esc |
+| Xây, bán, nâng cấp | [commands](../src/sim/commands.ts), [simulation](../src/sim/simulation.ts), [towers](../src/sim/towers.ts) | Giá bán, khoá bắn, mốc tick cuối, giới hạn cả trụ đang nâng |
+| Trụ, kỹ năng và boss | [cấu hình](../src/data/towers.ts), [chiến dịch](../src/data/level1.ts), [tactics](../src/sim/tactics.ts), [HUD kỹ năng](../src/ui/tactics.ts) | Khắc chế, nhánh, sát thương vùng, boss giữa và cuối màn |
+| Bản đồ và đợt | [data](../src/data/), [path](../src/sim/path.ts), [canyon](../src/sim/canyon.ts), [convoy](../src/sim/convoy.ts) | Ô cấm, đường phụ, tuyến bay, đổi chặng, điều kiện kết thúc |
+| HUD, âm thanh, bản dịch | [HUD](../src/ui/hud.ts), [CSS](../src/ui/hud.css), [audio](../src/ui/audio.ts), [language](../src/ui/language.ts), [EN](../src/ui/english.ts) | VN/EN, popup, phím tắt, âm lượng, dựng lại HUD sau restart |
+| Model, hiệu ứng | [world](../src/view/world.ts), [tạo hình](asset-direction.md), [armory](../src/ui/armory.ts) | Xem trong trận và popup. Thử đổi cấp, bán, mở lại và huỷ tài nguyên |
 
-## 2. Contract tối thiểu cần khóa ở CP-01
+## Chạy đúng chế độ
 
-**Stack:** TypeScript strict + Vite + Babylon.js/WebGL2; Vitest kiểm thử headless. HTML/CSS phủ canvas, chưa cần React, physics, ECS framework hoặc backend. Script thống nhất: `npm run dev`, `npm run typecheck`, `npm run test -- --run`, `npm run build`.
+Khởi động Vite theo [README](../README.md). Các đường dẫn dưới đây tính từ địa chỉ Vite hiển thị.
 
-| Ranh giới | Contract đề xuất |
-| --- | --- |
-| `src/sim/**` | TypeScript thuần; không import Babylon, DOM, clock hệ thống, loader hoặc renderer. `createSimulation(config, seed)` trả API `dispatch(command)`, `step()`, `snapshot()`, `drainEvents()`. ID entity ổn định; snapshot readonly, không lộ state mutable. |
-| Tick/clock | `SIM_DT = 1/30` giây; adapter tích lũy thời gian thực, 2× chạy gấp đôi tick, pause chạy 0 tick. Có giới hạn catch-up, bỏ backlog khi resume tab thay vì nhảy trận. Test cùng seed và command theo tick phải cho cùng state ở cùng số tick, bất kể FPS hoặc 1×/2×. |
-| Command | Discriminated union: `BuildTower {requestId, towerType, cell}`, `StartWave`, và M2 thêm `UpgradeTower {requestId, towerId}`, `SellTower {requestId, towerId}`. Sim kiểm tra trạng thái/ô/tiền và commit nguyên tử; trả `CommandResult {requestId, accepted, reason?}`. Không trừ tiền ở UI. Pause/speed thuộc clock adapter; UI chặn thao tác thay đổi trận khi pause. |
-| State/data | Tọa độ gameplay `{x,z}` theo đơn vị world, một ô = 1 đơn vị; waypoint polyline và khoảng tiến dọc tuyến. Schema có tháp/cấp, địch, grid/footprint, path, lịch spawn/wave. Validation giá trị hữu hạn, ID/tham chiếu, đường/ô xây không chồng nhau, không spawn âm. `phase`: `preparing / combat / intermission / won / lost`; pause độc lập. |
-| Xây và vòng đời | Sim là nguồn quyết định ô hợp lệ/occupancy/economy; preview gọi cùng quy tắc query thuần. Wave chỉ hoàn tất khi hết lịch spawn, địch và đạn gameplay; thắng/thua phát một lần. Địch lọt tuyến trừ độ bền đúng một lần; quái chết thưởng đúng một lần. |
-| Xe tăng M1 | `deploying → ready` theo tick và `deployDuration` cấu hình; không bắn trước ready. Một shell lưu **điểm nổ cố định lúc bắn**, tiếp tục tới điểm đó kể cả mục tiêu chết; khi tới, query địch sống trong bán kính XZ, mỗi ID nhận damage tối đa một lần/vụ nổ. Footprint không đổi; không di chuyển hay nút đổi chế độ. |
-| Snapshot/event | Snapshot chứa phase, tick, tiền, độ bền, wave, tower/enemy/projectile và tiến độ deploy. Event có ID tăng đơn điệu: `TowerBuilt`, `ShotFired`, `Impact`, `EnemyDied`, `EnemyEscaped`, `WaveEnded`, `MatchEnded`. Renderer tiêu thụ một lần, không gửi damage hoặc chờ animation callback để đổi gameplay. |
-| `src/view/**` | Babylon đọc snapshot, nội suy vị trí theo clock alpha; map entity ID → mesh/rig. Animation deploy/di chuyển/recoil, đạn và explosion chỉ biểu diễn state/event; gameplay không phụ thuộc clip kết thúc. Pause đóng băng animation liên quan trận. Dispose mesh/material/observer/listener khi restart; không đổi sim từ render loop. |
-| `src/ui/**`, `src/app/**` | UI chỉ render snapshot/read model và phát command; app sở hữu clock, sim, input, scene và restart. Picking world → cell qua một hàm chung. Pointer trên HUD không lọt canvas. Camera chéo cố định, orthographic trước, zoom giới hạn, không xoay/pan. Tất cả nhãn, lỗi và kết quả người chơi thấy bằng tiếng Việt. |
-| Asset/content | Registry `assetId` tách GLB/clip khỏi enemyType; logic không biết mesh/bone. Manifest lưu đường dẫn file, URL nguồn, tác giả, giấy phép và bằng chứng, ngày tải, clip thực có, biến đổi/xuất file, attribution cần thiết. Cấu hình không import Babylon. |
+- `/` dùng luồng thật. Không truyền màn thì chọn màn cao nhất hồ sơ đã mở. `/?level=2` yêu cầu màn 2 sau PLAY nếu hồ sơ đủ điều kiện.
+- `/?level=7&boss=1` là trận thử ở chế độ dev. Bỏ qua hồ sơ, mở trụ sớm, thay tiền và đợt, không ghi chiến thắng chiến dịch. Dùng để kiểm tra hình ảnh và input. Muốn kiểm tra hệ số tốc độ đợt cuối, chạy đúng đợt cuối của chiến dịch.
+- `/?cp16=1` là luồng kiểm tra dev cũ có thể dùng bản lưu legacy. Dùng trình duyệt thử riêng nếu cần. Tránh dùng để kiểm tra cách ly hồ sơ.
+- `/src/bench/towers.html` là kho mô hình ba cấp cơ sở. Ở màn hình hồ sơ hoặc trong trận, mở **Giới thiệu vũ khí** để kiểm tra cấp 4 và bản dịch.
 
-CP-01 khóa thêm thứ tự tick (command → spawn → di chuyển → targeting/bắn → đạn/damage/death/split → điều kiện wave), tie-break theo ID, seed nếu cần randomness. Không xây API lưu trận trước M3. CP-10 mở rộng contract M2 bằng kiểm thử trước khi thêm vũ khí mới: giáp/xuyên giáp, slow mạnh nhất + refresh, burn/regen, laser reset, missile mất mục tiêu, rail xuyên, phân bào và thưởng/lọt tuyến của con. Chỉ số là dữ liệu cân bằng, không mặc định đã chốt từ kế hoạch này.
+## Kiểm thử theo thay đổi
 
-## 3. Routing table — thực hiện từ trên xuống
+```powershell
+npm.cmd test -- --run --pool=threads src/app/profiles.test.ts src/app/progress.test.ts
+npm.cmd test -- --run --pool=threads src/sim/commands.test.ts src/sim/tactics.test.ts src/ui/hud.test.ts
+npm.cmd test -- --run --pool=threads --maxWorkers=4 src/data
+```
 
-Các đường dẫn là phạm vi dự kiến; CP-01 chốt tên thực tế trước scaffold. Không tạo file ngoài scope nếu chưa bàn giao lại điều phối. Cột phụ thuộc là điều kiện bắt đầu, ngoài ra vẫn giữ thứ tự tuần tự toàn bảng.
+Dùng nhóm liên quan trong lúc sửa, sau đó chạy các lệnh kiểm tra chung trong [AGENTS.md](../AGENTS.md). [Kịch bản chơi](../src/data/playthrough.ts) gửi lệnh như người chơi, có thể chờ nâng xong và sử dụng kỹ năng. Khi kịch bản thua, xem quái lọt, tiền, thời điểm mở trụ và cách bố trí trước khi đổi cân bằng. Kiểm tra cả trường hợp dự kiến thua.
 
-| ID | File scope | Dependency | Difficulty | Risk / reason | Explicit model | Acceptance |
-| --- | --- | --- | --- | --- | --- | --- |
-| CP-01 | `plan/implementation-contracts.md` | Tài liệu hiện có | high | Cao: sai ranh giới làm sim lệ thuộc hình ảnh | `9router/cx/gpt-6.1-sol#high` | **DONE (2026-11-11)** — [contract triển khai](implementation-contracts.md) khóa API/types, tick order, state machine, event/lifecycle và cấu trúc test theo §2; chỉ đủ cho M1–M2. |
-| CP-02 | `package.json`, lockfile, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `index.html`, `src/main.ts`, CSS nền | CP-01 | low | Thấp: scaffold đã khóa contract | `9router/ag/gemini-3.8-flash` | **DONE (2026-11-11)** — Vite chạy; strict typecheck, Vitest smoke và production build thực chạy thành công; không thêm framework ngoài yêu cầu. |
-| CP-03 | `src/sim/types.ts`, `src/sim/config.ts`, `src/sim/simulation.ts`, `src/sim/clock.ts`, `src/data/prototype.ts`, `src/sim/*.test.ts` | CP-02 | high | Cao: clock, state và cấu hình là nền toàn game | `9router/cx/gpt-6.1-sol#medium` | **IMPLEMENTED & REVIEW FIX COMPLETED (2026-11-11)** — headless foundation; typecheck, 72 tests/5 files, build PASS. Đã sửa 2 medium defects (sparse arrays & wide-grid path scanning); xem bàn giao CP-03 trong implementation-contracts.md. |
-| CP-04 | `src/sim/{grid,path,waves,enemies,economy}.ts`, test tương ứng, dữ liệu prototype | CP-03 | high | Cao: xây/tiền/wave không được cập nhật kép | `9router/cx/gpt-6.1-sol#medium` | Ô ngoài map/đường/đã chiếm bị từ chối không đổi tiền; waypoint, spawn, bounty/leak, wave/win/loss đúng một lần; vài wave kiểm thử. |
-| CP-05 | `src/sim/{towers,targeting,projectiles,damage}.ts`, test và config tank | CP-04 | high | Cao: deploy, đạn bay và AoE dễ lệch thời gian | `9router/cx/gpt-6.1-sol#medium` | **IMPLEMENTED — PENDING RE-REVIEW (2026-11-11)** — deploy/cooldown/targeting/fixed shell/AoE/death/bounty integrated; fixed cached snapshot invalidation defect after nonterminal step mutations; typecheck, 109 tests/14 files, build PASS. CP-06 renderer handoff trong implementation-contracts.md. |
-| CP-06 | `src/view/{scene,camera,input,world,tankView}.ts`, `src/app/game.ts`, integration tests | CP-05 | high | Cao: đồng bộ picking/lifecycle và animation | `9router/cx/gpt-6.1-sol#medium` | **INDEPENDENT FINAL REVIEW PASS (2026-11-11)** — fixed pause/resume and visibility remainder discard backstep defect; preserved presentation continuity (mesh positions, recoil, deploy, effect ages) without modifying sim rules; fixed NullEngine aspect/dimension change and overlaid target tests in view.test; typecheck/117 tests/build and Chrome headless smoke PASS. |
-| CP-07 | `src/ui/{hud,strings}.ts`, `src/ui/hud.css`, UI tests | CP-06 | medium | Thấp: chỉ binding contract, không sửa sim | `9router/ag/gemini-3.8-flash` | **INDEPENDENT RE-REVIEW PASS (2026-11-11)** — final notification explicitly confirms PASS per CP08 handoff. Full Vietnamese HUD, inspect decoupled from build rejection, terminal modal focus/inert isolation; typecheck/129 tests/17 files/build and Chrome smoke/reprod PASS. |
-| CP-08 | `public/assets/creatures/**`, `assets/licenses/**`, `assets/manifest.json`, `src/view/creatureView.ts`, `plan/evidence/asset-check.md` | CP-07 | high | Cao: quyền dùng thực và clip/rig không thể suy từ quảng cáo | `9router/cx/gpt-6.1-sol#medium` | **IMPLEMENTED — PENDING INDEPENDENT REVIEW (2026-11-12)** — authorized original CC0 Shell Bug geometry refinement; rig/actions preserved; actual swarm runtime integration. Typecheck/131 tests/build and Chrome RUN/DEATH/independent clones/pause/restart disposal PASS. Full handoff `evidence/cp08-implementation-handoff.md`. No CP09/M1 gate/M2 claim. |
-| CP-09 | `src/bench/**`, `plan/evidence/m1-gate.md`, chỉ sửa lỗi M1 trong scope đã giao | CP-08 | high | Cao: kết luận gate cần đo trình duyệt và review thực | `9router/ag/claude-sonnet-5-5-medium` (đợt đầu đã chạy `gpt-6.1-sol#medium`) | **INDEPENDENT REVIEW PASS — M1 GATE PASSED (2026-11-12)** — Gemini 4 Argon Medium review PASS. Draw call 4,326–4,352 → 572–598; 137 test/18 file, typecheck, build, gameplay thắng/thua tự nhiên/pause/resize/5 restart và 6/6 lượt benchmark 1080p đạt ngưỡng (mean 91.72–107.01 FPS, p95 ≤15.1 ms, p99 ≤20.3 ms). Mở CP-10/M2. |
-| CP-10 | `src/sim/{types,config,damage,status,targeting,projectiles,combat,towers,enemies,simulation}.ts`, tests, `plan/implementation-contracts.md` | **M1 PASS** | high | Cao: quy tắc dùng chung 7/7 phải nhất quán | `9router/cx/gpt-6.1-sol#medium` (fallback `9router/ag/gemini-3.8-flash`) | **INDEPENDENT REVIEW PASS (2026-11-12)** — incoming CP-11 handoff confirms 151 tests/19 files PASS; locked §5 shared combat/status/projectile contracts. No M2 gate claim. |
-| CP-11 | `src/sim/weapons/**`, `src/data/{towers,enemies}.ts`, tests tương ứng | CP-10 | high | Cao: cơ chế 4/4, không chỉ khác hiệu ứng | `9router/cx/gpt-6.1-sol#medium` (fallback `9router/ag/gemini-3.8-flash`) | **INDEPENDENT REVIEW PASS (2026-11-12)** — incoming CP-12 handoff confirms 183 tests / 22 files. Modular direct/shell/homing/pulse and core 4/4 retained unchanged. |
-| CP-12 | `src/sim/weapons/**`, `src/sim/{status,enemies}.ts`, unit data và tests | CP-11 | high | Cao: xuyên/DoT/laser/split tương tác khó | `9router/cx/gpt-6.1-sol#medium` (fallback `9router/ag/gemini-3.8-flash`) | **INDEPENDENT REVIEW PASS (2026-11-12)** — incoming CP-13 handoff confirms 254 tests / 22 files; full 7/7 weapons and single-generation splitting. |
-| CP-13 | `src/sim/{commands,economy,towers}.ts`, unit data/tests, `src/view/towerView.ts` | CP-12 | high | Cao: giao dịch và upgrade ảnh hưởng chiến đấu | `9router/cx/gpt-6.1-sol#medium` (fallback `9router/ag/gemini-3.8-flash`) | **INDEPENDENT REVIEW PASS (2026-11-12)** — incoming handoff confirms 281 tests / 24 files PASS; atomic upgrade/sell, 7 × 3 levels, modular towerView. |
-| CP-14 | `src/data/{introductions,level1}.ts`, content tests | CP-13 | medium | Thấp: dữ liệu theo schema và cơ chế đã khóa | `9router/ag/gemini-3.8-flash` | **INDEPENDENT REVIEW PASS (2026-11-12)** — 291 tests / 26 files PASS; `LEVEL1_INTRODUCTIONS`, `level1Config` (30 waves), pure helpers. |
-| CP-15 | `src/ui/**`, `src/view/{towerView,weaponEffects,creatureView}.ts`, integration tests | CP-14 | medium | Thấp: chỉ presentation/binding đã định nghĩa | `9router/ag/gemini-3.8-flash` | **INDEPENDENT REVIEW PASS (2026-11-12)** — incoming CP-16 assignment confirms 297 tests / 27 files. Full Vietnamese M2 HUD, seven-role effects and temporary non-swarm silhouettes. |
-| CP-16 | `plan/evidence/m2-gate.md`, sim/integration tests, sửa balance/data và lỗi trong scope M2 | CP-15 | high | Cao: cần chơi hết màn và đo lại, không chỉ count config | `9router/cx/gpt-6.1-sol#medium` (fallback `9router/ag/gemini-3.8-flash`) | **INDEPENDENT REVIEW PASS — M2 GATE PASSED (2026-11-12)** — Gemini 4 Argon Medium review PASS. 299 tests / 28 files, typecheck & build PASS; two 30-wave wins (27.93 / 23.99 active min), monoculture counters, browser HUD/combat/5-restart stability PASS; six heavier 1080p trials PASS (80.34–89.29 mean FPS, p95 ≤16.5 ms, p99 ≤20.6 ms, 0 spikes >100 ms). Manual human play NOT RUN; 6 non-swarm enemies & 7 weapon effects remain temporary procedural visuals. Dừng ở M2. |
-
-## 4. Gates và bằng chứng bắt buộc
-
-### M1 → cho phép CP-10
-
-1. **Automated:** lưu command/output của typecheck, Vitest và build; test xây/tiền, đường đi, deploy, AoE/target chết, wave, pause/2× và restart. Test pass không thay cho kiểm tra render.
-2. **Browser gameplay:** ghi trình duyệt/phiên bản, video hoặc ảnh + checklist thao tác. Chơi thật thắng và thua; restart ít nhất 5 lần; resize/zoom, HUD không click xuyên; pause đứng hình gameplay; 2× không đổi luật. Tank đứng cố định, deploy nhìn rõ, một shell trúng nhiều địch.
-3. **Asset:** có file model/rig/animation thật đang render, license từ archive và manifest hoàn chỉnh; chạy/chết hoạt động, scale/pivot/material đúng; screenshot đúng camera và đánh giá silhouette/sinh học không cute. Chưa tìm được nguồn đạt hoặc thiếu công cụ kiểm tra → BLOCKED, không tự mua hay dùng model rip.
-4. **Performance:** CP-09 tạo stress scene có ít nhất 100 sinh vật mẫu animated, 20 tank và shell/explosion đang hoạt động; chạy 1× và 2×. Ghi CPU/GPU/RAM/OS, browser/version, renderer/WebGL2, viewport **1920×1080**, DPR/quality, số enemy/tower/projectile/particle/mesh/draw call thực tế. Nếu máy không hỗ trợ viewport này, ghi rõ và không tuyên bố đạt cấu hình chuẩn.
-5. Warm-up 15 giây, đo 60 giây × 3 lượt mỗi tốc độ; lưu raw frame-time samples và summary FPS, p50/p95/p99 frame time, sim step cost. **Ngưỡng đề xuất khóa trước đo:** mean FPS ≥58 (mục tiêu 60), p95 frame time ≤20 ms, p99 ≤33.3 ms, không spike >100 ms lặp lại do game. Ghi disposal/count sau restart, không tăng tài nguyên đều qua 5 lần. Chốt ngân sách mesh/material/bone/texture/effects từ kết quả, không tự ghi số đo suy đoán.
-6. Báo cáo kết luận theo từng mục: PASS/FAIL/BLOCKED/NOT RUN. Không có quyền chạy GUI, chưa chọn được máy chuẩn hoặc thiếu raw measurements = **chưa qua gate**, không phải pass có điều kiện. Nếu không đạt: tối ưu trong M1 rồi đo lại, hoặc xin người dùng điều chỉnh ngưỡng/cấu hình; không tự hạ chất lượng/rào kiểm chứng để mở M2.
-
-### Kết thúc M2
-
-- Typecheck/test/build sạch; validation đúng 7 tower IDs, mỗi ID 3 cấp, 7 enemy IDs, màn 1 đúng 30 wave. Các loại con phân bào dùng lại bầy nhỏ, không tính loại thứ 8.
-- Playthrough thật toàn màn ở 1× với ít nhất hai bố trí khác nhau; ghi command log/seed nếu có, thắng/thua, tiền/độ bền và thời lượng. So mục tiêu 20–30 phút, tách thời gian pause/nghỉ người chơi; lệch mục tiêu thì ghi chưa đạt/cần cân bằng, không suy thời lượng từ tổng lịch spawn.
-- Kiểm thử mọi vai trò đặc biệt, nâng/bán trong combat, preview wave, giới thiệu dần, không có một tháp rõ ràng vượt trội mọi tình huống. Nhận định cân bằng là kết quả chơi thử có ghi nhận, không phải chứng minh chỉ bằng unit test.
-- Đo lại CP-09 trên cấu hình tương đương với địch/hiệu ứng M2 nặng nhất; count/tải thực lớn hơn stress M1 thì dùng tải lớn hơn. Không dùng số đo primitives thay rig animated để tuyên bố pass.
-- Bàn giao giới hạn còn lại, asset nào vẫn tạm, bằng chứng và cách chạy. Không triển khai save/campaign/màn tiếp theo nếu chưa có yêu cầu mới.
-
-**CP-16 authoritative status update (2026-11-12; supersedes historical table text):** CP-15 **INDEPENDENT REVIEW PASS** (297 tests / 27 files). CP-16 **INDEPENDENT REVIEW PASS — M2 GATE PASSED** (Gemini 4 Argon Medium independent review PASS: `npm.cmd run typecheck`, `299 tests / 28 files`, `npm.cmd run build`, port 3000 clean; [M2 evidence](evidence/m2-gate.md): two actual 30-wave wins at 27.93 / 23.99 active min, monoculture failure checks, browser M2 HUD/combat/5-restart disposal stability, and six heavier 1080p trials at 80.34–89.29 mean FPS / p95 ≤16.5 ms / p99 ≤20.6 ms / 0 spikes >100 ms). Manual human play remains NOT RUN; 6 non-swarm enemies & 7 weapon effects remain temporary procedural visuals. **STOP at M2; M3 (saves/checkpoints/campaign/levels 2–5) NOT started.**
+Nếu bổ sung màn, rà soát [danh sách màn](../src/sim/stages.ts), [cấu hình chiến dịch](../src/data/campaign.ts), bản thử boss trong launch, cờ hoàn thành, sao từng màn, menu, cấu hình đường đi, truyện, cảnh kết, tiếng Anh, điều hướng sau thắng và các test liên quan. Khi thay đổi trạng thái lưu, kiểm tra nâng phiên bản từ dữ liệu cũ.

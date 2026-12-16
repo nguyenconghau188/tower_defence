@@ -9,8 +9,8 @@ export type EnemyType = 'burrower' | 'flash' | 'swarm' | 'runner' | 'beast' | 'a
 export type Boss = 'hunter'|'breaker'|'matriarch'|'guardian'|'scorpion'|'queen'|'lord';
 export type Branch = 'power'|'reach';
 export type Priority = 'first'|'strong'|'weak'|'air';
-export type Ability = 'freeze'|'surge';
-export type Level = 1 | 2 | 3;
+export type Ability = 'freeze'|'surge'|'nuclear';
+export type Level = 1 | 2 | 3 | 4;
 export type Phase = 'preparing' | 'combat' | 'intermission' | 'won' | 'lost';
 export type VecXZ = Readonly<{ x: number; z: number }>;
 export type Cell = VecXZ;
@@ -19,7 +19,7 @@ export type Command =
   | Readonly<{ type: 'StartWave'; requestId: RequestId; manual?: boolean }>
   | Readonly<{ type: 'SetPriority'; requestId: RequestId; towerId:number; priority:Priority }>
   | Readonly<{ type: 'Specialize'; requestId: RequestId; towerId:number; branch:Branch }>
-  | Readonly<{ type: 'UseAbility'; requestId: RequestId; ability:Ability }>
+  | Readonly<{ type: 'UseAbility'; requestId: RequestId; ability:Ability; cell?:Cell }>
   | Readonly<{ type: 'UpgradeTower'; requestId: RequestId; towerId: EntityId }>
   | Readonly<{ type: 'SellTower'; requestId: RequestId; towerId: EntityId }>;
 export type RejectReason = 'INVALID_PHASE' | 'OUT_OF_BOUNDS' | 'BLOCKED_CELL'
@@ -32,6 +32,7 @@ export interface TowerSnapshot {
   readonly branch?:Branch; readonly priority?:Priority; readonly damageDealt?:number;
   readonly id: EntityId; readonly towerType: TowerType; readonly level: Level;
   readonly cell: Cell; readonly position: VecXZ; readonly footprint: Footprint;
+  readonly upgradingTo?: Level;
   readonly state: 'deploying' | 'ready'; readonly deployProgress: number;
   readonly cooldownTicks: number; readonly targetId: EntityId | null;
   readonly aimPoint: VecXZ | null;
@@ -68,6 +69,7 @@ export type SimSnapshot = DeepReadonly<{
   stormTicks?:number;
   gravityTicks?:number;
   convoyRear?:number;
+  strikeCenter?:VecXZ;
   abilities?:Record<Ability,number>;
   intermissionTick?:number;
   tick: number; phase: Phase; money: number; baseDurability: number;

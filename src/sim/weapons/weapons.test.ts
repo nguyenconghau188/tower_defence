@@ -9,7 +9,7 @@ import { detonateMissile, fireMissile } from './missile';
 import { advanceHomingMissile, advanceShell } from '../projectiles';
 import { movementFactor } from '../status';
 import { allTowers } from '../../data/towers';
-import { advanceLaserLock } from './laser';
+import { advanceLaserLock, fireLaser } from './laser';
 
 const origin = { x: 0, z: 0 };
 function enemy(id = 1, x = 1, armor = 0): EnemySnapshot {
@@ -152,4 +152,21 @@ describe('core weapon handlers', () => {
     expect(hits[1].hp).toBe(0);
     expect(hits[1].status?.slow).toBeUndefined();
   });
+});
+
+it('laser slows flyers, doubles ramped damage against the queen and respects resistance', () => {
+  const stats = { ...allTowers[6].levels[0].stats, damage: 10, matchup: 'laser' as const };
+  const wasp = { ...enemy(), enemyType: 'wasp' as const };
+  const [hit] = fireLaser(wasp, stats, 10, 2);
+  expect(hit.hp).toBe(80);
+  expect(movementFactor(hit, 39)).toBeCloseTo(.6);
+  expect(movementFactor(hit, 40)).toBe(1);
+  const [queen] = fireLaser({ ...wasp, boss: 'queen', slowResist: .5 }, stats, 10, 2);
+  expect(queen.hp).toBe(60);
+  const [again] = fireLaser(queen, stats, 20, 1);
+  expect(movementFactor(again, 34)).toBeCloseTo(.8);
+  expect(movementFactor(again, 35)).toBe(1);
+  const [ground] = fireLaser({ ...enemy(), enemyType: 'armored', boss: 'scorpion' }, stats, 10, 2);
+  expect(ground.hp).toBe(80);
+  expect(ground.status?.slow).toBeUndefined();
 });

@@ -41,6 +41,7 @@ export function localize(root:HTMLElement,pageTitle='Tháp Phòng Thủ'){
     if(current!==shown) write(shown);
   }
   function visit(node:Node){
+    if(node instanceof Element && node.closest('[translate=no]') || node.parentElement?.closest('[translate=no]')) return;
     if(node.nodeType===3){
       apply(node,'text',node.nodeValue??'',v=>node.nodeValue=v);
     }else if(node instanceof Element){

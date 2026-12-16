@@ -80,7 +80,7 @@ describe('config validation', () => {
     ['zero footprint', c => { c.towers[0].footprint.width = 0; }, 'config.towers[0].footprint.width'],
     ['zero unlock wave', c => { c.towers[0].unlockWave = 0; }, 'config.towers[0].unlockWave'],
     ['duplicate level', c => { c.towers[0].levels.push(c.towers[0].levels[0]); }, 'config.towers[0].levels[1].level'],
-    ['invalid level', c => { (c.towers[0].levels[0] as { level: number }).level = 4; }, 'config.towers[0].levels[0].level'],
+    ['invalid level', c => { (c.towers[0].levels[0] as { level: number }).level = 5; }, 'config.towers[0].levels[0].level'],
     ['missing level one', c => { c.towers[0].levels[0].level = 2; }, 'config.towers[0].levels'],
     ['negative cost', c => { c.towers[0].levels[0].cost = -1; }, 'config.towers[0].levels[0].cost'],
     ['fractional refund', c => { c.towers[0].levels[0].refund = 0.1; }, 'config.towers[0].levels[0].refund'],

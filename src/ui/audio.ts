@@ -160,6 +160,7 @@ export function createGameAudio() {
         if(state.waveSeconds!==old.waveSeconds && state.waveSeconds!==undefined && state.waveSeconds<=3) play('warning');
         if(snap.phase==='combat' && old.snapshot.phase!=='combat') play('start');
         if(results.some(r=>!r.accepted)) play('deny');
+        if(results.some(r=>r.accepted && r.action==='nuclear')) play('nuclear');
         const areaCasts=new Set<number>();
         for(const event of events) {
           switch(event.type) {

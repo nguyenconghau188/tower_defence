@@ -1,0 +1,39 @@
+.build-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.build-heading button{font:650 13px system-ui;color:var(--mint);border:0;background:none;cursor:pointer}
+.build-heading button:hover{text-decoration:underline}
+.armory{margin:auto;width:min(930px,96vw);max-height:94dvh;border:1px solid #38546f;background:#101f30;color:#eff6ff;border-radius:18px;padding:20px;pointer-events:auto;box-shadow:0 24px 100px #000a;font:15px/1.45 system-ui}
+.armory::backdrop{background:#020916cc;backdrop-filter:blur(5px)}
+.armory header{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.armory h2,.armory h3{font-size:21px;line-height:1.2}
+.armory header select{margin-left:auto}
+.armory-body{display:grid;grid-template-columns:195px minmax(0,1fr) minmax(255px,1fr);gap:18px}
+.armory nav{display:grid;gap:5px}
+.armory nav button,.armory-levels button{font:600 14px system-ui;color:#cddbea;background:#192d42;border:1px solid transparent;cursor:pointer;border-radius:9px;min-height:40px;padding:7px}
+.armory nav button{display:flex;align-items:center;gap:9px;text-align:left}
+.armory svg{width:24px;color:var(--tone);flex:none}
+.armory button[aria-pressed=true],.armory button:hover{color:#ebffff;background:#153942;border-color:var(--mint)}
+.armory-preview{display:flex;align-items:center;flex-direction:column;min-height:310px;border:1px solid #304961;border-radius:14px;background:radial-gradient(ellipse at 50% 42%,#32506a,#0a1829 72%);overflow:hidden}
+.armory canvas{display:block;min-height:0;width:100%;height:0;flex:auto;touch-action:none;cursor:grab}
+.armory canvas:active{cursor:grabbing}
+.armory small{color:#b9cddd}
+.armory-levels{display:flex;justify-content:center;gap:6px;width:100%;padding:12px}
+.armory-levels button{flex:1}
+.armory article{align-self:center}
+.armory-meta{margin:6px 0 14px;color:#ffd28a;font-weight:600}
+.armory dt{font-weight:700;margin-top:12px;color:var(--mint)}
+.armory dt:nth-of-type(2){color:#ffaba3}
+.armory aside{margin-top:15px;padding:12px;background:#1b334b;color:#d5e9ff;border-radius:10px;font-size:14px}
+.armory aside strong{display:block;margin-bottom:4px}
+@media(max-width:800px){
+.armory{padding:13px}
+.armory-body{grid-template-columns:1fr 1fr;gap:12px}
+.armory nav{grid-column:1/-1;display:flex;overflow:auto}
+.armory nav button{white-space:nowrap}
+.armory header{margin-bottom:10px}
+}
+@media(max-width:570px){
+.armory-body{display:flex;flex-direction:column}
+.armory-preview{height:220px;min-height:220px}
+.armory h2{font-size:16px}
+.armory header button{white-space:nowrap;padding:7px}
+}

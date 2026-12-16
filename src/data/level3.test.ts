@@ -34,10 +34,16 @@ test('matriarch releases two runners at her position after 6 seconds',()=>{
   sim.dispatch({type:'StartWave',requestId:'brood'});
   for(let i=0;i<180;i++) sim.step();
   expect(sim.snapshot().enemies).toHaveLength(1);
+  const mother=sim.snapshot().enemies[0];
+  expect(mother.pathDistance).toBeCloseTo(.94*.7*6);
+  expect(mother.armor).toBeCloseTo(16*1.2);
   sim.step();
   const runners=sim.snapshot().enemies.filter(e=>e.enemyType==='runner');
   expect(runners).toHaveLength(2);
-  expect(runners.every(e=>e.pathDistance>4 && e.bounty===0)).toBe(true);
+  for(const runner of runners){
+    expect(runner.pathDistance).toBeCloseTo(mother.pathDistance-.8);
+    expect(runner.bounty).toBe(0);
+  }
 });
 test('mixed defenses can complete Phobos',()=>{
   // First formation spends six stars. The second uses two more from replays.

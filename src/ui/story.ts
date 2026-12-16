@@ -52,21 +52,43 @@ export const stories = {
       ['Tín hiệu từ cực Nam','Vừa rời tàu Bình Minh, Mai nhận được một cuộc gọi từ trạm nghiên cứu Mặt Trăng. Băng dưới đáy hố vừa tan. Trong tiếng rè của bộ đàm, cô nghe rõ ba tiếng gõ.'],
       ['Đừng bỏ lại xe cuối','Ba xe chở các nhà nghiên cứu đang chạy về mái vòm trú ẩn. Xe cuối chở cả kho hạt giống của trạm. Sau lưng họ, từng khe nứt trên đường lần lượt đỏ lên.']
     ],
-    goal:'Xây trụ giữa hang đỏ và xe cuối. Sau mỗi 8 đợt, quái đổi hang. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
+    goal:'Xây trụ giữa hang đỏ và xe cuối. Quái đổi hang ở đợt 12 và 23. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
     image:new URL('./haven.png',import.meta.url).href,
     alt:'Đoàn xe đưa các nhà nghiên cứu và hạt giống đến mái vòm',
     ending:'Cả ba xe đã vào trạm. Khi cửa khoang điều áp khép lại, người lái xe cuối trao cho Mai một hộp hạt giống. Trên nắp có dòng chữ “Vụ mùa đầu tiên trên Mặt Trăng”.'
+  },
+  6:{
+    place:'Nhà kính Trăng non',
+    pages:[
+      ['Hạt giống cuối cùng','Trong hộp chỉ còn một hạt cà chua. Mai vừa đặt nó xuống luống đất thì nghe ba tiếng gõ. Lần này, tiếng thứ ba vọng xuống từ mái kính.'],
+      ['Vòng xoắn quanh vườn','Đàn bọ đang men theo đường ống nước xoắn quanh khu vườn. Mai vừa đóng cổng thì bóng một con ong khổng lồ lướt qua mái kính. Nó bay thẳng về trạm bơm ở giữa vườn.']
+    ],
+    goal:'Giữ nhà kính ở giữa. Đặt trụ giữa hai vòng đường để bắn cả hai lượt. Ong bay tắt từ bên phải. Khi trọng lực yếu, quái mặt đất chạy nhanh hơn 25% trong 10 giây.',
+    image:new URL('./home.png',import.meta.url).href,
+    alt:'Đoàn thám hiểm bên khay cà chua nhìn về Trái Đất',
+    ending:'Trạm bơm vẫn chạy. Ba tháng sau, Mai bổ quả cà chua đầu tiên thành những lát mỏng để cả đội cùng nếm. Cô hong khô 86 hạt, mỗi người giữ một hạt cho vụ sau.'
+  },
+  7:{
+    place:'Đài tiếp sóng Selene',
+    pages:[
+      ['Bản tin còn thiếu','Mai gửi 86 lời nhắn về Trái Đất, mỗi người một lời chúc kèm ảnh vụ mùa đầu tiên. Đài Selene báo đã chuyển 85 tin. Tin cuối, gửi cho con gái Mai, vẫn nằm trong hàng đợi.'],
+      ['Dưới chân ăng-ten','Đường cáp dưới vành hố rung lên. Bọ đào hang đã luồn qua khúc cua đầu tiên. Sau lưng chúng, một vòm sáng xanh đang che cả đàn quái tiến về đài.']
+    ],
+    goal:'Giữ đài liên lạc. Canh vòng vàng nơi Bọ đào hang trồi lên. Hạ Hộ vệ Lam để phá khiên của đàn quái.',
+    image:new URL('./selene.png',import.meta.url).href,
+    alt:'Hai người đứng bên chảo ăng-ten Selene hướng về Trái Đất',
+    ending:'Đèn báo nhảy lên 86. Vài giây sau, loa trực ban vang lên ba tiếng gõ, rồi tiếng con gái Mai cười. “Mẹ nhớ mật hiệu của hai mẹ con mình chứ?” Mai gõ lại ba lần.'
   }
 } as const;
 
-export function createStory(stage:1|2|3|4|5, waves:number, pause:(value:boolean)=>void) {
+export function createStory(stage:keyof typeof stories, waves:number, pause:(value:boolean)=>void) {
   const data=stories[stage];
   const dialog=document.createElement('dialog');
   dialog.className='mission-story';
   dialog.setAttribute('aria-label','Cốt truyện · '+data.place);
   dialog.innerHTML=`
     <div class="mission-sky" aria-hidden="true">
-      <span>${stage===5?'MẶT TRĂNG':stage===4?'BÌNH MINH':'SAO HỎA'} &nbsp; / &nbsp; MÀN 0${stage}</span>
+      <span>${stage>=5?'MẶT TRĂNG':stage===4?'BÌNH MINH':'SAO HỎA'} &nbsp; / &nbsp; MÀN 0${stage}</span>
     </div>
     <article aria-live="polite"><small></small><h2></h2><p></p><aside></aside></article>
     <footer><button type="button">Bỏ qua</button><button type="button">Quay lại</button><button type="button" autofocus>Tiếp theo →</button></footer>`;
@@ -75,7 +97,7 @@ export function createStory(stage:1|2|3|4|5, waves:number, pause:(value:boolean)
   let index=0, resume=false, replay=false, completed=false;
   const draw=()=>{
     const sky=dialog.querySelector<HTMLElement>('.mission-sky')!;
-    const image=index===2?data.image:stage===5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
+    const image=index===2?data.image:stage===6?new URL('./haven.png',import.meta.url).href:stage>=5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
     sky.style.backgroundImage=image?'url("'+image+'")':'';
     sky.classList.toggle('ending-sky',index===2);
     const page=data.pages[index] ?? ['Sau trận chiến',data.ending];

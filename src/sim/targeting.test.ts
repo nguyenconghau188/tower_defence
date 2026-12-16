@@ -62,10 +62,15 @@ it('laser ramps smoothly to a bound, resets on death/range/switch or discontinuo
   expect(advanceLaser(lock, target, origin, 2, 7, 2, 3).multiplier).toBe(1);
 });
 
-it('prioritizes flying enemies only for missiles and keeps ground area attacks off wasps',()=>{
+it('prioritizes flying enemies for missiles and lasers and keeps ground area attacks off wasps',()=>{
   const origin={x:0,z:0};
   const ground=enemy(1,8,1,0), air={...enemy(2,3,2,0),enemyType:'wasp' as const};
   for (const group of [[ground,air],[air,ground]]) {
+    const queen={...air,id:3,boss:'queen' as const,pathDistance:1};
+    expect(selectTarget(group,origin,3,'laser')).toBe(air);
+    expect(selectTarget([...group,queen],origin,3,'laser')).toBe(queen);
+    expect(selectTarget([queen,...group],origin,3,'laser')).toBe(queen);
+    expect(selectTarget([queen,...group],origin,3,'laser','first')).toBe(ground);
     expect(selectTarget(group,origin,3,'missile')).toBe(air);
     expect(selectTarget(group,origin,1,'missile')).toBe(ground);
     expect(selectTarget(group,origin,3,'gatling')).toBe(ground);

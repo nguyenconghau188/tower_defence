@@ -1,8 +1,8 @@
-import { matchups } from './matchups';
+import { defaultPriority, matchups } from './matchups';
 import type { EnemySnapshot, TowerType, Priority, VecXZ } from './types';
 
 /** Inclusive XZ range; greatest progress first, then lowest numeric entity ID. */
-export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ, range: number, tower?: TowerType, priority:Priority=tower==='missile'?'air':'first'): EnemySnapshot | null {
+export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ, range: number, tower?: TowerType, priority:Priority=defaultPriority(tower)): EnemySnapshot | null {
   const progress=(e:EnemySnapshot)=>e.pathDistance/(e.routeLength??1);
   let best: EnemySnapshot | null = null;
   for (const enemy of enemies) {
@@ -16,6 +16,11 @@ export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ,
     if (air && tower && !matchups[tower].air) continue;
     if (priority === 'air' && best && air !== (best.enemyType === 'wasp')) {
       if (air) best = enemy;
+      continue;
+    }
+    // Stay on the queen when her escorts fly ahead.
+    if (priority === 'air' && tower === 'laser' && air && best && !!enemy.boss !== !!best.boss) {
+      if (enemy.boss) best = enemy;
       continue;
     }
     if(best && (priority==='strong'||priority==='weak') && enemy.hp!==best.hp){

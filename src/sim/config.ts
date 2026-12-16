@@ -1,3 +1,4 @@
+import type {Stage} from './stages';
 import type { Cell, EnemyType, Level, TowerType, VecXZ } from './types';
 
 export interface Footprint { readonly width: number; readonly depth: number }
@@ -31,7 +32,7 @@ export interface EnemyDefinition {
 }
 export interface SpawnDefinition { readonly secondary?:boolean; readonly lane?:number; readonly boss?:import('./types').Boss; readonly atTick: number; readonly enemyType: EnemyType }
 export interface GameConfig {
-  readonly stage?:1|2|3|4|5;
+  readonly stage?:Stage;
   readonly id: string;
   readonly grid: Readonly<{ origin: VecXZ; width: number; depth: number;
     pathCells: readonly Cell[]; blockedCells: readonly Cell[] }>;
@@ -162,7 +163,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
     if (levels.length === 0) fail(`${f}.levels`, 'requires level 1');
     levels.forEach((entry, j) => {
       const l = `${f}.levels[${j}]`, level = object(entry, l);
-      if (![1, 2, 3].includes(level.level as number)) fail(`${l}.level`, 'expected level 1..3');
+      if (![1, 2, 3, 4].includes(level.level as number)) fail(`${l}.level`, 'expected level 1..4');
       unique(level.level, seen, `${l}.level`);
       number(level.cost, `${l}.cost`, 0, true);
       number(level.refund, `${l}.refund`, 0, true);
@@ -206,7 +207,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
       }
     });
     if (!seen.has(1)) fail(`${f}.levels`, 'requires level 1');
-    if (seen.has(3) && !seen.has(2)) fail(`${f}.levels`, 'requires contiguous levels');
+    if ((seen.has(3) && !seen.has(2)) || (seen.has(4) && !seen.has(3))) fail(`${f}.levels`, 'requires contiguous levels');
   });
   const enemies = new Set<unknown>();
   array(c.enemies, 'config.enemies').forEach((entry, i) => {
