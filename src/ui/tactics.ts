@@ -1,3 +1,5 @@
+import {convoyLeg} from '../sim/convoy';
+import { matchups } from '../sim/matchups';
 import {effectiveRange} from '../sim/canyon';
 import { abilities, bosses, bossPhase, branches, priorities, specialize } from '../sim/tactics';
 import type { GameConfig } from '../sim/config';
@@ -57,9 +59,9 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
       const levels=config.towers.find(t=>t.type===type)?.levels;
       const base=levels?.[tower.level-1]?.stats, next=levels?.[tower.level]?.stats;
       label(total,'Tổng ST '+Math.round(tower.damageDealt??0).toLocaleString('vi-VN'));
-      priority.hidden=type==='pulse';
+      priority.hidden=false;
       priority.disabled=locked;
-      priority.options[3].hidden=!['gatling','laser','missile'].includes(type);
+      priority.options[3].hidden=!matchups[type].air;
       const order=tower.priority??(type==='missile'?'air':'first');
       if(priority.value!==order) priority.value=order;
       if(base){
@@ -85,6 +87,15 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     const entries=wave?config.waves[wave-1]?.spawns??[]:[];
     const upcoming=entries.slice(entries.length-(s.phase==='combat'?s.wave.pendingSpawns:entries.length)).find(e=>e.boss)?.boss;
     const warning=[];
+    if(config.stage===5 && wave){
+      if(s.phase==='intermission' && convoyLeg(wave)>convoyLeg(s.wave.current)) warning.push('Hang mới · Bố trí lại trụ');
+      warning.push('Chặng '+(convoyLeg(wave)+1)+'/3 · '+(s.phase==='combat'?'Chặn quái trước xe cuối':'Bán trụ lúc nghỉ hoàn 100%'));
+    }
+    const gravity=wave?config.waves[wave-1]?.gravityTick:undefined;
+    if(s.gravityTicks) warning.push('Trọng lực yếu · Quái mặt đất +25% tốc độ · '+Math.ceil(s.gravityTicks/30)+'s');
+    else if(gravity!==undefined && (s.phase!=='combat'||s.wave.elapsedTicks<=gravity)){
+      warning.push('Trọng lực yếu sau '+Math.ceil((gravity-(s.phase==='combat'?s.wave.elapsedTicks:0))/30)+'s · Quái mặt đất +25% tốc độ');
+    }
     const storm=wave?config.waves[wave-1]?.stormTick:undefined;
     if(s.stormTicks) warning.push('Bão cát · Tầm −20% · '+Math.ceil(s.stormTicks/30)+'s');
     else if(storm!==undefined && (s.phase!=='combat'||s.wave.elapsedTicks<=storm)){
@@ -95,7 +106,7 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
       warning.push('Bọ đào hang · Canh điểm trồi lên');
     if(boss?.boss==='guardian') warning.push('Khiên đồng minh −45% sát thương');
     if(entries.some(e=>e.enemyType==='flash')) warning.push('⚡ Bọ chớp · Chỉ Gatling đánh trúng');
-    if(boss?.boss) warning.push(bosses[boss.boss].name+' · '+Math.ceil(boss.hp)+' HP'+(boss.boss==='lord'?' · Pha '+bossPhase(boss):''));
+    if(boss?.boss) warning.push(bosses[boss.boss].name+' · '+Math.ceil(boss.hp)+' HP'+((boss.boss==='lord'||boss.boss==='hunter')?' · Pha '+bossPhase(boss):''));
     else if(upcoming) warning.push('BOSS · '+bosses[upcoming].name+' · '+bosses[upcoming].trait);
     if(s.phase!=='combat'){
       if(entries.some(e=>!e.boss&&e.enemyType==='wasp')) warning.push('Quái bay');
@@ -105,7 +116,7 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     if(!boss && !upcoming && strength && (strength.healthScale??1)>1){
       const speed=Math.round(((strength.speedScale??1)-1)*100);
       warning.push('Máu ×'+Number(strength.healthScale!.toFixed(2)).toLocaleString('vi-VN')+
-        (speed?' · Tốc độ +'+speed+'%':''));
+        (speed?' · Tốc độ '+(speed>0?'+':'')+speed+'%':''));
     }
     notice.hidden=warning.length===0;
     label(notice,warning.join('  /  '));

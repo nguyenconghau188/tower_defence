@@ -1,0 +1,8 @@
+/* Keep both option labels short and show the globe on the control itself. */
+select.language-picker, .hud-container select.language-picker.compact-language {
+  background-image: url('./globe.svg');
+  background-repeat: no-repeat;
+  background-position: .5em center;
+  background-size: 1.2em;
+  padding-left: 2.05em;
+}

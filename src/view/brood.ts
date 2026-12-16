@@ -23,7 +23,7 @@ const morphs = {
 } as const;
 
 // Three shared geometry buffers per species: shell and two alternating leg groups.
-export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,boss?:Boss) {
+export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,boss?:Boss,aboard=false) {
   const [hide,shell,glow,scale]=morphs[type];
   const dark='#110d1b',bone='#ffdf9c';
   const groups:Mesh[][]=[[],[],[]];
@@ -116,6 +116,14 @@ export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,bo
         }
         break;
       case 'splitter':
+        if(aboard){
+          oval(s*.23,.5,-.17,.55,.56,.82,'#5b1c46');
+          for(const z of [-.37,-.04]){
+            oval(s*.22,.71,z,.31,.34,.31,'#f66181');
+            oval(s*.22,.845,z,.17,.13,.17,'#ffdfaa');
+          }
+          break;
+        }
         oval(s*.238,.49,-.155,.424,.50,.621,hide);
         oval(s*.238,.568,-.152,.395,.414,.52,shell);
         for(const z of [-.282,-.066]) oval(s*.24,.749,z,.141,.102,.13,glow);
@@ -135,6 +143,29 @@ export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,bo
     for(const s of [-1,0,1]) spine([s*.13,.47,.23],[s*.24,s===0?1:.87,.19],.14,.016,'#ffdb59');
     for(const z of [-.4,-.21,0]) oval(0,.376,z,.592,.38,.12,'#ffd85e');
   }
+  if(boss==='breaker'){
+    for(const s of [-1,1]){
+      for(let i=0;i<4;i++){
+        spine([s*.13,.44,.33-i*.19],[s*.61,.89,.2-i*.23],.32,.045,'#8b263e');
+        oval(s*.31,.71,.25-i*.2,.17,.13,.16,'#ff662e');
+      }
+      spine([s*.26,.36,.33],[s*.55,.56,.99],.32,.13,'#bf5541');
+      spine([s*.55,.56,.99],[s*.24,.8,1.23],.16,.008,'#ffe1aa');
+    }
+    oval(0,.79,0,.32,.29,.78,'#ff482e');
+  }
+  if(boss==='matriarch'){
+    oval(0,.58,-.25,.78,.76,1.03,'#442368');
+    for(const side of [-1,1]) {
+      for(let i=0;i<4;i++){
+        const z=.25-i*.26;
+        spine([side*.22,.54,z],[side*.68,1.05-i*.055,z-.2],.24,.015,'#b16bff');
+        oval(side*.19,.9-i*.02,z,.18,.17,.19,'#ff8ae1');
+      }
+      spine([side*.25,.34,.32],[side*.56,.6,.95],.2,.012,'#ffd5ff');
+    }
+    oval(0,.86,-.07,.29,.45,.56,'#fe61eb');
+  }
   if(boss==='guardian'){
     for(let i=0;i<6;i++){
       const a=i*Math.PI/3,x=Math.cos(a),z=Math.sin(a);
@@ -142,6 +173,18 @@ export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,bo
       spine([x*.43,.92,z*.45],[x*.46,1.13,z*.49],.14,0,'#80faff');
     }
     oval(0,.87,0,.52,.63,.52,'#8cfaff');
+  }
+  if(boss==='hunter'){
+    for(const side of [-1,1]){
+      for(let i=0;i<4;i++){
+        const z=.32-.195*i;
+        spine([side*.13,.55,z],[side*(.48+.052*i),1.02-i*.08,z-.47],.31,.012,'#a4bcd9');
+        oval(side*.24,.77-i*.048,z,.18,.16,.16,'#76faff');
+      }
+      spine([side*.22,.38,.4],[side*.52,.69,.92],.22,.065,'#f1f5ff');
+      spine([side*.52,.69,.92],[side*.15,.81,1.09],.11,.01,'#7dffff');
+    }
+    oval(0,.84,.01,.35,.31,.71,'#41aed9');
   }
   if(boss==='lord'){
     for(const s of [-1,1]){

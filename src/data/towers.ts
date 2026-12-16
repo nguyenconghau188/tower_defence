@@ -20,7 +20,7 @@ export const coreTowers = [
   { type: 'pulse', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 110, refund: 77, stats: {
       damage: 10, range: 2.7, cooldownTicks: 20, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
-      weapon: { kind: 'pulse', slow: { factor: .45, durationTicks: 30 } },
+      weapon: { kind: 'pulse', slow: { factor: .505, durationTicks: 30 } },
     } }] },
 ] as const satisfies readonly TowerDefinition[];
 
@@ -29,7 +29,7 @@ const roster = [
   ...coreTowers,
   { type: 'railgun', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 160, refund: 112, stats: {
-      damage: 90, range: 6.3, cooldownTicks: 60, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
+      damage: 90, range: 4.41, cooldownTicks: 60, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
       armorPierce: .95, weapon: { kind: 'line', width: .6, pierceLimit: 5 },
     } }] },
   { type: 'flame', footprint: { width: 1, depth: 1 }, unlockWave: 1,
@@ -40,18 +40,19 @@ const roster = [
     } }] },
   { type: 'laser', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 180, refund: 126, stats: {
-      damage: 1.5, range: 4.05, cooldownTicks: 1, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
+      damage: 1.5, range: 2.835, cooldownTicks: 1, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
       armorPierce: .8, minDamageRatio: .2, weapon: { kind: 'laser', rampTicks: 60, maxMultiplier: 5 },
     } }] },
 ] as const satisfies readonly TowerDefinition[];
 
 /** Upgrade cost is incremental; refund is the configured total sale value at that level.
- * Each upgrade adds 0.2 tiles to the starting range. */
+ * Each upgrade adds 0.14 tiles for railgun and laser, 0.2 otherwise. */
 function upgradeStats(stats: TankStats, level: 2 | 3): TankStats {
   const step = level - 1;
+  const rangeGain = stats.weapon?.kind === 'line' || stats.weapon?.kind === 'laser' ? .14 : .2;
   let weapon: WeaponSpec | undefined = stats.weapon;
   if (weapon?.kind === 'pulse') weapon = { ...weapon, slow: {
-    factor: weapon.slow.factor - .08 * step, durationTicks: weapon.slow.durationTicks + 10 * step } };
+    factor: weapon.slow.factor - .072 * step, durationTicks: weapon.slow.durationTicks + 10 * step } };
   if (weapon?.kind === 'line') weapon = { ...weapon, width: weapon.width + .15 * step,
     pierceLimit: (weapon.pierceLimit ?? 5) + 2 * step };
   if (weapon?.kind === 'cone') weapon = { ...weapon, halfAngle: weapon.halfAngle + .08 * step,
@@ -59,7 +60,7 @@ function upgradeStats(stats: TankStats, level: 2 | 3): TankStats {
   if (weapon?.kind === 'laser') weapon = { ...weapon, rampTicks: weapon.rampTicks - 10 * step,
     maxMultiplier: weapon.maxMultiplier + step };
   return { ...stats, damage: stats.damage * (level === 2 ? 1.65 : 2.6),
-    range: Math.round((stats.range + .2 * step) * 100) / 100, cooldownTicks: Math.max(1, Math.floor(stats.cooldownTicks * (1 - .12 * step))),
+    range: Math.round((stats.range + rangeGain * step) * 1000) / 1000, cooldownTicks: Math.max(1, Math.floor(stats.cooldownTicks * (1 - .12 * step))),
     shellSpeed: stats.shellSpeed * (1 + .15 * step), blastRadius: stats.blastRadius > 0 ? stats.blastRadius + .25 * step : 0,
     weapon };
 }

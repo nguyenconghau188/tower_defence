@@ -24,5 +24,8 @@ export function querySell(config: GameConfig, snapshot: SimSnapshot, towerId: En
   const tower = snapshot.towers.find(t => t.id === towerId);
   const level = tower && config.towers.find(t => t.type === tower.towerType)?.levels.find(l => l.level === tower.level);
   const reason = snapshot.phase === 'won' || snapshot.phase === 'lost' ? 'INVALID_PHASE' : !level ? 'NOT_FOUND' : null;
-  return { refund: level?.refund ?? 0, verdict: reason ? { accepted: false, reason } : { accepted: true } };
+  const fullRefund=config.stage===5 && snapshot.phase!=='combat' && tower
+    ? config.towers.find(t=>t.type===tower.towerType)?.levels.slice(0,tower.level).reduce((sum,l)=>sum+l.cost,0)
+    : undefined;
+  return { refund: fullRefund ?? level?.refund ?? 0, verdict: reason ? { accepted: false, reason } : { accepted: true } };
 }

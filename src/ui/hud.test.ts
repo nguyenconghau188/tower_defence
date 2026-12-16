@@ -2,8 +2,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import {createProgress} from '../app/progress';
 import { mountHud } from './hud';
 import { getPhaseLabel, getRejectReasonMessage, UI_TEXTS } from './strings';
+import {level3Config} from '../data/level3';
+import {level5Config} from '../data/level5';
+import {level4Config} from '../data/level4';
+import { level2Config } from '../data/level2';
 import { level1Config } from '../data/level1';
 import { prototypeConfig } from '../data/prototype';
 import { createGame, type GameControls, type GameReadModel, type GameUpdate } from '../app/game';
@@ -49,7 +54,7 @@ function makeState(overrides: Partial<GameReadModel> = {}): GameReadModel {
   };
 }
 
-function setupHud(initialState: GameReadModel = makeState(),campaign?:Parameters<typeof mountHud>[6]) {
+function setupHud(initialState: GameReadModel = makeState(),campaign?:Parameters<typeof mountHud>[6], stage=level1Config) {
   const root = document.createElement('div');
   root.id = 'hud-root';
   document.body.append(root);
@@ -75,7 +80,7 @@ function setupHud(initialState: GameReadModel = makeState(),campaign?:Parameters
     return unsubscribeSpy;
   });
 
-  const instance = mountHud(root, controls, initialState, subscribe, campaign ? level1Config : prototypeConfig,undefined,campaign);
+  const instance = mountHud(root, controls, initialState, subscribe, campaign ? stage : prototypeConfig,undefined,campaign);
   activeInstances.push(instance);
 
   const emit = (update: Partial<GameUpdate> & { state: GameReadModel }) => {
@@ -853,7 +858,7 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
 
     expect(root.textContent).toContain('Trụ băng #5');
     expect(root.textContent).toContain('Cấp 1 / 3');
-    expect(root.textContent).toContain('Làm chậm 55%');
+    expect(root.textContent).toContain('Làm chậm 49,5%');
 
     const upgradeBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.startsWith('Lên cấp 2'))!;
     const sellBtn = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.startsWith('Bán (+77 tiền)'))!;
@@ -905,19 +910,235 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
   });
 });
 
+it('selects an unlocked stage from the top left menu and dismisses it with Escape',()=>{
+  const campaign={unlocked:true,clear:vi.fn(),change:vi.fn()};
+  const {root,controls}=setupHud(makeState(),campaign);
+  const menu=root.querySelector<HTMLDetailsElement>('.stage-menu')!;
+  const trigger=menu.querySelector('summary')!;
+  trigger.click();
+  expect(menu.open).toBe(true);
+  trigger.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  expect(menu.open).toBe(false);
+  trigger.click();
+  menu.querySelectorAll('button')[0].click();
+  expect(controls.restart).toHaveBeenCalledOnce();
+  trigger.click();
+  menu.querySelectorAll('button')[1].click();
+  expect(campaign.change).toHaveBeenCalledWith(2);
+  expect(menu.open).toBe(false);
+});
+
 it('keeps stage two locked on defeat and offers it after winning the outpost',()=>{
-  const campaign={unlocked:false,clear:vi.fn(),change:vi.fn()};
-  const {getButton,emit}=setupHud(makeState(),campaign);
-  expect(getButton('Màn 02 · Khóa')?.disabled).toBe(true);
+  const campaign={unlocked:false,clear:vi.fn(()=>{campaign.unlocked=true;}),change:vi.fn()};
+  const {root,getButton,emit}=setupHud(makeState(),campaign);
+  const menu=root.querySelector<HTMLDetailsElement>('.hud-top-bar .stage-menu')!;
+  menu.querySelector('summary')!.click();
+  const second=menu.querySelectorAll('button')[1];
+  expect(second.disabled).toBe(true);
+  expect(second.textContent).toContain('Thắng màn 01 để mở');
   const finish=(phase:Phase)=>emit({state:makeState({snapshot:makeSnapshot({phase})})});
   finish('lost');
+  const art=root.querySelector<HTMLImageElement>('.ending-image')!;
+  expect(art.hidden).toBe(true);
   const next=getButton('Màn 02 · Hẻm núi Lam →')!;
   expect(next.classList.contains('hud-hidden')).toBe(true);
   expect(campaign.clear).not.toHaveBeenCalled();
   finish('preparing');
-  finish('won');
+  const victory=makeSnapshot({phase:'won',tick:30*1127,baseDurability:7,
+    wave:{current:24,completed:24,total:24,pendingSpawns:0,elapsedTicks:0,next:null}});
+  emit({state:makeState({snapshot:victory})});
+  emit({state:makeState({snapshot:victory})});
+  expect(art.hidden).toBe(false);
+  expect(art.src).toContain('boarding.png');
+  expect(Array.from(root.querySelectorAll('.battle-summary dd'),el=>el.textContent)).toEqual(['24 / 24','7 / 20','18:47']);
   expect(campaign.clear).toHaveBeenCalledOnce();
+  expect(second.disabled).toBe(false);
   expect(next.classList.contains('hud-hidden')).toBe(false);
   next.click();
   expect(campaign.change).toHaveBeenCalledWith(2);
+});
+
+it('pauses for the intro, skips, switches language live and replays the unlocked ending',async()=>{
+  const {root,controls,emit}=setupHud(makeState({epoch:0}),{unlocked:true,completed:true,clear:vi.fn(),change:vi.fn()});
+  const dialog=root.querySelector<HTMLDialogElement>('.mission-story')!;
+  const picker=dialog.querySelector('select')!;
+  const [skip,,next]=dialog.querySelectorAll('button');
+  expect(dialog.open).toBe(true);
+  expect(controls.setPaused).toHaveBeenCalledWith(true);
+  const language=(code:string)=>{
+    picker.value=code;
+    picker.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  for(const select of root.querySelectorAll<HTMLSelectElement>('.language-picker')){
+    expect(select.title).toBe('Chọn ngôn ngữ');
+    expect(Array.from(select.options,o=>o.text)).toEqual(['VN','EN']);
+  }
+  language('en');
+  try {
+    expect(root.querySelector<HTMLSelectElement>('.hud-top-bar .language-picker')!.value).toBe('en');
+    expect(picker.title).toBe('Choose language');
+    expect(root.textContent).toContain('Monster den');
+    expect(dialog.textContent).toContain('Green shoots on red soil');
+    expect(localStorage.getItem('tower-defence.language')).toBe('en');
+    next.click();
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(dialog.textContent).toContain('24 waves');
+    expect(dialog.textContent).toContain('oxygen plant');
+    skip.click();
+    expect(dialog.open).toBe(false);
+    expect(controls.setPaused).toHaveBeenLastCalledWith(false);
+    emit({state:makeState({paused:true})});
+    root.querySelectorAll<HTMLButtonElement>('.stage-list button')[5].click();
+    expect(dialog.open).toBe(true);
+    next.click(); next.click();
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(dialog.textContent).toContain('You saved the outpost');
+    expect(dialog.querySelector('.ending-sky')).not.toBeNull();
+    next.click();
+    expect(controls.setPaused).toHaveBeenCalledTimes(2);
+    emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(root.querySelector('.hud-terminal-message')!.textContent).toContain('Blue Canyon unlocked');
+    const text=root.textContent!;
+    expect(text).not.toMatch(/[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u01ff\u1e00-\u1eff]/);
+  } finally { language('vi'); }
+  expect(dialog.textContent).toContain('Bạn đã cứu được cả tiền đồn');
+});
+
+it('keeps the canyon ending hidden until victory and shows the rescued crew in English',async()=>{
+  const campaign={unlocked:true,completed:false,clear:vi.fn(),change:vi.fn()};
+  const {root,emit}=setupHud(makeState({epoch:0}),campaign,level2Config);
+  const dialog=root.querySelector<HTMLDialogElement>('.mission-story')!;
+  const [skip,,next]=dialog.querySelectorAll('button');
+  expect(dialog.textContent).toContain('Chuyến xe cuối cùng');
+  skip.click();
+  const picker=root.querySelector<HTMLSelectElement>('.stage-menu select')!;
+  const change=(code:string)=>{
+    picker.value=code;
+    picker.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  change('en');
+  try {
+    root.querySelectorAll<HTMLButtonElement>('.stage-list button')[5].click();
+    next.click();
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(dialog.textContent).toContain('26 waves');
+    expect(dialog.textContent).not.toContain('You held the landing pad');
+    next.click();
+    expect(dialog.open).toBe(false);
+    emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(root.querySelector('.hud-terminal-message')!.textContent).toContain('You held the landing pad');
+    expect(root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('liftoff.png');
+    expect(root.querySelector('.battle-summary')!.textContent).toContain('Waves cleared');
+  } finally { change('vi'); }
+});
+
+it('unlocks Phobos on a Blue Canyon victory and travels there',()=>{
+  let open=false;
+  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==3||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const {root,emit,getButton}=setupHud(makeState(),campaign,level2Config);
+  const third=root.querySelectorAll<HTMLButtonElement>('.stage-list button')[2];
+  const travel=getButton('Màn 03 · Trạm kiểm dịch Phobos →')!;
+  expect(third.disabled).toBe(true);
+  const transition=(phase:Phase)=>emit({state:makeState({snapshot:makeSnapshot({phase})})});
+  transition('lost');
+  expect(travel.classList.contains('hud-hidden')).toBe(true);
+  transition('preparing');
+  transition('won');
+  expect(third.disabled).toBe(false);
+  expect(travel.classList.contains('hud-hidden')).toBe(false);
+  travel.click();
+  expect(campaign.change).toHaveBeenCalledWith(3);
+});
+
+
+it('awards once on victory, spends from results and remembers stars in the menu',()=>{
+  const progress=createProgress(()=>({getItem:()=>null,setItem:vi.fn()}));
+  const {root,emit}=setupHud(makeState({epoch:1}),{progress,unlocked:true,clear:vi.fn(),change:vi.fn()});
+  const finish=(phase:Phase)=>emit({state:makeState({snapshot:makeSnapshot({phase,baseDurability:20})})});
+  finish('lost');
+  expect(progress.points).toBe(0);
+  finish('preparing');
+  finish('won');
+  finish('won');
+  expect(progress.points).toBe(3);
+  expect(root.querySelector('.stage-record')!.textContent).toBe('★★★');
+  root.querySelector<HTMLButtonElement>('.battle-reward button')!.click();
+  const button=root.querySelector<HTMLButtonElement>('.upgrade-shop section button')!;
+  button.click();
+  expect(progress.points).toBe(2);
+  expect(progress.rank('gatling')).toBe(1);
+  expect(button.querySelector('b')!.textContent).toBe('+10%');
+  root.querySelector<HTMLButtonElement>('.upgrade-shop > button')!.click();
+  expect(root.querySelector('.upgrade-shop')).toBeNull();
+  expect(root.querySelector('.battle-reward button')!.textContent).toContain('★ 2');
+});
+
+it('uses saved points in the stage menu and keeps an active match intact',async()=>{
+  const progress=createProgress(()=>({getItem:()=>null,setItem:vi.fn()}));
+  progress.win(1,10,20);
+  const {root,controls}=setupHud(makeState({epoch:1,snapshot:makeSnapshot({
+    phase:'combat',wave:{...makeSnapshot().wave,current:1}
+  })}),{progress,unlocked:true,clear:vi.fn(),change:vi.fn()});
+  const picker=root.querySelector<HTMLSelectElement>('.stage-menu select')!;
+  const change=(code:string)=>{
+    picker.value=code;
+    picker.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  change('en');
+  try {
+    root.querySelector<HTMLButtonElement>('.upgrade-trigger')!.click();
+    await new Promise(resolve=>setTimeout(resolve,10));
+    expect(root.querySelector('.upgrade-shop')!.textContent).toContain('Weapon upgrades');
+    expect(root.querySelector('.upgrade-shop')!.textContent).toContain('Applies from your next match.');
+    root.querySelector<HTMLButtonElement>('.upgrade-shop section button')!.click();
+    root.querySelector<HTMLButtonElement>('.upgrade-shop > button')!.click();
+    expect(controls.restart).not.toHaveBeenCalled();
+    expect(controls.setPaused).toHaveBeenLastCalledWith(false);
+    expect(progress.points).toBe(1);
+  } finally {change('vi');}
+});
+
+it('opens Dawn after Phobos and records the reactor ending and stars',()=>{
+  let open=false;
+  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==4||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const {root,emit,getButton}=setupHud(makeState({epoch:1}),campaign,level3Config);
+  const fourth=root.querySelectorAll<HTMLButtonElement>('.stage-list button')[3];
+  expect(fourth.disabled).toBe(true);
+  emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
+  expect(fourth.disabled).toBe(false);
+  getButton('Màn 04 · Lõi tàu Bình Minh →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(4);
+  let value:string|null=null;
+  const storage=()=>({getItem:()=>value,setItem:(_:string,v:string)=>{value=v;}});
+  const ship=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level4Config);
+  const story=ship.root.querySelector<HTMLDialogElement>('.mission-story')!;
+  expect(story.open).toBe(true);
+  expect(story.textContent).toContain('Còn chín phút');
+  story.querySelector('button')!.click();
+  ship.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:20})})});
+  expect(ship.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('docking.png');
+  expect(createProgress(storage).best(4)).toBe(3);
+});
+
+it('unlocks lunar escort after Dawn and records the arrival',()=>{
+  let open=false;
+  const campaign={unlocked:true,available:(stage:1|2|3|4|5)=>stage!==5||open,clear:vi.fn(()=>{open=true;}),change:vi.fn()};
+  const ship=setupHud(makeState({epoch:1}),campaign,level4Config);
+  const fifth=ship.root.querySelectorAll<HTMLButtonElement>('.stage-list button')[4];
+  expect(fifth.disabled).toBe(true);
+  ship.emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
+  expect(fifth.disabled).toBe(false);
+  ship.getButton('Màn 05 · Đoàn xe Mặt Trăng →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(5);
+  let value:string|null=null;
+  const storage=()=>({getItem:()=>value,setItem:(_:string,v:string)=>{value=v;}});
+  const moon=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level5Config);
+  const story=moon.root.querySelector<HTMLDialogElement>('.mission-story')!;
+  expect(story.textContent).toContain('Tín hiệu từ cực Nam');
+  story.querySelector('button')!.click();
+  moon.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:14})})});
+  expect(moon.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('haven.png');
+  expect(createProgress(storage).best(5)).toBe(2);
 });

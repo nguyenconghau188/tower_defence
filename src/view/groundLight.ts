@@ -1,3 +1,5 @@
+import {convoy} from '../sim/convoy';
+import {createPath} from '../sim/path';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -22,6 +24,7 @@ export function groundLight(scene:Scene,config:GameConfig){
   const dome=CreateSphere('base-shield',{diameter:2.08,segments:14,slice:.5},scene);
   const shield=new StandardMaterial('shield',scene);
   shield.disableLighting=true;
+  const road=config.stage===5?createPath(config.path,config.bendRadius):null;
   const base=config.path.at(-1)!;
   dome.position.set(base.x,.075,base.z);
   dome.isPickable=false;dome.material=shield;
@@ -30,12 +33,19 @@ export function groundLight(scene:Scene,config:GameConfig){
     shield.emissiveColor.set(1-health,.26+.62*health,.18+.82*health);
     shield.alpha=.26+.075*Math.sin(time*(health<.35?.44:.09));
     dome.scaling.set(1,.78+.58*health,1);
-    dome.isVisible=health>0;
+    dome.isVisible=!road && health>0;
     let n=0;
     function shadow(x:number,z:number,size:number){
       let m=shadows[n];
       if(!m){m=ground.clone('shadow-'+n,null,true);shadows.push(m);}
       m.isVisible=true;m.position.set(x-.09,.054,z+.075);m.scaling.set(size,1,size*.86);n++;
+    }
+    if(road && snapshot.convoyRear!==undefined){
+      const old=previous.convoyRear??snapshot.convoyRear;
+      for(let i=0;i<3;i++){
+        const p=road.sample(Math.min(road.length,old+alpha*(snapshot.convoyRear-old)+i*convoy.spacing)).position;
+        shadow(p.x,p.z,1.6);
+      }
     }
     for(const cell of config.grid.blockedCells) shadow(cell.x+.5+config.grid.origin.x,cell.z+.5+config.grid.origin.z,1.67);
     for(const t of snapshot.towers) shadow(t.position.x,t.position.z,t.towerType==='tank'?1.69:1.19);

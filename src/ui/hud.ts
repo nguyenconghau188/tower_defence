@@ -1,3 +1,8 @@
+import type {Progress} from '../app/progress';
+import {stars,upgrades} from './upgrades';
+import {SIM_DT} from '../sim/clock';
+import {createStory, stories} from './story';
+import {languagePicker,localize,translate} from './language';
 import {effectiveRange} from '../sim/canyon';
 import { towerComparison,counterHint } from './comparison';
 import { isCampaign } from '../sim/config';
@@ -41,23 +46,24 @@ export function mountHud(
   subscribe: (listener: (update: GameUpdate) => void) => () => void,
   config: GameConfig = prototypeConfig,
   audio?: ReturnType<typeof createGameAudio>,
-  campaign?:{unlocked:boolean;clear():void;change(next:1|2):void},
+  campaign?:{progress?:Progress;unlocked:boolean;completed?:boolean;available?(stage:1|2|3|4|5):boolean;clear():void;change(next:1|2|3|4|5):void},
 ): HudInstance {
   const tactics=controls.tactics?tacticalTools(config,controls):null;
-  const schedule=config.stage===2?{
+  const schedule=config.stage && config.stage>=2?{
     towers:LEVEL1_INTRODUCTIONS.towers,
     enemies:[...LEVEL1_INTRODUCTIONS.enemies,{
       enemyType:'burrower' as const,name:'Bọ đào hang',introducedAtWave:5,
       trait:'Đi tắt dưới đất, miễn sát thương khi đang đào.',
       counterNote:'Canh vòng vàng ở điểm trồi lên hoặc chặn ngay sau chỗ nhập đường.'
     }].map(e=>({...e,
+      ...(config.stage===4 && e.enemyType==='splitter'?{name:'Bọ mẹ',trait:'Khi chết tách thành 4 bọ con.',counterNote:'Dùng lửa ở khúc cua.'}:{}),
       introducedAtWave:config.waves.findIndex(w=>w.spawns.some(s=>s.enemyType===e.enemyType))+1})),
   }:LEVEL1_INTRODUCTIONS;
   const hudUid = ++hudIdCounter;
   let disposed = false;
   let selectedExistingTowerId: EntityId | null = initial.inspectedTowerId ?? null;
   let lastInspectedTowerId: EntityId | null = initial.inspectedTowerId ?? null;
-  let lastCommandMessage = config.stage===2?'Hẻm núi Lam · Hai cổng đỏ · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
+  let lastCommandMessage = config.stage===5?'Xây trụ giữa hang đỏ và xe cuối.':config.stage===4?'Giữ lõi xanh ở giữa tàu. Chặn cả hai cửa đỏ.':config.stage===3?'Phobos · Canh các đợt trọng lực yếu để đóng băng đàn quái.':config.stage===2?'Hẻm núi Lam · Hai hang quái · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
   let lastCommandType: 'info' | 'success' | 'error' = 'info';
   let lastHoverKey: string | null = null;
   let commandFeedbackSticky = false;
@@ -72,6 +78,9 @@ export function mountHud(
   // 1. Build DOM hierarchy once (no per-frame DOM reconstruction)
   const container = document.createElement('div');
   container.className = 'hud-container';
+  if(config.stage===5) container.classList.add('lunar');
+  if(config.stage===4) container.classList.add('aboard');
+  if(config.stage===3) container.classList.add('phobos');
 
   // Top Bar
   const topBar = document.createElement('header');
@@ -85,7 +94,7 @@ export function mountHud(
   brand.textContent = UI_TEXTS.gameTitle;
   if (isCampaign(config)) {
     const level = document.createElement('small');
-    level.textContent = config.waves.length===3?'Thử boss · 3 đợt':config.stage===2?'02  /  Hẻm núi Lam':'01  /  Tiền đồn khai khoáng';
+    level.textContent = config.waves.length===3?'Thử boss · 3 đợt':'0'+config.stage+'  /  '+stories[config.stage??1].place;
     brand.append(level);
   }
   statsGroup.append(brand);
@@ -103,7 +112,7 @@ export function mountHud(
   durabilityStat.className = 'hud-stat';
   const durabilityLabel = document.createElement('span');
   durabilityLabel.className = 'hud-stat-label';
-  durabilityLabel.textContent = `${UI_TEXTS.durabilityLabel}: `;
+  durabilityLabel.textContent = config.stage===5?'Đoàn xe · ':`${UI_TEXTS.durabilityLabel}: `;
   const durabilityVal = document.createElement('span');
   durabilityVal.className = 'hud-stat-value hud-stat-durability';
   durabilityStat.append(durabilityLabel, durabilityVal);
@@ -163,6 +172,7 @@ export function mountHud(
   controlsGroup.append(settings,pauseBtn,playback);
   topBar.append(statsGroup);
   if(tactics) topBar.append(tactics.spells);
+  if(config.stage) statsGroup.append(languagePicker(true));
 
   // Bottom Grid
   const bottomGrid = document.createElement('div');
@@ -181,21 +191,116 @@ export function mountHud(
   buildTitle.className = 'hud-section-title';
   buildTitle.textContent = 'Chế độ xây dựng';
 
-  if(campaign){
-    const change=document.createElement('button');
-    change.className='stage-switch';
-    change.type='button';
-    const second=config.stage===2;
-    change.textContent=second?'← Màn 01':campaign.unlocked?'Màn 02 →':'Màn 02 · Khóa';
-    change.title=second?'Tiền đồn khai khoáng':campaign.unlocked?'Hẻm núi Lam · 32 đợt':'Thắng màn 01 để mở Hẻm núi Lam';
-    change.disabled=!second && !campaign.unlocked;
-    change.onclick=()=>{
-      const snap=currentState.snapshot;
-      if((snap.wave.current || snap.towers.length) && !window.confirm('Đổi màn và bỏ trận đang chơi?')) return;
-      campaign.change(second?1:2);
+  const story=campaign && config.stage ? createStory(config.stage,config.waves.length,value=>controls.setPaused(value)) : null;
+  if(story) container.append(story.dialog);
+  let refreshStages = () => {};
+  let removeStageListeners = () => {};
+  const progress=campaign?.progress;
+  const shop=progress && upgrades(progress,config,()=>refreshStages());
+  const reward=document.createElement('div');
+  reward.className='battle-reward';
+  reward.hidden=true;
+  const rating=document.createElement('span');
+  rating.className='battle-stars';
+  const spend=document.createElement('button');
+  spend.className='hud-btn';
+  const criteria=document.createElement('small');
+  criteria.textContent=config.stage===5?'★ Về đích · ★★ Còn ít nhất 50% · ★★★ Đoàn xe nguyên vẹn':'★ Thắng trận · ★★ Còn ít nhất 50% · ★★★ Căn cứ nguyên vẹn';
+  reward.append(rating,spend,criteria);
+  if (campaign) {
+    const menu = document.createElement('details');
+    menu.className = 'stage-menu';
+    const trigger = document.createElement('summary');
+    trigger.textContent = 'Màn 0'+config.stage;
+    trigger.setAttribute('aria-label', 'Chọn màn · ' + trigger.textContent);
+    trigger.title = 'Chọn màn';
+    const list = document.createElement('div');
+    list.className = 'stage-list hud-panel';
+    menu.append(trigger, list);
+    statsGroup.prepend(menu);
+    const options = ([1, 2, 3, 4, 5] as const).map(stage => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const title = document.createElement('strong');
+      title.textContent = '0'+stage+' · '+stories[stage].place;
+      const status = document.createElement('small');
+      const record=document.createElement('small');
+      record.className='stage-record';
+      button.append(title,status);
+      if(progress) button.append(record);
+      if (stage === config.stage) button.setAttribute('aria-current', 'step');
+      button.onclick = () => {
+        menu.open = false;
+        trigger.focus();
+        if (stage === config.stage) {
+          const snap = currentState.snapshot;
+          if ((!snap.wave.current && !snap.towers.length) || window.confirm(translate('Chơi lại màn này từ đầu?'))) controls.restart();
+          return;
+        }
+        const snap = currentState.snapshot;
+        if ((snap.wave.current || snap.towers.length) && !window.confirm(translate('Đổi màn và bỏ trận đang chơi?'))) return;
+        campaign.change(stage);
+      };
+      list.append(button);
+      return {stage, button, status,record};
+    });
+    const review=document.createElement('button');
+    review.type='button';
+    review.textContent='Cốt truyện · Màn 0'+config.stage;
+    review.onclick=()=>{
+      menu.open=false;
+      trigger.focus();
+      story?.open(currentState.paused,true,campaign.completed);
     };
-    buildTitle.classList.add('stage-heading');
-    buildTitle.append(change);
+    const manage=document.createElement('button');
+    manage.className='upgrade-trigger';
+    manage.onclick=()=>{
+      if(!progress || !shop) return;
+      menu.open=false;
+      trigger.focus();
+      const {paused,snapshot}=currentState;
+      const fresh=!snapshot.wave.current && !snapshot.towers.length && snapshot.money===config.startingMoney;
+      const balance=progress.points;
+      if(!paused) controls.setPaused(true);
+      shop.open(container,!fresh,()=>{
+        if(fresh && balance!==progress.points) {
+          controls.restart();
+          return;
+        }
+        if(!paused) controls.setPaused(false);
+      });
+    };
+    list.append(review);
+    if(shop) list.append(manage);
+    list.append(languagePicker());
+    refreshStages = () => {
+      if(progress) manage.textContent=spend.textContent='Nâng cấp vũ khí · ★ '+progress.points;
+      for (const {stage, button, status,record} of options) {
+        const best=progress?.best(stage);
+        record.textContent=best?stars(best):'';
+        record.hidden=!best;
+        button.disabled = stage!==config.stage && !(campaign.available?.(stage) ?? (stage===1 || (stage===2 && campaign.unlocked)));
+        status.textContent = button.disabled ? 'Khóa · Thắng màn 0'+(stage-1)+' để mở'
+          : (stage === config.stage ? 'Đang chơi · Chơi lại' : 'Đã mở') + ' · '+[0,24,26,28,30,24][stage]+' đợt';
+      }
+    };
+    refreshStages();
+    const closeOutside = (e: Event) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    };
+    menu.onkeydown = e => {
+      if (e.key === 'Escape' && menu.open) {
+        e.preventDefault();
+        menu.open = false;
+        trigger.focus();
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside, true);
+    document.addEventListener('focusin', closeOutside);
+    removeStageListeners = () => {
+      document.removeEventListener('pointerdown', closeOutside, true);
+      document.removeEventListener('focusin', closeOutside);
+    };
   }
   const buildRow = document.createElement('div');
   buildRow.className = 'hud-build-row';
@@ -256,6 +361,7 @@ export function mountHud(
   buildInfo.append(infoTitle, tankStatsSummary);
   const comparison=config.stage?towerComparison(config):null;
   if(comparison){
+    comparison.querySelector('header button')!.before(languagePicker(true));
     const compare=document.createElement('button');
     compare.type='button';
     compare.className='compare-towers';
@@ -436,7 +542,7 @@ export function mountHud(
   buildScroll.append(instructionsPanel);
   const legend = document.createElement('div');
   legend.className = 'map-legend';
-  legend.innerHTML = '<span>Điểm xuất hiện</span><span>Căn cứ</span><span>Núi đá</span>';
+  legend.innerHTML = config.stage===5?'<span>Hang đang mở</span><span>Đoàn xe</span><span>Đá Mặt Trăng</span>':config.stage===4?'<span>Cửa khoang</span><span>Lõi tàu</span><span>Thùng hàng</span>':'<span>Hang quái</span><span>Căn cứ</span><span>Núi đá</span>';
   if(config.flight){
     const marker=document.createElement('span');
     marker.className='flight-key';
@@ -449,7 +555,7 @@ export function mountHud(
   instructionsList.after(shortcuts);
   if(tactics) {
     for(const tip of [
-      'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
+      config.stage===5?'Đổi hang ở đợt 9 và 17. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
       'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
       'Chọn trụ để đổi ưu tiên. Ở cấp 3, chọn một nhánh miễn phí vĩnh viễn cho trụ đó.',
       'Vạch xanh xám biểu thị mức giáp cố định. Vạch máu ngắn dần khi quái bị thương.'
@@ -467,7 +573,7 @@ export function mountHud(
     guide.append(gallery);
   }
   const shortcut = (e: KeyboardEvent) => {
-    if (disposed || terminalOpen || comparison?.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.isComposing) return;
+    if (disposed || terminalOpen || shop?.dialog.open || story?.dialog.open || comparison?.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.isComposing) return;
     if ((e.target as HTMLElement | null)?.matches?.('input, textarea, select, [contenteditable]')) return;
     const key = e.key.toLowerCase();
     const button = key === 'm' ? expand : key === 'p' ? pauseBtn : key === 'n' ? startWaveBtn
@@ -510,14 +616,36 @@ export function mountHud(
   terminalRestartBtn.textContent = 'Chơi lại trận mới';
   terminalRestartBtn.onclick = () => controls.restart();
 
-  terminalCard.append(terminalTitle, terminalMsg, terminalRestartBtn);
+  const sceneImage=document.createElement('img');
+  sceneImage.className='ending-image';
+  sceneImage.hidden=true;
+  const summary=document.createElement('dl');
+  summary.className='battle-summary';
+  const metrics=['Đợt đã vượt qua',config.stage===5?'Độ bền đoàn xe':'Độ bền căn cứ','Thời gian trận'].map(label=>{
+    const group=document.createElement('div');
+    const key=document.createElement('dt'),value=document.createElement('dd');
+    key.textContent=label;
+    group.append(key,value);
+    summary.append(group);
+    return value;
+  });
+  const actions=document.createElement('div');
+  actions.className='battle-actions';
+  actions.append(terminalRestartBtn);
+  terminalCard.append(sceneImage,terminalTitle,terminalMsg,summary,actions);
+  if(shop){
+    terminalCard.insertBefore(reward,actions);
+    spend.onclick=()=>shop.open(terminalOverlay,true,()=>spend.focus());
+  }
+  if(config.stage) terminalCard.append(languagePicker());
   const travel=document.createElement('button');
   if(campaign){
     travel.type='button';
     travel.className='hud-btn hud-btn-primary';
-    travel.textContent=config.stage===2?'← Màn 01 · Tiền đồn khai khoáng':'Màn 02 · Hẻm núi Lam →';
-    travel.onclick=()=>campaign.change(config.stage===2?1:2);
-    terminalCard.append(travel);
+    const destination=config.stage===1?2:config.stage===2?3:config.stage===3?4:config.stage===4?5:1;
+    travel.textContent=destination===1?'← Màn 01 · Tiền đồn khai khoáng':'Màn 0'+destination+' · '+stories[destination].place+' →';
+    travel.onclick=()=>campaign.change(destination);
+    actions.append(travel);
   }
   terminalOverlay.append(terminalCard);
   container.append(terminalOverlay);
@@ -613,7 +741,8 @@ export function mountHud(
     if (previousFocus) {
       previousFocus.blur();
     }
-    terminalRestartBtn.focus();
+    terminalRestartBtn.focus({preventScroll:true});
+    terminalCard.scrollTop=0;
   };
 
   const closeTerminalModal = (restoreFocus: boolean) => {
@@ -639,6 +768,7 @@ export function mountHud(
   const onDocumentKeyDown = (e: KeyboardEvent) => {
     if (disposed || !terminalOpen || !container.isConnected) return;
 
+    if(shop?.dialog.open) return;
     if (e.key === 'Tab') {
       const focusables = getModalFocusables();
       if (focusables.length === 0) return;
@@ -762,7 +892,8 @@ export function mountHud(
       roCooldownVal.textContent = stats ? `${stats.cooldownTicks} tick (${(stats.cooldownTicks / 30).toFixed(1)}s)` : '30 tick';
       roBlastVal.textContent = stats ? `${stats.blastRadius} ô` : '1.5 ô';
       roTraitVal.textContent = stats ? formatWeaponTrait(stats) : 'Tiêu chuẩn';
-      roCostVal.textContent = levelConfig ? `${levelConfig.cost} (Hoàn: ${levelConfig.refund})` : '100';
+      const sell = querySell(config,currentState.snapshot,activeTower.id);
+      roCostVal.textContent = levelConfig ? `${levelConfig.cost} (Hoàn: ${sell.refund})` : '100';
       roTargetVal.textContent = targetText;
 
       const snap = currentState.snapshot;
@@ -780,7 +911,7 @@ export function mountHud(
         controls.upgradeTower(activeTower!.id);
       };
 
-      const sell = querySell(config, snap, activeTower.id);
+
       sellBtn.textContent = UI_TEXTS.sellLabel(sell.refund);
       sellBtn.disabled = currentState.paused || isTerminal || !sell.verdict.accepted;
       sellBtn.onclick = () => {
@@ -882,7 +1013,7 @@ export function mountHud(
         const elite=config.waves[wavePreview.wave-1].spawns.find(e=>e.boss);
         const groups=wavePreview.groups.flatMap(g=>{
           const count=g.count-(elite?.enemyType===g.enemyType?1:0);
-          return count?[getEnemyName(g.enemyType)+' ×'+count]:[];
+          return count?[(config.stage===4 && g.enemyType==='splitter'?'Bọ mẹ':getEnemyName(g.enemyType))+' ×'+count]:[];
         });
         if(elite?.boss) groups.unshift(bosses[elite.boss].name);
         const breakdown=groups.join(', ');
@@ -1029,20 +1160,45 @@ export function mountHud(
     updateReadout(snap.towers);
 
     // Terminal Overlay
+    if(isTerminal){
+      if(terminalOpen && terminalCard.dataset.outcome===snap.phase) return;
+      terminalCard.dataset.outcome=snap.phase;
+      const ending=campaign && config.stage && snap.phase==='won' ? stories[config.stage] : null;
+      terminalCard.classList.toggle('has-ending',!!ending);
+      sceneImage.hidden=!ending;
+      if(ending){
+        sceneImage.alt=ending.alt;
+        sceneImage.src=ending.image;
+      }
+      const seconds=Math.floor(snap.tick*SIM_DT);
+      metrics[0].textContent=snap.wave.completed+' / '+snap.wave.total;
+      metrics[1].textContent=Math.max(0,snap.baseDurability)+' / '+config.baseDurability;
+      metrics[2].textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    }
     if (snap.phase === 'won') {
       terminalTitle.textContent = UI_TEXTS.winTitle;
       terminalTitle.className = 'hud-terminal-title won';
-      if(!terminalOpen) campaign?.clear();
+      if (!terminalOpen) {
+        if(progress && config.stage){
+          const earned=progress.win(config.stage,snap.baseDurability,config.baseDurability);
+          reward.hidden=false;
+          rating.textContent=stars(earned)+'  +'+earned+' điểm';
+          if(!progress.saved) criteria.textContent='Không lưu được trên trình duyệt này.';
+        }
+        campaign?.clear();
+        refreshStages();
+      }
       travel.classList.remove('hud-hidden');
-      terminalMsg.textContent = campaign && config.stage===1
-        ? 'Đã mở Hẻm núi Lam · 32 đợt. Màn mới bắt đầu với 360 tiền, Gatling và xe tăng.'
+      terminalMsg.textContent = campaign && config.stage
+        ? stories[config.stage].ending + (config.stage===1 ? ' Đã mở Hẻm núi Lam · 26 đợt.' : config.stage===2?' Đã mở Trạm kiểm dịch Phobos · 28 đợt.':config.stage===3?' Đã mở Lõi tàu Bình Minh · 30 đợt.':config.stage===4?' Đã mở Đoàn xe Mặt Trăng · 24 đợt.':'')
         : UI_TEXTS.winMessage;
       openTerminalModal();
     } else if (snap.phase === 'lost') {
+      reward.hidden=true;
       terminalTitle.textContent = UI_TEXTS.lossTitle;
       terminalTitle.className = 'hud-terminal-title lost';
-      travel.classList.toggle('hud-hidden',config.stage!==2 && !campaign?.unlocked);
-      terminalMsg.textContent = UI_TEXTS.lossMessage;
+      travel.classList.toggle('hud-hidden',config.stage===4 ? !campaign?.available?.(5) : config.stage===3 ? !campaign?.available?.(4) : config.stage===2 ? !campaign?.available?.(3) : config.stage!==5 && !campaign?.unlocked);
+      terminalMsg.textContent = config.stage===5?'Đoàn xe đã bị chặn. Hãy đặt Gatling gần hang đỏ khi quái đổi hướng.':UI_TEXTS.lossMessage;
       openTerminalModal();
     } else {
       closeTerminalModal(true);
@@ -1059,12 +1215,16 @@ export function mountHud(
     sound?.update(update);
   });
 
+  const stopLanguage=localize(container);
+  if(initial.epoch===0 && initial.snapshot.phase==='preparing') story?.open(initial.paused);
   return {
     dispose() {
+      stopLanguage();
       if (disposed) return;
       disposed = true;
       unsubscribe();
       sound?.dispose();
+      removeStageListeners();
       document.removeEventListener('keydown', shortcut);
       document.removeEventListener('keydown', onDocumentKeyDown, true);
       document.removeEventListener('focusin', onDocumentFocusIn, true);

@@ -1,6 +1,6 @@
 import type { GameConfig } from '../sim/config';
 import { detachedReadonly, type EnemyType, type Boss } from '../sim/types';
-import { flashRunners, buildWave, level1Config, roadCells } from './level1';
+import { campaignProgress, waveHealth, flashRunners, buildWave, level1Config, roadCells } from './level1';
 
 const shared=[[11,6],[15,6],[15,10],[19,10],[19,5],[17,5],[17,2],[21,2],[21,7],[23,7]];
 const approach=[[0,10],[4,10],[4,7],[8,7],[8,10],[11,10]];
@@ -50,20 +50,14 @@ const groups:Packet[][]=[
   [brood(9,0),air(6,100),swarm(26,206),rush(7,368)],
   [guard(7),brute(6,140),rush(15,265)],
   [swarm(26),shock(11,114),air(8,226),rush(15,310)],
-  [heal(8,0),brood(9,130),guard(5,268),swarm(12,362)],
   [air(8,0),rush(15,80),boss('queen',179),shock(10,207),air(8,355)],
   // Late rushes hit both ends of the defensive line.
-  [rush(19),brood(10,122),swarm(24,280)],
   [guard(8),air(9,92),heal(8,210),rush(13,366)],
-  [brute(9),swarm(28,99),shock(13,257),air(6,401)],
   [brood(11,0),rush(15,96),air(8,215),swarm(28,312)],
   [guard(7),heal(9,102),shock(10,256),brute(7,377)],
   [air(10,0),rush(19,66),air(9,225),rush(16,326,8)],
-  [swarm(30),brood(10,145),brute(8,310),rush(10,428)],
   [guard(9),shock(10,109),heal(9,223),air(10,372),rush(9,461)],
   [brute(10),brood(10,129),swarm(28,259),air(9,389),rush(12,466)],
-  [guard(8),boss('guardian',136),rush(17,193),heal(8,339),shock(10,457)],
-  [air(11,0),boss('queen',125),rush(18,64),swarm(32,183),brood(10,340),air(10,478)],
   [guard(12),rush(18,68),shock(12,160),boss('guardian',262),brute(6,269),air(12,292),
     brood(11,360),heal(9,464),swarm(30,572,5)],
 ];
@@ -79,7 +73,7 @@ export const level2Config:GameConfig=detachedReadonly({
   enemies:[...level1Config.enemies,{type:'burrower',maxHp:185,speed:1.85,bounty:14,leakDamage:2}],
   startingMoney:360,
   waves:groups.map((packets,i)=>{
-    const progress=i/31;
+    const progress=campaignProgress(i+1,groups.length,1);
     const wave=buildWave(packets.map(([enemyType,count,startTick,intervalTicks,boss])=>
       ({enemyType,count,startTick,intervalTicks,boss})));
     const number=i+1;
@@ -93,8 +87,8 @@ export const level2Config:GameConfig=detachedReadonly({
     });
     return {
       spawns,
-      ...([6,11,15,19,23,27,30,32].includes(number)?{stormTick:number>=30?540:240}:{}),
-      healthScale:1+.7*progress+4.7*progress**2.5,
+      ...([6,11,15,19,22,24,26].includes(number)?{stormTick:number>=24?540:240}:{}),
+      ...waveHealth(1+.7*progress+4.7*progress**2.5, progress===1,2),
       speedScale:1.08+.29*progress,
     };
   }),

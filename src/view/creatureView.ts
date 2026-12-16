@@ -36,7 +36,7 @@ type StatusCues = {
  * Other species share procedural shells and animated leg geometry.
  * Every pose is explicitly sampled from app presentation ticks, never wall time.
  */
-export function createCreatureView(scene: Scene, load: Load = s => LoadAssetContainerAsync(CREATURE_URL, s, { pluginOptions: { gltf: { skipMaterials: true } } })) {
+export function createCreatureView(scene: Scene, load: Load = s => LoadAssetContainerAsync(CREATURE_URL, s, { pluginOptions: { gltf: { skipMaterials: true } } }),aboard=false) {
   let disposed = false;
   let status: CreatureAssetStatus = 'loading';
   let template: AssetContainer | null = null;
@@ -66,11 +66,12 @@ export function createCreatureView(scene: Scene, load: Load = s => LoadAssetCont
     const enemyType = enemy.enemyType as RoleVisual['enemyType'];
     const root = new TransformNode('enemy-role-'+enemy.id+'-'+enemyType,scene);
     const key=enemy.boss??enemyType;
-    if(enemy.boss) root.scaling.setAll(enemy.boss==='lord'?1.85:1.47);
+    if(enemy.boss) root.scaling.setAll(enemy.boss==='breaker'?2.05:enemy.boss==='matriarch'?1.95:(enemy.boss==='lord'||enemy.boss==='hunter')?1.85:1.47);
+    else if(aboard && enemyType==='splitter') root.scaling.setAll(1.13);
     else if(enemy.lane) root.scaling.setAll(.78);
     let source = species.get(key);
     if (!source) {
-      source = buildBrood(scene,enemyType,getRoleMaterial('chitin','#ffffff','#07050e'),enemy.boss);
+      source = buildBrood(scene,enemyType,getRoleMaterial('chitin','#ffffff','#07050e'),enemy.boss,aboard);
       species.set(key,source);
     }
     const meshes = source.map(part => {
@@ -218,7 +219,7 @@ export function createCreatureView(scene: Scene, load: Load = s => LoadAssetCont
         const z = old ? old.position.z + (enemy.position.z - old.position.z) * alpha : enemy.position.z;
         rv.root.setEnabled(!enemy.buried);
         if(enemy.buried) continue;
-        if(enemy.boss==='lord') rv.root.scaling.setAll(1.76+.095*bossPhase(enemy));
+        if((enemy.boss==='lord'||enemy.boss==='hunter')) rv.root.scaling.setAll(1.76+.095*bossPhase(enemy));
         const flying=enemy.enemyType==='wasp';
         rv.root.position.set(x, flying ? .91+.06*Math.sin(time*.23+enemy.id) : 0, z);
         rv.root.rotation.y = Math.atan2(enemy.direction.x, enemy.direction.z);

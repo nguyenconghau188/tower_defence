@@ -22,7 +22,7 @@ describe('CP-12 full roster integration', () => {
           events.push(...sim.drainEvents());
         }
         expect(sim.snapshot().phase).toBe('won');
-        const groundOnly = ['tank','railgun','flame'].includes(tower.type);
+        const groundOnly = !['gatling','missile'].includes(tower.type);
         const canFire = enemy.type==='flash' ? tower.type==='gatling' : enemy.type !== 'wasp' || !groundOnly;
         expect(events.some(e => e.type === 'ShotFired')).toBe(canFire);
         if (!canFire) expect(events.some(e => e.type === 'EnemyEscaped')).toBe(true);
@@ -126,7 +126,7 @@ describe('CP-12 full roster integration', () => {
     sim.step();
     const enemy = sim.snapshot().enemies[0];
     expect(enemy.hp).toBe(110);
-    expect(enemy.status?.slow?.factor).toBeCloseTo(.8625);
+    expect(enemy.status?.slow?.factor).toBeCloseTo(.87625, 5);
     expect(enemy.status?.slow?.expiresTick).toBe(9);
   });
 
@@ -325,7 +325,7 @@ describe('CP-11 core combat integration', () => {
     const death = events.find(event => event.type === 'EnemyDied')!;
     expect(death.id).toBeLessThan(impacts[1].id);
   });
-  it('pulse radial slow refresh remains a single factor and expires; 1x/2x have identical tick traces', () => {
+  it('pulse directional slow refresh remains a single factor and expires; 1x/2x have identical tick traces', () => {
     const base = configFor(3, { damage: 1, range: 10, cooldownTicks: 3 });
     const config: GameConfig = { ...base, enemies: [{ type: 'runner', maxHp: 500, speed: 3, bounty: 8, leakDamage: 1 }] };
     function run(speed: 1 | 2, fps: number) {
@@ -341,9 +341,9 @@ describe('CP-11 core combat integration', () => {
     }
     const trace = run(1, 60);
     expect(run(2, 144)).toEqual(trace);
-    for (const entry of trace) expect(entry.snapshot.enemies[0].status?.slow?.factor).toBeCloseTo(.45);
+    for (const entry of trace) expect(entry.snapshot.enemies[0].status?.slow?.factor).toBeCloseTo(.505);
     expect(trace[3].snapshot.enemies[0].status?.slow?.expiresTick).toBe(34);
-    expect(trace[1].snapshot.enemies[0].pathDistance - trace[0].snapshot.enemies[0].pathDistance).toBeCloseTo(.045);
+    expect(trace[1].snapshot.enemies[0].pathDistance - trace[0].snapshot.enemies[0].pathDistance).toBeCloseTo(.0505);
     expect(trace[3].snapshot.enemies[0].status?.lastDamageTick).toBe(4);
   });
 });

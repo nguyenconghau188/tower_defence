@@ -31,7 +31,7 @@ export interface EnemyDefinition {
 }
 export interface SpawnDefinition { readonly secondary?:boolean; readonly lane?:number; readonly boss?:import('./types').Boss; readonly atTick: number; readonly enemyType: EnemyType }
 export interface GameConfig {
-  readonly stage?:1|2;
+  readonly stage?:1|2|3|4|5;
   readonly id: string;
   readonly grid: Readonly<{ origin: VecXZ; width: number; depth: number;
     pathCells: readonly Cell[]; blockedCells: readonly Cell[] }>;
@@ -43,7 +43,7 @@ export interface GameConfig {
   readonly bendRadius?:number;
   readonly towers: readonly TowerDefinition[];
   readonly enemies: readonly EnemyDefinition[];
-  readonly waves: readonly Readonly<{ spawns: readonly SpawnDefinition[]; stormTick?:number; healthScale?:number; speedScale?:number }>[];
+  readonly waves: readonly Readonly<{ spawns: readonly SpawnDefinition[]; stormTick?:number; gravityTick?:number; healthScale?:number; bossHealthScale?:number; speedScale?:number }>[];
   readonly startingMoney: number; readonly baseDurability: number;
 }
 
@@ -147,7 +147,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
   validateRoad(c.path);
   if(c.secondaryPath!==undefined){
     validateRoad(c.secondaryPath);
-    positive(c.mergeDistance,'config.mergeDistance');
+    if(c.stage!==4 || c.mergeDistance!==undefined) positive(c.mergeDistance,'config.mergeDistance');
   }
   const towerIds = new Set<unknown>();
   array(c.towers, 'config.towers').forEach((entry, i) => {
@@ -251,15 +251,16 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
   if (waves.length === 0) fail('config.waves', 'requires at least one wave');
   waves.forEach((entry, i) => {
     const f = `config.waves[${i}]`, w = object(entry, f);
+    if(w.gravityTick!==undefined) number(w.gravityTick,f+'.gravityTick',0,true);
     if(w.stormTick!==undefined) number(w.stormTick,f+'.stormTick',0,true);
-    for(const key of ['healthScale','speedScale']) if(w[key]!==undefined) positive(w[key],f+'.'+key);
+    for(const key of ['healthScale','bossHealthScale','speedScale']) if(w[key]!==undefined) positive(w[key],f+'.'+key);
     let previous = -1;
     array(w.spawns, `${f}.spawns`).forEach((entry, j) => {
       const s = `${f}.spawns[${j}]`, spawn = object(entry, s);
       if(spawn.secondary!==undefined && (typeof spawn.secondary!=='boolean'||!c.secondaryPath||spawn.enemyType==='wasp')) fail(s+'.secondary','invalid route');
       if(spawn.lane!==undefined && (typeof spawn.lane!=='number'||!Number.isFinite(spawn.lane)||Math.abs(spawn.lane)>.5)) fail(s+'.lane','invalid lane');
       if (spawn.boss!==undefined) {
-        const forms={guardian:'beast',scorpion:'armored',queen:'wasp',lord:'beast'} as const;
+        const forms={hunter:'beast',breaker:'beast',matriarch:'beast',guardian:'beast',scorpion:'armored',queen:'wasp',lord:'beast'} as const;
         if(typeof spawn.boss!=='string'||!Object.hasOwn(forms,spawn.boss)||
            forms[spawn.boss as keyof typeof forms]!==spawn.enemyType) fail(s+'.boss','invalid boss or species');
       }

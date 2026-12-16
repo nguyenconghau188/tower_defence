@@ -1,3 +1,5 @@
+import {lunarEscort} from './lunar';
+import {createShip} from './ship';
 import {effectiveRange} from '../sim/canyon';
 import { isCampaign } from '../sim/config';
 import { groundLight } from './groundLight';
@@ -25,6 +27,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
     const m = new StandardMaterial(name, scene); m.diffuseColor = Color3.FromHexString(hex); m.specularColor.set(0.08, 0.08, 0.08); return m;
   };
   const terrain = material('terrain', '#a85235'), path = material('path', '#394c61');
+  if(config.stage===4) terrain.diffuseColor.set(.095,.157,.23);
   const armor = material('armor', '#628f79'), dark = material('metal', '#202d35');
   const tankSurface = material('tank-surface', '#ffffff');
   tankSurface.emissiveColor = Color3.FromHexString('#1a1d24');
@@ -76,20 +79,23 @@ export function createWorld(scene: Scene, config: GameConfig) {
     const merged = Mesh.MergeMeshes(tiles, true, config.grid.width * config.grid.depth > 1000, undefined, false, false);
     if (!merged) throw new Error('Không gộp được lưới địa hình');
     merged.name = mergeNames.get(m)!; merged.material = m; merged.isPickable = false;
-    if (m===terrain && isCampaign(config)) {
-      coverWithDust(merged,m,config.grid);
+    if (m===terrain && config.stage!==4 && isCampaign(config)) {
+      coverWithDust(merged,m,config.grid,config.stage===5);
       if(config.stage===2) m.diffuseColor.set(.76,.92,1.3);
+      if(config.stage===3) m.diffuseColor.set(.53,1.14,1.95);
     }
     merged.freezeWorldMatrix(); staticMeshes.push(merged);
   }
-  if (isCampaign(config)) {
+  const lunar=config.stage===5?lunarEscort(scene,config,tankSurface):null;
+  const ship=config.stage===4?createShip(scene,config,tankSurface):null;
+  if (!lunar && !ship && isCampaign(config)) {
     const outpost = createOutpost(scene, config);
     outpost.material = tankSurface;
     staticMeshes.push(outpost);
   }
   const light=isCampaign(config)?groundLight(scene,config):null;
   const tanks = new Map<number, ReturnType<typeof createTowerView>>();
-  const creatures = createCreatureView(scene);
+  const creatures = createCreatureView(scene,undefined,config.stage===4);
   let weather:Pick<SimSnapshot,'stormTicks'>={};
   const rangeFor=(tower:SimSnapshot['towers'][number])=>{
     const base=config.towers.find(t=>t.type===tower.towerType)?.levels[tower.level-1]?.stats;
@@ -130,6 +136,8 @@ export function createWorld(scene: Scene, config: GameConfig) {
       }
     },
     render(previous: SimSnapshot, current: SimSnapshot, alpha: number, time: number, events: readonly SimEvent[], inspectedId: number | null = null) {
+      lunar?.update(current,previous,alpha);
+      ship?.update(current,time);
       light?.update(current,previous,time,alpha);
       weather=current;
       creatures.render(previous, current, alpha, time, events);
@@ -218,6 +226,8 @@ export function createWorld(scene: Scene, config: GameConfig) {
         }
       });
     }, dispose() {
+      lunar?.dispose();
+      ship?.dispose();
       light?.dispose();
       terrain.diffuseTexture?.dispose();
       selectedRange?.dispose(); selection?.dispose(); selectedMaterial.dispose();

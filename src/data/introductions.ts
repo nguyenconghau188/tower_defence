@@ -47,7 +47,7 @@ export interface TowerLockInfo {
 }
 
 /**
- * Gradual introduction schedule for Level 1 (waves 1..30).
+ * Gradual introduction schedule for Level 1 (waves 1..24).
  * Draft content pending CP-16 full playthrough balancing.
  */
 export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detachedReadonly({
@@ -71,7 +71,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       towerType: 'pulse',
       name: 'Trụ băng',
       unlockWave: 4,
-      role: 'Tỏa bão tuyết làm chậm cả quái bay và quái mặt đất.',
+      role: 'Phun tuyết hình quạt 75°, làm chậm quái mặt đất.',
       counterNote: 'Khắc chế bọ chạy nhanh và giữ chân chiến thú.',
     },
     {
@@ -99,7 +99,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       towerType: 'laser',
       name: 'Trụ laser',
       unlockWave: 16,
-      role: 'Khóa mục tiêu trên không và mặt đất, sát thương tăng dần.',
+      role: 'Khóa mục tiêu mặt đất, sát thương tăng dần.',
       counterNote: 'Tiêu diệt nhanh quái máu trâu như chiến thú và bọ tái sinh.',
     },
   ].map(({ towerType, name, unlockWave, role, counterNote }) => ({
@@ -150,7 +150,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       name: 'Ong bay',
       introducedAtWave: 8,
       trait: 'Bay theo đường nét đứt, tránh xe tăng, lửa và pháo điện từ.',
-      counterNote: 'Tên lửa ưu tiên ong. Dùng Gatling, laser hoặc trụ băng hỗ trợ.',
+      counterNote: 'Chỉ Gatling và tên lửa đánh được quái bay.',
     },
     {
       enemyType: 'regenerator',

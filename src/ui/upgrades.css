@@ -1,0 +1,30 @@
+.upgrade-shop {
+  pointer-events:auto; margin:auto; padding:22px; width:min(440px,95vw); max-height:94dvh;
+  background:#101f30; color:#edf6ff; border:1px solid #45607b; border-radius:18px;
+  box-shadow:0 22px 90px #0009; text-align:left; font:16px system-ui;
+}
+.upgrade-shop::backdrop {background:#020b18ce;backdrop-filter:blur(5px)}
+.upgrade-shop header {display:flex;justify-content:space-between;font-size:20px}
+.upgrade-shop header b,.battle-stars,.stage-list .stage-record {color:#ffd278}
+.upgrade-shop p {font-size:14px;color:#b8cfe3;margin:12px 0}
+.upgrade-shop section {display:grid;gap:6px}
+.upgrade-shop section button {
+  display:grid;grid-template-columns:26px 1fr auto auto;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:10px;border:1px solid #304860;background:#182d42;
+  color:inherit;font:15px system-ui;text-align:left;cursor:pointer;
+}
+.upgrade-shop svg {color:var(--tone);width:25px}
+.upgrade-shop section button:enabled:hover {background:#213f55;border-color:var(--mint)}
+.upgrade-shop section b {color:var(--mint)}
+.upgrade-shop section span {background:var(--mint);color:#05252a;font-weight:750;padding:6px;border-radius:7px}
+.upgrade-shop section button:disabled {cursor:default}
+.upgrade-shop section button:disabled span {opacity:.35}
+.upgrade-shop small:not(:empty) {display:block;color:#ffcc85;margin-bottom:10px}
+.upgrade-shop > button {width:100%}
+.stage-list {max-height:78dvh;overflow:auto}
+.stage-list button.upgrade-trigger {color:var(--mint);font-weight:700}
+.battle-reward {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}
+.battle-reward[hidden] {display:none}
+.battle-stars {font-size:20px;font-weight:700}
+.battle-reward small {width:100%;text-align:center;color:#c1d5ea;font-size:14px}
+.hud-terminal-card.has-ending:has(.battle-reward) .ending-image {max-height:30dvh}

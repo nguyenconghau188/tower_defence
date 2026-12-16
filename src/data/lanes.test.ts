@@ -24,7 +24,7 @@ test('lanes merge smoothly, stay single and reopen after the choke',()=>{
 test('opening stats hold for seven waves then rise every wave',()=>{
   for(const [i,wave] of level.waves.entries()){
     for(const key of ['healthScale','speedScale'] as const){
-      if(i<7) expect(wave[key]).toBe(1);
+      if(i<7) expect(wave[key]).toBe(key==="healthScale"?1.5:1);
       else expect(wave[key]).toBeGreaterThan(level.waves[i-1][key]!);
     }
     for(const spawn of wave.spawns) {
@@ -34,7 +34,7 @@ test('opening stats hold for seven waves then rise every wave',()=>{
 });
 
 test('final swarm enters at different times and speeds, boss stays centred',()=>{
-  const final=level.waves[29];
+  const final=level.waves.at(-1)!;
   const boss=final.spawns.find(e=>e.boss)!;
   const [first,second]=final.spawns;
   expect(second.atTick).toBeGreaterThan(first.atTick);
@@ -43,7 +43,7 @@ test('final swarm enters at different times and speeds, boss stays centred',()=>
   sim.step();
   const [a,lord]=sim.snapshot().enemies;
   const swarm=level.enemies.find(e=>e.type==='swarm')!;
-  expect(a.maxHp).toBe(swarm.maxHp*5);
+  expect(a.maxHp).toBe(Math.round(swarm.maxHp*5*1.5));
   for(let i=0;i<second.atTick;i++) sim.step();
   const b=sim.snapshot().enemies[2];
   for(const e of [a,b]){
@@ -52,7 +52,7 @@ test('final swarm enters at different times and speeds, boss stays centred',()=>
     expect(ratio).toBeLessThanOrEqual(1.14);
   }
   expect(b.pathDistance).not.toBeCloseTo(a.pathDistance,5);
-  expect(lord.maxHp).toBe(41000);
+  expect(lord.maxHp).toBe(43563);
   expect(lord.position.z).toBe(level.path[0].z);
 });
 

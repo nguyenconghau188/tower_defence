@@ -28,7 +28,7 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
       expect(t.role.trim().length).toBeGreaterThan(0);
       expect(t.counterNote.trim().length).toBeGreaterThan(0);
       expect(t.unlockWave).toBeGreaterThanOrEqual(1);
-      expect(t.unlockWave).toBeLessThanOrEqual(30);
+      expect(t.unlockWave).toBeLessThanOrEqual(24);
     }
 
     for (const e of LEVEL1_INTRODUCTIONS.enemies) {
@@ -36,7 +36,7 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
       expect(e.trait.trim().length).toBeGreaterThan(0);
       expect(e.counterNote.trim().length).toBeGreaterThan(0);
       expect(e.introducedAtWave).toBeGreaterThanOrEqual(1);
-      expect(e.introducedAtWave).toBeLessThanOrEqual(30);
+      expect(e.introducedAtWave).toBeLessThanOrEqual(24);
     }
 
     // Wave 1 starts with a starter set rather than all 15 types at once
@@ -69,8 +69,8 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
     expect(allTowers.every(t => t.unlockWave === 1)).toBe(true);
   });
 
-  it('computes accurate wave previews across all 30 waves and returns null out of bounds', () => {
-    for (let w = 1; w <= 30; w++) {
+  it('computes accurate wave previews across all 24 waves and returns null out of bounds', () => {
+    for (let w = 1; w <= 24; w++) {
       const preview = getWavePreview(level1Config, w);
       expect(preview).not.toBeNull();
       expect(preview!.wave).toBe(w);
@@ -83,16 +83,16 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
 
     expect(getWavePreview(level1Config, 0)).toBeNull();
     expect(getWavePreview(level1Config, -1)).toBeNull();
-    expect(getWavePreview(level1Config, 31)).toBeNull();
+    expect(getWavePreview(level1Config, 25)).toBeNull();
     expect(getWavePreview(level1Config, 1.5)).toBeNull();
     expect(getWavePreview(level1Config, Number.NaN)).toBeNull();
   });
 
-  it('queries wave introductions across waves 1..30', () => {
+  it('queries wave introductions across waves 1..24', () => {
     const seenTowers = new Set<string>();
     const seenEnemies = new Set<string>();
 
-    for (let w = 1; w <= 30; w++) {
+    for (let w = 1; w <= 24; w++) {
       const intro = getWaveIntroductions(LEVEL1_INTRODUCTIONS, w);
       expect(intro.wave).toBe(w);
       for (const t of intro.newTowers) seenTowers.add(t.towerType);

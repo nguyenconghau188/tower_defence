@@ -1,3 +1,4 @@
+import {convoyLeg} from '../sim/convoy';
 import {effectiveRange} from '../sim/canyon';
 import { isCampaign } from '../sim/config';
 import { Engine } from '@babylonjs/core/Engines/engine';
@@ -55,6 +56,7 @@ export interface GameOptions {
   canvas: HTMLCanvasElement;
   hudRoot: HTMLElement;
   config?: GameConfig;
+  restartConfig?: () => GameConfig;
   seed?: number;
   /** CP07 owns its DOM/listeners and returns an idempotent disposer. Called each restart. */
   mountHud?: (root: HTMLElement, controls: GameControls, initial: GameReadModel, subscribe: Game['subscribe']) => { dispose(): void };
@@ -65,7 +67,7 @@ export interface GameOptions {
 
 export function createGame(options: GameOptions): Game {
   const { canvas, hudRoot } = options;
-  const config = options.config ?? prototypeConfig;
+  let config:GameConfig = options.config ?? prototypeConfig;
   const host = options.host ?? { window, document };
   let engine: AbstractEngine;
   if (options.engine) engine = options.engine;
@@ -86,7 +88,7 @@ export function createGame(options: GameOptions): Game {
   let paused = false, speed: 1 | 2 = 1, selectedTower: TowerType | null = pickInitialTower(), inspectedTowerId: EntityId | null = null, hoverCell: Cell | null = null;
   let preview: BuildPreview | null = null, alpha = 0, visualTime = 0, lastTime: number | null = null;
   const hasTimer = isCampaign(config);
-  const waitTicks = () => current.phase === 'preparing' ? 30 * 30 : 10 * 30;
+  const waitTicks = () => config.stage===5 && convoyLeg(current.wave.next??0)>convoyLeg(current.wave.current) ? 35*30 : current.phase === 'preparing' ? 30 * 30 : 10 * 30;
   let autoWave = hasTimer, remaining = waitTicks(), startQueued = false;
   const waiting = () => (current.phase === 'preparing' || current.phase === 'intermission') && current.wave.next !== null;
   let view: ReturnType<typeof createGameScene>;
@@ -176,6 +178,7 @@ export function createGame(options: GameOptions): Game {
   const restart = () => {
     if (disposed) return;
     epoch++; hud?.dispose(); input.dispose(); view.dispose(); listeners.clear();
+    config = options.restartConfig?.() ?? config;
     sim = createSimulation(config, options.seed ?? 1); clock.reset();
     previous = current = sim.snapshot(); paused = false; speed = 1; selectedTower = pickInitialTower(); inspectedTowerId = null; hoverCell = null; preview = null;
     autoWave = hasTimer; remaining = waitTicks(); startQueued = false;

@@ -9,11 +9,11 @@ interface Matchup {
 export const matchups:Record<TowerType,Matchup>={
   gatling:{strong:['flash','runner','swarm'],weak:['armored','beast'],air:true},
   tank:{strong:['beast','splitter','armored'],weak:['runner'],air:false},
-  pulse:{strong:['runner','splitter'],weak:['electricResistant','armored'],air:true},
+  pulse:{strong:['runner','splitter'],weak:['electricResistant','armored'],air:false},
   missile:{strong:['wasp','armored'],weak:['swarm','runner'],air:true},
   flame:{strong:['swarm','regenerator'],weak:['armored','beast'],air:false},
   railgun:{strong:['armored','electricResistant'],weak:['swarm','runner'],air:false},
-  laser:{strong:['beast','regenerator'],weak:['swarm','splitter'],air:true},
+  laser:{strong:['beast','regenerator'],weak:['swarm','splitter'],air:false},
 };
 export const bonusPercent=35, penaltyPercent=25;
 export function matchupFactor(type:TowerType|undefined,enemy:EnemyType){

@@ -26,8 +26,8 @@ export function fireWeapon(id: number, towerId: number, origin: VecXZ, target: E
     case 'direct':
       return { kind: 'instant', hits: fireGatling(target, stats, tick), point: target.position, radius: 0 };
     case 'pulse':
-      return { kind: 'instant', hits: firePulse(enemies, origin, stats, stats.weapon.slow, tick),
-        point: origin, radius: stats.range };
+      return { kind: 'instant', hits: firePulse(enemies, origin, target.position, stats, stats.weapon.slow, tick),
+        point: target.position, radius: stats.range };
     case 'line':
       return { kind: 'instant', hits: fireRailgun(enemies, origin, target, stats, tick), point: target.position, radius: 0 };
     case 'cone':

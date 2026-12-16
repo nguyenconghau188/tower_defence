@@ -1,4 +1,3 @@
-import { Quaternion } from '@babylonjs/core/Maths/math.vector';
 import { crashedShuttle } from './wreck';
 import { createPath, LANE_OFFSET } from '../sim/path';
 import { roadSurface } from './road';
@@ -39,7 +38,12 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     box(origin.x+width+.04,-.41,origin.z+i+.5,.14,.38,.72,'#3d5269');
   }
   // Neighbouring peaks share the same saddle at each blocked edge.
-  const canyon=config.stage===2;
+  const canyon=config.stage===2, station=config.stage===3;
+  const lunar:Record<string,string>={
+    '#64342e':'#252135','#48272b':'#191b30','#753b2e':'#3a354d','#884332':'#423d55',
+    '#b7613b':'#68627d','#813926':'#444361','#984628':'#505172','#bd6845':'#807e9b',
+    '#e5915b':'#aeaac1','#ce7746':'#8e8da5'
+  };
   const basalt:Record<string,string>={
     '#64342e':'#262641','#48272b':'#232237','#753b2e':'#303750','#884332':'#384060',
     '#b7613b':'#416989','#813926':'#37436a','#984628':'#43567c','#bd6845':'#567fa1',
@@ -53,7 +57,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     const index=positions.length/3;
     positions.push(...a,...b,...c);
     indices.push(index,index+1,index+2);
-    const tint=Color3.FromHexString(canyon ? basalt[hex]??hex : hex);
+    const tint=Color3.FromHexString(station ? lunar[hex]??hex : canyon ? basalt[hex]??hex : hex);
     for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b,1);
   }
   blockedCells.forEach((cell,i)=>{
@@ -87,6 +91,48 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       facet(cap[j],cap[k],summit,j%2?'#e5915b':'#ce7746');
     }
   });
+
+  // Sloped, broken basalt rim around a recessed throat. The low eastern lip
+  // leaves both ground lanes visible from the fixed oblique camera.
+  function den(center:{x:number;z:number},air=false) {
+    const count=18, x=center.x-(air?0:.16), z=center.z;
+    const rings:Point[][]=[[],[],[],[],[],[]];
+    const core:Point=[x,.046,z];
+    for(let i=0;i<count;i++){
+      const a=2*Math.PI*i/count;
+      const u=Math.cos(a),v=Math.sin(a);
+      const rough=1+.08*Math.sin(7*a+z)+.045*Math.cos(5*a);
+      const rear=Math.max(0,.48-.42*u+.32*v);
+      const notch=air ? 1 : Math.min(1,Math.max(0,(.85-u)*3));
+      const h=.08+notch*(.14+rear*(.72+.23*Math.sin(i*4+z)));
+      const point=(r:number,y:number):Point=>[
+        x+u*r*rough*(air ? .68 : .84), y, z+v*r*rough*(air ? .68 : .93)];
+      rings[0].push(point(1.08,air?-.31:-.035));
+      rings[1].push(point(.89,h*.72));
+      rings[2].push(point(.73,h));
+      rings[3].push(point(.66,.061+.23*(h-.06)));
+      rings[4].push(point(.61,.059+.14*(h-.06)));
+      rings[5].push(point(.48,.053));
+    }
+    for(let i=0;i<count;i++){
+      const k=(i+1)%count;
+      const ember=air?'#ffd66b':station?'#ed63ff':'#ff4b23';
+      const palette=[
+        ['#48272b','#753b2e'],['#984628','#e5915b'],['#481d21','#230f1a'],
+        [i%4===0?'#551624':ember,i%3===0?'#93201e':ember],
+        ['#5c1420','#260e1a']
+      ];
+      for(let j=0;j<palette.length;j++){
+        const outer=rings[j],inner=rings[j+1],colors=palette[j];
+        facet(outer[i],outer[k],inner[i],colors[i%2]);
+        facet(outer[k],inner[k],inner[i],colors[(i+1)%2]);
+      }
+      facet(rings[5][i],rings[5][k],core,'#100a15');
+    }
+  }
+  den(config.path[0]);
+  if(config.secondaryPath) den(config.secondaryPath[0]);
+  if(config.flight) den(config.flight.start,true);
   VertexData.ComputeNormals(positions,indices,normals);
   const relief=new VertexData();
   relief.positions=positions; relief.indices=indices; relief.normals=normals; relief.colors=colors;
@@ -105,7 +151,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       const d=(.135+.035*Math.cos(seed))*(1-i*.27);
       const ox=x+i*.098,oz=z+Math.sin(seed+i)*.07;
       spire(ox-.02,-.017,oz,d*1.45,.004,d*1.45,'#56281e').scaling.z=.67;
-      spire(ox,-.012,oz,d,d*.66,d*.57,i===0?'#843d29':'#bc6541').rotation.y=seed+i;
+      spire(ox,-.012,oz,d,d*.66,d*.57,station ? '#77738b' : i===0?'#843d29':'#bc6541').rotation.y=seed+i;
     }
   }
   const path=config.path;
@@ -131,14 +177,12 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     spire(x,.046,z,1.1,.01,1.1,'#415872');
     for(const s of [-1,1]) box(x,.06,z+s*.115,.41,.015,.085,'#fff6bc').rotation.y=s*.65;
   }
-  // Armoured breach door at the red end, open power pylons at the colony.
-  for(const gate of [path[0],config.secondaryPath?.[0],path[path.length-1]]) {
-    if(!gate) continue;
-    const end=gate===path[path.length-1];
-    const {x,z}=gate;
-    const dir=end?-1:1;
-    const light=end?'#65ffff':'#ff5233', trim=end?'#118fb7':'#bb3022';
-    const shell=end?'#d5e5ed':'#8d5550', base='#182438',plate='#40556a';
+  // Colony power pylons.
+  {
+    const {x,z}=path[path.length-1];
+    const dir=-1;
+    const light='#65ffff', trim='#118fb7';
+    const shell='#d5e5ed', base='#182438',plate='#40556a';
     const part=(u:number,y:number,v:number,w:number,h:number,d:number,c:string)=>
       box(x+dir*u,y,z+v,w,h,d,c);
     part(-.05,.026,0,.96,.038,1.49,base);
@@ -150,63 +194,42 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       part(-.03,.15,zSide,.92,.27,.31,base);
       part(.19,.36,zSide,.36,.57,.29,plate).rotation.z=dir*.28;
       part(.35,.28,zSide,.086,.36,.22,trim).rotation.z=dir*.28;
-      const h=end?1.28:.95;
+      const h=1.28;
       part(-.18,h/2,zSide,.51,h,.31,base);
       part(-.22,h*.63,zSide,.42,h*.72,.355,shell);
       part(-.22,h*.61,zSide+s*.18,.22,h*.48,.033,plate);
       part(.012,h*.63,zSide,.052,h*.72,.16,light);
       part(-.22,h,zSide,.48,.12,.37,plate);
       part(-.22,h+.08,zSide,.35,.055,.235,light);
-      if(end){
-        // Inward-facing tips frame the floating colony core.
-        part(-.21,1.4,s*.612,.35,.36,.22,shell).rotation.x=-s*.57;
-        part(-.21,1.56,s*.505,.32,.065,.2,light).rotation.x=-s*.57;
-      } else {
-        part(-.19,1.035,s*.538,.5,.23,.46,base).rotation.x=-s*.76;
-        part(.077,1.033,s*.53,.051,.068,.44,light).rotation.x=-s*.76;
-        for(const i of [-1,0,1])
-          part(-.18+i*.123,1.056,zSide,.056,.02,.28,'#ffb544').rotation.y=.26;
-      }
+      // Inward-facing tips frame the floating colony core.
+      part(-.21,1.4,s*.612,.35,.36,.22,shell).rotation.x=-s*.57;
+      part(-.21,1.56,s*.505,.32,.065,.2,light).rotation.x=-s*.57;
     }
-    if(end){
-      spire(x+.34,.19,z,.63,.32,.49,base);
-      spire(x+.34,.38,z,.5,.066,.47,light);
-      spire(x+.34,.53,z,.42,.23,.27,plate);
-      spire(x+.34,.97,z,.01,.52,.6,'#0bc3e8');
-      spire(x+.34,1.37,z,.6,.28,.01,'#c0ffff');
-    } else {
-      part(-.19,1.19,0,.54,.21,.82,plate);
-      part(-.19,1.316,0,.38,.05,.66,trim);
-      part(-.19,1.35,0,.14,.023,.46,light);
-      part(.094,1.18,0,.04,.067,.74,light);
-      part(-.445,.54,0,.08,1.05,1.12,'#4b1926');
-      for(let i=-3;i<=3;i++) part(-.39,.52,i*.147,.04,.94,.047,trim);
-    }
+    spire(x+.34,.19,z,.63,.32,.49,base);
+    spire(x+.34,.38,z,.5,.066,.47,light);
+    spire(x+.34,.53,z,.42,.23,.27,plate);
+    spire(x+.34,.97,z,.01,.52,.6,'#0bc3e8');
+    spire(x+.34,1.37,z,.6,.28,.01,'#c0ffff');
   }
-  if(config.flight){
-    // A tilted induction ring on a cantilever beside the plateau.
-    const {x,z}=config.flight.start;
-    box(x,-.19,z,.97,.29,1.42,'#263546');
-    for(const sign of [-1,1]){
-      box(x,.13,z+.42*sign,.46,.44,.26,'#485263');
-      box(x,.34,z+.42*sign,.5,.095,.28,'#ffad24');
-      box(x+.13,.53,z+.42*sign,.24,.43,.17,'#242c41');
+  if(station){
+    // Pressure vessels and observation bands along the quarantine perimeter.
+    for(const [x,z] of [[1,1],[8,12.9],[17.4,12.85],[23,12.9]]){
+      spire(x,.48,z,1.87,1.05,1.74,'#262d46');
+      spire(x,1.24,z,1.67,.52,1.67,'#a7b4c9');
+      spire(x,1.26,z,1.71,.18,1.71,'#61f4ff');
+      spire(x,1.63,z,1.86,.3,1.19,'#e4edff');
+      spire(x,1.82,z,1.13,.12,1.02,'#59647c');
+      box(x,2.04,z,.075,.46,.075,'#18213f');
+      box(x,2.29,z,.105,.09,.105,'#ff7733');
     }
-    const tilt=.73;
-    for(let i=0;i<16;i++){
-      const a=i*Math.PI/8;
-      function segment(r:number,front:number,w:number,h:number,d:number,color:string){
-        const y=Math.cos(a)*r;
-        const m=box(x-y*Math.sin(tilt)+front*Math.cos(tilt),
-          1.2+y*Math.cos(tilt)+front*Math.sin(tilt),z+r*Math.sin(a),w,h,d,color);
-        m.rotationQuaternion=Quaternion.RotationYawPitchRoll(0,a,tilt);
-      }
-      segment(.72,0,.28,.19,.299,i%4===0?'#bc671d':'#32394f');
-      segment(.615,.126,.08,.065,.25,'#ffdf62');
-      if(i%4===0) segment(.75,.163,.066,.105,.19,'#ffaf28');
+    for(const [x,z] of [[3.5,6.9],[16.9,5.5],[21.5,4]]){
+      box(x,.55,z,.96,1.23,1.78,'#39374f');
+      box(x,1.21,z,.91,.18,1.72,'#db702c');
+      for(const k of [-.64,0,.64]) box(x,1.32,z+k,.97,.07,.08,'#2b334e');
+      box(x,1.33,z+.3,.28,.03,.08,'#e67cff');
     }
-  }
-  if(canyon){
+    for(let i=1;i<24;i+=2) box(i,.025,.04,1.18,.065,.085,'#c091ff');
+  } else if(canyon){
     // Photovoltaic arrays and a relay sit on the perimeter ridges.
     for(const [col,row] of [[1,13],[8,12],[17,12],[22,12],[5,0]]){
       const {x,z}=cellToWorld(config.grid,{x:col,z:row});

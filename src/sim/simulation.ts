@@ -1,3 +1,4 @@
+import {convoy,convoyLeg,rearDistance} from './convoy';
 import { dig, effectiveRange, shieldAllies, stormDuration } from './canyon';
 import { matchupFactor } from './matchups';
 import { isCampaign } from './config';
@@ -5,6 +6,7 @@ import { abilities, bosses, bossPhase, earlyReward, priorities, promote, special
 import { validateConfig } from './config';
 import type { GameConfig } from './config';
 import { applyLeak, awardBounty, spendMoney } from './economy';
+import { matchups } from './matchups';
 import { splashDamage } from './damage';
 import { advanceStatus, movementFactor } from './status';
 import { advanceShell, advanceHomingMissile, missileSnapshot, shellSnapshot } from './projectiles';
@@ -37,7 +39,9 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
     if(id!==undefined && before>after) damage.set(id,(damage.get(id)??0)+before-Math.max(0,after));
   }
   const state = {
+    ...(data.stage===5?{convoyRear:convoy.start}:{}),
     ...(data.stage===2?{stormTicks:0}:{}),
+    ...(data.stage===3?{gravityTicks:0}:{}),
     abilities:{freeze:0,surge:0},intermissionTick:0,
     tick: 0, phase: 'preparing' as Phase, money: data.startingMoney, baseDurability: data.baseDurability,
     wave: { current: 0, completed: 0, total: data.waves.length, elapsedTicks: 0,
@@ -50,6 +54,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
   const air=flightPath(data)??path;
   let activeEnemies=data.enemies;
   let spawnCursor = 0;
+  let crossingTicks=convoy.travelTicks;
   const towerTiming = new Map<number, TowerTiming>();
   const laserLocks = new Map<number, LaserLock>();
   const settledDeaths = new Set<number>();
@@ -107,7 +112,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             state.towers[i]={...t,branch:command.branch};
           } else {
             if(!Object.hasOwn(priorities,command.priority)) return reject('UNKNOWN_TYPE');
-            if(command.priority==='air' && !['missile','laser','gatling'].includes(t.towerType)) return reject('LOCKED');
+            if(command.priority==='air' && !matchups[t.towerType].air) return reject('LOCKED');
             state.towers[i]={...t,priority:command.priority};
           }
           cachedSnapshot=undefined;
@@ -176,6 +181,10 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             maxHp:healthScale===1?def.maxHp:Math.max(1,Math.round(def.maxHp*healthScale)),speed:def.speed*speedScale}));
           state.wave.next = state.wave.current < state.wave.total ? state.wave.current + 1 : null;
           state.wave.elapsedTicks = 0;
+          if(data.stage===5){
+            const last=data.waves[state.wave.current-1].spawns.at(-1)?.atTick??0;
+            crossingTicks=Math.max(convoy.travelTicks,last+90);
+          }
           spawnCursor = 0;
           state.wave.pendingSpawns = data.waves[state.wave.current - 1].spawns.length;
           cachedSnapshot = undefined;
@@ -184,7 +193,11 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         return reject('UNSUPPORTED_COMMAND');
       });
       if (state.phase === 'combat') {
-        const {spawns,healthScale,speedScale=1,stormTick} = data.waves[state.wave.current - 1];
+        const {spawns,healthScale,bossHealthScale=healthScale,speedScale=1,stormTick,gravityTick} = data.waves[state.wave.current - 1];
+        if(data.stage===3){
+          const age=state.wave.elapsedTicks-(gravityTick??Infinity);
+          state.gravityTicks=age<0 ? 0 : Math.max(0,300-age);
+        }
         if(data.stage===2){
           const age=state.wave.elapsedTicks-(stormTick??Infinity);
           state.stormTicks=age<0 ? 0 : Math.max(0,stormDuration-age);
@@ -192,11 +205,16 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         const due = dueSpawns(spawns, spawnCursor, state.wave.elapsedTicks);
         spawnCursor = due.cursor;
         state.wave.pendingSpawns = spawns.length - spawnCursor;
+        if(data.stage===5) state.convoyRear=rearDistance(path.length,state.wave.total,state.wave.current,state.wave.elapsedTicks+1,crossingTicks);
         for (const entry of due.entries) {
           const definition = activeEnemies.find(enemy => enemy.type === entry.enemyType)!;
           const spawned=entry.enemyType==='wasp' ? spawnEnemy(definition,entityId++,air)
             : {...spawnEnemy(definition,entityId++,entry.secondary?south:path,entry.lane),...(entry.secondary?{secondary:true}:{})};
-          state.enemies.push(entry.boss?promote(spawned,entry.boss,state.tick,healthScale):spawned);
+          if(data.stage===5){
+            const distance=convoy.entries[convoyLeg(state.wave.current)];
+            Object.assign(spawned,path.sample(distance,entry.lane),{pathDistance:distance});
+          }
+          state.enemies.push(entry.boss?promote(spawned,entry.boss,state.tick,bossHealthScale):spawned);
         }
         const survivors: EnemySnapshot[] = [];
         // Queue ground traffic front to back at the bottleneck. Flyers can pass overhead.
@@ -214,6 +232,13 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           const pace=enemy.lane || (flying && air!==path) ? 1+((Math.imul(enemy.id,2654435761)>>>0)/4294967296-.5)*.28 : 1;
           const speed=updated.boss?bosses[updated.boss].speed*speedScale*(1+.3*(phase-1)):definition.speed*pace;
           const age=state.tick-(enemy.born??state.tick);
+          if(enemy.boss==='matriarch' && age>0 && age%180===0){
+            const runner=activeEnemies.find(e=>e.type==='runner');
+            if(runner) for(const lane of [-.33,.33]){
+              const distance=Math.max(0,enemy.pathDistance-.8);
+              survivors.push({...spawnEnemy(runner,entityId++,path,lane),...path.sample(distance,lane),pathDistance:distance,bounty:0});
+            }
+          }
           if(enemy.boss==='queen' && age>0 && age%150===0) {
             for(const i of [0,1]) {
               const offset=air===path?i*.68:1.1+i*.86;
@@ -225,9 +250,10 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           const nimble=enemy.enemyType==='flash';
           const road=roadFor(enemy);
           const merging=!nimble && !flying && road.laneSpread(enemy.pathDistance)<1;
-          const moved = moveEnemy(moving,frozen && !nimble?0:speed*movementFactor(updated,state.tick),flying?air:road,merging?nextSlot:undefined);
+          const moved = moveEnemy(moving,frozen && !nimble?0:speed*movementFactor(updated,state.tick)*(state.gravityTicks && !flying?1.25:1),flying?air:road,merging?nextSlot:undefined);
           if(merging) nextSlot=moved.enemy.pathDistance-(enemy.boss ? .98 : .57);
-          if (!moved.escaped) survivors.push(dig(moved.enemy,road));
+          const caught=state.convoyRear!==undefined && moved.enemy.pathDistance>=state.convoyRear-.65;
+          if (!caught && !moved.escaped) survivors.push(dig(moved.enemy,road));
           else {
             const leakDamage = enemy.leakDamage ?? definition.leakDamage;
             state.baseDurability = applyLeak(state.baseDurability, leakDamage);
@@ -235,7 +261,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
               leakDamage });
           }
         }
-        state.enemies = (data.stage===2?shieldAllies(survivors):survivors).sort((a, b) => a.id - b.id);
+        state.enemies = ((data.stage===2 || data.stage===3)?shieldAllies(survivors):survivors).sort((a, b) => a.id - b.id);
         if (state.baseDurability === 0) endMatch('lost');
       }
       if (state.phase !== 'lost' && state.phase !== 'won') {
@@ -326,13 +352,14 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         });
       }
       if (state.phase === 'combat') {
-        if (isWaveComplete(state.wave.pendingSpawns, state.enemies.length, state.projectiles.length)) {
+        if ((data.stage!==5 || state.wave.elapsedTicks+1>=crossingTicks) && isWaveComplete(state.wave.pendingSpawns, state.enemies.length, state.projectiles.length)) {
           emit({ type: 'WaveEnded', wave: state.wave.current });
           state.wave.completed++;
           if (state.wave.completed === state.wave.total) endMatch('won');
           else { state.phase = 'intermission'; state.intermissionTick=state.tick; }
         } else state.wave.elapsedTicks++;
       }
+      if(state.phase!=='combat' && state.gravityTicks) state.gravityTicks=0;
       if(state.phase!=='combat' && state.stormTicks) state.stormTicks=0;
       if (!terminal) cachedSnapshot = undefined;
       return detachedReadonly(results);

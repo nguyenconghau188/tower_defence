@@ -6,7 +6,8 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
-import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
+import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
+import { FROST_HALF_ANGLE } from '../sim/weapons/pulse';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import type { SimEvent, SimSnapshot, TowerSnapshot, VecXZ } from '../sim/types';
@@ -164,17 +165,22 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
         return {mesh,twin,kind:'muzzle',tick:event.tick,duration:towerType==='tank' ? 5 : 6};
       }
       case 'pulse': {
-        const mesh = effectMesh('pulse', `fx-pulse-${event.id}`, () => CreateTorus('template', { diameter: 1, thickness: 0.08, tessellation: 20 }, scene));
+        const mesh = effectMesh('pulse', `fx-pulse-${event.id}`, () => CreateTube('template', {
+          path: Array.from({length:25}, (_,i) => {
+            const a = (i/12-1)*FROST_HALF_ANGLE;
+            return new Vector3(Math.sin(a), 0, Math.cos(a));
+          }), radius:.014, tessellation:6
+        }, scene));
         mesh.material = pulseMaterial;
         mesh.isPickable = false;
         mesh.position.set(event.from.x, 0.18, event.from.z);
         const snow = effectMesh('snow','snow-'+event.id,()=>{
           const flakes:Mesh[]=[];
           for(let i=0;i<38;i++){
-            const angle=i*2.4, r=Math.sqrt((i+.5)/38);
+            const angle=((i*.618034)%1*2-1)*FROST_HALF_ANGLE, r=Math.sqrt((i+.5)/38);
             for(let k=0;k<3;k++){
               const arm=CreateBox('flake',{width:.075,height:.012,depth:.012},scene);
-              arm.position.set(Math.cos(angle)*r,(i%7)*.07,Math.sin(angle)*r);
+              arm.position.set(Math.sin(angle)*r,(i%7)*.07,Math.cos(angle)*r);
               arm.rotation.y=angle+k*Math.PI/3;
               flakes.push(arm);
             }
@@ -182,6 +188,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
           return Mesh.MergeMeshes(flakes,true)!;
         });
         snow.position.copyFrom(mesh.position);
+        snow.rotation.y = mesh.rotation.y = Math.atan2(event.impactPoint.x-event.from.x, event.impactPoint.z-event.from.z);
         return {mesh,snow,radius:towerRange?.(tower)??3,kind:'pulse',tick:event.tick,duration:16};
       }
       case 'railgun': {
@@ -226,7 +233,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
       for (const t of previous.towers) towers.set(t.id, t);
       for (const t of current.towers) towers.set(t.id, t);
 
-      // Cone impacts report the tower centre and full range, not a blast.
+      // Area casts already have their own directional effects.
       const areaCasts = new Set<number>();
       for (const event of events) {
         if (event.type === 'ShotFired' && (towers.get(event.towerId)?.towerType === 'flame' || towers.get(event.towerId)?.towerType === 'pulse')) {
@@ -340,10 +347,10 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
           }
           if (fx.snow && fx.radius) {
             const radius = fx.radius*(1-.91*(1-p)**3);
-            fx.mesh.scaling.set(radius*2,1,radius*2);
+            fx.mesh.scaling.set(radius,1,radius);
             fx.snow.scaling.set(radius,1,radius);
             fx.snow.position.y=.79-.69*p;
-            fx.snow.rotation.y=p*.54;
+
             fx.snow.visibility=Math.min(1,4*(1-p));
           } else if (fx.kind === 'muzzle') {
             fx.mesh.scaling.setAll(1 - p * 0.5);

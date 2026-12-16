@@ -11,7 +11,7 @@ const config={...prototypeConfig,startingMoney:1000,towers:allTowers,enemies:all
 
 it('schedules unique bosses, summons airborne escorts and enters three lord phases',()=>{
   const waves=level1Config.waves.flatMap((w,i)=>w.spawns.filter(e=>e.boss).map(e=>[i+1,e.boss]));
-  expect(waves).toEqual([[10,'scorpion'],[20,'queen'],[30,'lord']]);
+  expect(waves).toEqual([[10,'scorpion'],[18,'queen'],[24,'lord']]);
   const sim=createSimulation({...config,waves:[{spawns:[
     {enemyType:'wasp',atTick:0,boss:'queen'}, {enemyType:'beast',atTick:0,boss:'lord'}
   ]}]},1);

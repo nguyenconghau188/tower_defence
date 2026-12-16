@@ -24,13 +24,24 @@ export function flashRunners(spawns:readonly SpawnDefinition[],wave:number,first
     ? {...e,enemyType:'flash' as const} : e);
 }
 
-function scaleWave(spawns:readonly SpawnDefinition[],wave:number) {
-  const progress=Math.max(0,wave-7)/23;
+export function waveHealth(curve: number, finale: boolean, stage=1) {
+  const previous = 1.25 * curve * 1.2 ** (stage-1);
+  return { healthScale: previous * 1.2, ...(finale ? { bossHealthScale: previous * 0.85 } : {}) };
+}
+
+// Six late waves were removed. Keep the original pacing through the last tower unlock.
+export function campaignProgress(wave:number,total:number,start:number) {
+  const late = Math.max(0,wave-16)/(total-16);
+  return Math.max(0,wave-start+6*late)/(total-start+6);
+}
+
+function scaleWave(spawns:readonly SpawnDefinition[],wave:number,total:number) {
+  const progress=campaignProgress(wave,total,7);
   // Shorten gaps as longer queues form, keeping the opening seven waves intact.
   const tempo=1-.26*progress-.13*Math.min(1,progress*4)-.06*Math.max(0,Math.min(1,(wave-13)/5));
   return {
     spawns:(wave===5 || wave>10 ? flashRunners(spawns,wave,5) : spawns).map(entry=>({...entry,atTick:Math.round(entry.atTick*tempo)})),
-    healthScale:1+.65*progress+3.35*progress**2.6,speedScale:1+.24*progress**2};
+    ...waveHealth(1+.65*progress+3.35*progress**2.6, progress===1),speedScale:1+.24*progress**2};
 }
 
 export function buildWave(groups: readonly SpawnGroup[]): { readonly spawns: readonly SpawnDefinition[] } {
@@ -223,28 +234,13 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'regenerator', count: 5, startTick: 120, intervalTicks: 45 },
       { enemyType: 'splitter', count: 4, startTick: 260, intervalTicks: 48 },
     ]),
-    // Wave 17: Light/fast pressure
-    buildWave([
-      { enemyType: 'runner', count: 9, startTick: 0, intervalTicks: 14 },
-      { enemyType: 'wasp', count: 5, startTick: 126, intervalTicks: 14 },
-      { enemyType: 'swarm', count: 24, startTick: 100, intervalTicks: 10 },
-      { enemyType: 'electricResistant', count: 6, startTick: 220, intervalTicks: 24 },
-    ]),
-    // Wave 18: Heavy sustain
+    // Wave 17: Heavy sustain
     buildWave([
       { enemyType: 'armored', count: 6, startTick: 0, intervalTicks: 42 },
       { enemyType: 'regenerator', count: 6, startTick: 120, intervalTicks: 42 },
       { enemyType: 'splitter', count: 5, startTick: 260, intervalTicks: 42 },
     ]),
-    // Wave 19: Mixed rush
-    buildWave([
-      { enemyType: 'runner', count: 8, startTick: 0, intervalTicks: 15 },
-      { enemyType: 'wasp', count: 4, startTick: 120, intervalTicks: 15 },
-      { enemyType: 'electricResistant', count: 8, startTick: 90, intervalTicks: 22 },
-      { enemyType: 'splitter', count: 5, startTick: 200, intervalTicks: 40 },
-      { enemyType: 'beast', count: 4, startTick: 320, intervalTicks: 45 },
-    ]),
-    // Wave 20: Major assault
+    // Wave 18: Major assault
     buildWave([
       { enemyType: 'wasp', boss: 'queen', count: 1, startTick: 270, intervalTicks: 1 },
       { enemyType: 'armored', count: 7, startTick: 0, intervalTicks: 38 },
@@ -252,26 +248,13 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'regenerator', count: 6, startTick: 220, intervalTicks: 40 },
       { enemyType: 'splitter', count: 6, startTick: 340, intervalTicks: 38 },
     ]),
-    // Wave 21: Fast swarm breather
-    buildWave([
-      { enemyType: 'swarm', count: 30, startTick: 0, intervalTicks: 8 },
-      { enemyType: 'runner', count: 9, startTick: 120, intervalTicks: 14 },
-      { enemyType: 'wasp', count: 5, startTick: 246, intervalTicks: 14 },
-      { enemyType: 'electricResistant', count: 6, startTick: 240, intervalTicks: 22 },
-    ]),
-    // Wave 22: Heavy armor + split
+    // Wave 19: Heavy armor + split
     buildWave([
       { enemyType: 'armored', count: 8, startTick: 0, intervalTicks: 34 },
       { enemyType: 'splitter', count: 7, startTick: 120, intervalTicks: 36 },
       { enemyType: 'regenerator', count: 6, startTick: 260, intervalTicks: 38 },
     ]),
-    // Wave 23: Tanky + slow-resistant
-    buildWave([
-      { enemyType: 'beast', count: 8, startTick: 0, intervalTicks: 36 },
-      { enemyType: 'electricResistant', count: 10, startTick: 100, intervalTicks: 20 },
-      { enemyType: 'regenerator', count: 7, startTick: 240, intervalTicks: 36 },
-    ]),
-    // Wave 24: Fast + split
+    // Wave 20: Fast + split
     buildWave([
       { enemyType: 'runner', count: 10, startTick: 0, intervalTicks: 12 },
       { enemyType: 'wasp', count: 6, startTick: 120, intervalTicks: 12 },
@@ -279,28 +262,14 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'splitter', count: 8, startTick: 200, intervalTicks: 32 },
       { enemyType: 'electricResistant', count: 8, startTick: 320, intervalTicks: 20 },
     ]),
-    // Wave 25: Heavy mini-boss wave
-    buildWave([
-      { enemyType: 'armored', count: 10, startTick: 0, intervalTicks: 30 },
-      { enemyType: 'beast', count: 8, startTick: 120, intervalTicks: 32 },
-      { enemyType: 'regenerator', count: 8, startTick: 240, intervalTicks: 32 },
-      { enemyType: 'splitter', count: 7, startTick: 360, intervalTicks: 32 },
-    ]),
-    // Wave 26: Fast breather before finale stretch
+    // Wave 21: Fast breather before finale stretch
     buildWave([
       { enemyType: 'swarm', count: 32, startTick: 0, intervalTicks: 8 },
       { enemyType: 'runner', count: 11, startTick: 100, intervalTicks: 12 },
       { enemyType: 'wasp', count: 7, startTick: 232, intervalTicks: 12 },
       { enemyType: 'electricResistant', count: 8, startTick: 220, intervalTicks: 18 },
     ]),
-    // Wave 27: Heavy mixed
-    buildWave([
-      { enemyType: 'armored', count: 10, startTick: 0, intervalTicks: 28 },
-      { enemyType: 'electricResistant', count: 10, startTick: 100, intervalTicks: 18 },
-      { enemyType: 'splitter', count: 8, startTick: 220, intervalTicks: 30 },
-      { enemyType: 'regenerator', count: 8, startTick: 340, intervalTicks: 30 },
-    ]),
-    // Wave 28: Dual-threat rush + armor
+    // Wave 22: Dual-threat rush + armor
     buildWave([
       { enemyType: 'runner', count: 11, startTick: 0, intervalTicks: 12 },
       { enemyType: 'wasp', count: 7, startTick: 132, intervalTicks: 12 },
@@ -308,7 +277,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'armored', count: 10, startTick: 200, intervalTicks: 28 },
       { enemyType: 'splitter', count: 9, startTick: 320, intervalTicks: 28 },
     ]),
-    // Wave 29: Penultimate endurance
+    // Wave 23: Penultimate endurance
     buildWave([
       { enemyType: 'regenerator', count: 10, startTick: 0, intervalTicks: 26 },
       { enemyType: 'electricResistant', count: 12, startTick: 90, intervalTicks: 18 },
@@ -316,7 +285,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'splitter', count: 9, startTick: 320, intervalTicks: 26 },
       { enemyType: 'beast', count: 8, startTick: 420, intervalTicks: 28 },
     ]),
-    // Wave 30: Grand finale — all 9 enemy types
+    // Wave 24: Grand finale — all 9 enemy types
     buildWave([
       { enemyType: 'beast', boss: 'lord', count: 1, startTick: 345, intervalTicks: 1 },
       { enemyType: 'swarm', count: 36, startTick: 0, intervalTicks: 7 },
@@ -328,7 +297,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'armored', count: 12, startTick: 480, intervalTicks: 24 },
       { enemyType: 'splitter', count: 10, startTick: 600, intervalTicks: 24 },
     ]),
-  ].map((wave,i)=>scaleWave(wave.spawns,i+1)),
+  ].map((wave,i,waves)=>scaleWave(wave.spawns,i+1,waves.length)),
   startingMoney: 300,
   baseDurability: 20,
 });

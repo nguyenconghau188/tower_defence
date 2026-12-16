@@ -66,10 +66,10 @@ export const TOWER_ROLES: Readonly<Record<TowerType, string>> = Object.freeze({
   gatling: 'Bắn nhanh cả trên không và mặt đất. Tự ưu tiên Bọ chớp.',
   tank: 'Pháo nổ lan diện rộng (2×2), triển khai 1s.',
   missile: 'Ưu tiên quái bay, bắn được mục tiêu mặt đất, xuyên 90% giáp.',
-  pulse: 'Tỏa bão tuyết làm chậm cả quái bay và quái mặt đất.',
+  pulse: 'Phun tuyết hình quạt 75°, làm chậm quái mặt đất.',
   railgun: 'Tia điện từ xuyên thẳng hàng dài, xuyên 95% giáp.',
   flame: 'Phun lửa hình nón, gây cháy theo thời gian.',
-  laser: 'Khóa mục tiêu trên không và mặt đất, sát thương tăng dần.',
+  laser: 'Khóa mục tiêu mặt đất, sát thương tăng dần.',
 });
 
 export function getTowerRole(type: TowerType): string {
@@ -87,11 +87,11 @@ export function formatTowerStatsSummary(def: TowerDefinition, stats: TankStats, 
   if (stats.minDamageRatio) parts.push(`ST tối thiểu sau giáp: ${Math.round(stats.minDamageRatio * 100)}%`);
   if (stats.deployTicks > 0) parts.push(`Triển khai: ${(stats.deployTicks / 30).toFixed(1)}s`);
   if (stats.weapon?.kind === 'pulse') {
-    parts.push(`Làm chậm: ${Math.round((1 - stats.weapon.slow.factor) * 100)}%`);
+    parts.push(`Làm chậm: ${(100 - stats.weapon.slow.factor * 100).toLocaleString('vi-VN',{maximumFractionDigits:1})}%`);
   } else if (stats.weapon?.kind === 'line') {
     parts.push(`Xuyên: ${stats.weapon.pierceLimit ?? '∞'} địch`);
   } else if (stats.weapon?.kind === 'cone') {
-    parts.push(`Cháy: ${stats.weapon.burn.damage}/nhịp`);
+    parts.push(`Cháy: ${+stats.weapon.burn.damage.toFixed(2)}/nhịp`);
   } else if (stats.weapon?.kind === 'laser') {
     parts.push(`Tăng tối đa: ×${stats.weapon.maxMultiplier}`);
   }
@@ -106,11 +106,11 @@ export function formatWeaponTrait(stats: TankStats): string {
   if (stats.blastRadius > 0) traits.push(`Nổ lan ${stats.blastRadius} ô`);
   if (stats.armorPierce && stats.armorPierce > 0) traits.push(`Xuyên ${Math.round(stats.armorPierce * 100)}% giáp`);
   if (stats.weapon?.kind === 'pulse') {
-    traits.push(`Làm chậm ${Math.round((1 - stats.weapon.slow.factor) * 100)}% (${(stats.weapon.slow.durationTicks / 30).toFixed(1)}s)`);
+    traits.push(`Quạt 75° · Làm chậm ${(100 - stats.weapon.slow.factor * 100).toLocaleString('vi-VN',{maximumFractionDigits:1})}% (${(stats.weapon.slow.durationTicks / 30).toFixed(1)}s)`);
   } else if (stats.weapon?.kind === 'line') {
     traits.push(`Xuyên ${stats.weapon.pierceLimit ?? '∞'} mục tiêu · Rộng ${stats.weapon.width.toFixed(2).replace(/\.?0+$/, '')} ô`);
   } else if (stats.weapon?.kind === 'cone') {
-    traits.push(`Cháy ${stats.weapon.burn.damage}/nhịp (${(stats.weapon.burn.durationTicks / 30).toFixed(1)}s)`);
+    traits.push(`Cháy ${+stats.weapon.burn.damage.toFixed(2)}/nhịp (${(stats.weapon.burn.durationTicks / 30).toFixed(1)}s)`);
   } else if (stats.weapon?.kind === 'laser') {
     traits.push(`Tăng tối đa ×${stats.weapon.maxMultiplier} (${(stats.weapon.rampTicks / 30).toFixed(1)}s)`);
   } else if (stats.weapon?.kind === 'direct') {

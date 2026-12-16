@@ -10,9 +10,9 @@ import { prototypeConfig } from './prototype';
 import { allTowers, coreTowers } from './towers';
 
 describe('level1Config content & gradual unlocks', () => {
-  it('passes validateConfig with 30 waves, 7 towers x 3 levels, and 9 enemy types', () => {
+  it('passes validateConfig with 24 waves, 7 towers x 3 levels, and 9 enemy types', () => {
     expect(() => validateConfig(level1Config)).not.toThrow();
-    expect(level1Config.waves).toHaveLength(30);
+    expect(level1Config.waves).toHaveLength(24);
     expect(level1Config.towers).toHaveLength(7);
     expect(level1Config.towers.every(t => t.levels.length === 3)).toBe(true);
     expect(new Set(level1Config.towers.map(t => t.type))).toEqual(new Set(allTowers.map(t => t.type)));
@@ -79,12 +79,12 @@ describe('level1Config content & gradual unlocks', () => {
     });
 
     expect(appearedEnemies).toEqual(new Set(allEnemies.map(e => e.type)));
-    // Pacing: wave 1 is lighter than mid-game heavy wave 10 and finale wave 30; breather wave 8 < wave 10
+    // Pacing: wave 1 is lighter than mid-game heavy wave 10 and finale wave 24; breather wave 8 < wave 10
     expect(level1Config.waves[0].spawns.length).toBeLessThan(level1Config.waves[9].spawns.length);
-    expect(level1Config.waves[7].spawns.length).toBeLessThan(level1Config.waves[29].spawns.length);
-    // Wave 30 includes all 9 enemy types
-    const wave30Types = new Set(level1Config.waves[29].spawns.map(s => s.enemyType));
-    expect(wave30Types).toEqual(new Set(allEnemies.map(e => e.type)));
+    expect(level1Config.waves[7].spawns.length).toBeLessThan(level1Config.waves.at(-1)!.spawns.length);
+    // Wave 24 includes all 9 enemy types
+    const finalTypes = new Set(level1Config.waves.at(-1)!.spawns.map(s => s.enemyType));
+    expect(finalTypes).toEqual(new Set(allEnemies.map(e => e.type)));
   });
 
   it('enforces gradual tower unlock in createSimulation before and at unlockWave', () => {

@@ -6,7 +6,7 @@ export type EntityId = number;
 export type RequestId = string;
 export type TowerType = 'gatling' | 'tank' | 'missile' | 'pulse' | 'railgun' | 'flame' | 'laser';
 export type EnemyType = 'burrower' | 'flash' | 'swarm' | 'runner' | 'beast' | 'armored' | 'regenerator' | 'electricResistant' | 'splitter' | 'wasp';
-export type Boss = 'guardian'|'scorpion'|'queen'|'lord';
+export type Boss = 'hunter'|'breaker'|'matriarch'|'guardian'|'scorpion'|'queen'|'lord';
 export type Branch = 'power'|'reach';
 export type Priority = 'first'|'strong'|'weak'|'air';
 export type Ability = 'freeze'|'surge';
@@ -66,6 +66,8 @@ export type ProjectileSnapshot =
   | (ProjectileSnapshotBase & Readonly<{ kind: 'missile'; targetId: EntityId; lostTarget: boolean }>);
 export type SimSnapshot = DeepReadonly<{
   stormTicks?:number;
+  gravityTicks?:number;
+  convoyRear?:number;
   abilities?:Record<Ability,number>;
   intermissionTick?:number;
   tick: number; phase: Phase; money: number; baseDurability: number;

@@ -57,8 +57,7 @@ body {
 
 :root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(356px, 31vw, 414px); --bar: 68px; }
 #app {
-  background: radial-gradient(ellipse at center, #183448, transparent 70%),
-    radial-gradient(#203345 1px, transparent 1px) center / 24px 24px, #08121f;
+  background:linear-gradient(#08121f80,#08121fb0),url('./ui/mars.png') center/cover #08121f;
 }
 #game-canvas {
   top: calc(var(--bar) + var(--pad) + 26px);
@@ -72,3 +71,4 @@ body {
 }
 
 #app:has(.wide-map) #game-canvas {left:0;width:100%;height:calc(100% - var(--bar) - 2 * var(--pad) - 91px)}
+#app {background:linear-gradient(#08121f80,#08121fb0),url('./ui/mars.png') center/cover #08121f}

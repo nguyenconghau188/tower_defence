@@ -50,7 +50,7 @@ it('burrowers are untargetable only during their shortcut on either road',()=>{
     expect(selectTarget([e],e.position,5,'gatling')).toBeNull();
     expect(lineTargets([e],e.position,e.direction,5)).toHaveLength(0);
     expect(coneTargets([e],e.position,e.direction,5,1)).toHaveLength(0);
-    expect(firePulse([e],e.position,stats,{factor:.5,durationTicks:10},1)).toHaveLength(0);
+    expect(firePulse([e],e.position,e.position,stats,{factor:.5,durationTicks:10},1)).toHaveLength(0);
     expect(splashDamage([e],e.position,1,200).hitEnemyIds).toHaveLength(0);
     expect(damageEnemy(e,100)).toBe(e);
   }

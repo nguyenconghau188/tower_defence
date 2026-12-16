@@ -1,3 +1,4 @@
+import {languagePicker,localize} from '../ui/language';
 import { Engine } from '@babylonjs/core/Engines/engine';
 import { Scene } from '@babylonjs/core/scene';
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
@@ -9,6 +10,11 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { allTowers } from '../data/towers';
 import { createTowerView } from '../view/towerView';
 import type { TowerSnapshot } from '../sim/types';
+
+const gallery=document.querySelector('main')!;
+gallery.querySelector('header a')!.before(languagePicker());
+const stopLanguage=localize(gallery,'Tiền đồn khai khoáng · Kho tháp');
+if(import.meta.hot) import.meta.hot.dispose(stopLanguage);
 
 const canvas=document.querySelector('canvas')!;
 const engine=new Engine(canvas,true,{alpha:true},true);

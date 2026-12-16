@@ -1,5 +1,6 @@
 import {it,expect} from 'vitest';
 import {matchups,matchupFactor} from './matchups';
+import {selectTarget} from './targeting';
 import {allTowers} from '../data/towers';
 import {fireWeapon} from './weapons';
 import {damageEnemy,splashDamage} from './damage';
@@ -11,6 +12,9 @@ const spawn=(enemyType:EnemyType,id=1):EnemySnapshot=>({
 
 for(const t of allTowers) it(t.type+' has distinct strong and weak targets at every level',()=>{
   const profile=matchups[t.type];
+  const air = t.type === 'gatling' || t.type === 'missile';
+  expect(profile.air).toBe(air);
+  expect(!!selectTarget([spawn('wasp')],{x:0,z:0},3,t.type)).toBe(air);
   expect(profile.strong.length).toBeGreaterThan(0);
   expect(profile.weak.length).toBeGreaterThan(0);
   expect(matchupFactor(t.type,'wasp')>0).toBe(profile.air);

@@ -117,24 +117,36 @@ describe('core weapon handlers', () => {
     expect(result.survivors).toHaveLength(2);
     expect(result.survivors[0].hp).toBeCloseTo(36.8);
   });
-  it('pulse uses radial inclusive range and strongest slow + weaker refresh, never multiplication', () => {
+  it('pulse uses directional inclusive range and strongest slow + weaker refresh, never multiplication', () => {
     const stats = coreTowers[3].levels[0].stats;
-    let hits = firePulse([enemy(3, stats.range + .01), enemy(2, stats.range), enemy(1, -2)], origin, stats,
+    let hits = firePulse([enemy(3, stats.range + .01), enemy(2, stats.range), enemy(1, 2), enemy(4, -2)], origin, enemy().position, stats,
       { factor: .4, durationTicks: 10 }, 5);
     expect(hits.map(e => e.id)).toEqual([1, 2]);
-    hits = firePulse(hits, origin, stats, { factor: .8, durationTicks: 20 }, 10);
+    hits = firePulse(hits, origin, enemy().position, stats, { factor: .8, durationTicks: 20 }, 10);
     for (const hit of hits) {
       expect(hit.status?.slow).toEqual({ factor: .4, expiresTick: 30 });
       expect(hit.hp).toBe(80);
       expect(movementFactor(hit, 29)).toBe(.4);
       expect(movementFactor(hit, 30)).toBe(1);
     }
-    const fresh = firePulse(hits, origin, stats, { factor: .8, durationTicks: 10 }, 30);
+    const fresh = firePulse(hits, origin, enemy().position, stats, { factor: .8, durationTicks: 10 }, 30);
     expect(fresh[0].status?.slow?.factor).toBe(.8);
+  });
+  it('aims a 75 degree frost fan at the target, excluding airborne enemies', () => {
+    const stats = coreTowers[3].levels[0].stats;
+    const targets = [0,37,-37,38,-38,180,0].map((angle,id) => ({
+      ...enemy(id), enemyType:id===6 ? 'wasp' as const : 'swarm' as const,
+      position:{x:Math.sin(angle*Math.PI/180),z:Math.cos(angle*Math.PI/180)}
+    }));
+    const shot = fireWeapon(1, 2, origin, targets[0], targets, stats, 1);
+    if (shot.kind !== 'instant') throw new Error('instant expected');
+    expect(shot.point).toEqual(targets[0].position);
+    expect(shot.hits.map(e=>e.id)).toEqual([0,1,2]);
+    expect(movementFactor(shot.hits[0],1)).toBeCloseTo(.505);
   });
   it('pulse slow resistance does not suppress electric damage or slow dead targets', () => {
     const stats = coreTowers[3].levels[0].stats;
-    const hits = firePulse([{ ...enemy(), slowResist: 1 }, { ...enemy(2), hp: 1 }], origin, stats, stats.weapon.slow, 2);
+    const hits = firePulse([{ ...enemy(), slowResist: 1 }, { ...enemy(2), hp: 1 }], origin, enemy().position, stats, stats.weapon.slow, 2);
     expect(hits[0].hp).toBe(90);
     expect(hits[0].status?.slow).toBeUndefined();
     expect(hits[1].hp).toBe(0);

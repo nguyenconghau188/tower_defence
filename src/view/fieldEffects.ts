@@ -1,3 +1,4 @@
+import {convoy,convoyLeg} from '../sim/convoy';
 import {shieldRadius,tunnel} from '../sim/canyon';
 import { isCampaign } from '../sim/config';
 import { createPath, flightPath } from '../sim/path';
@@ -19,6 +20,8 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
   canvas.after(layer);
   const pops:Pop[]=[];
   const grid=config.grid;
+  const escort=config.stage===5?createPath(config.path,config.bendRadius):null;
+  let lastHit=-100;
   const air=flightPath(config);
   const tunnels=config.secondaryPath?[config.path,config.secondaryPath].map(points=>
     createPath(points,config.bendRadius,config.bottlenecks)):[];
@@ -51,6 +54,21 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
     const elapsed=(k:'surge'|'freeze')=>time-(s.abilities?.[k]??0)+abilities[k].recharge;
     const frozen=elapsed('freeze')<abilities.freeze.duration;
     const boosted=elapsed('surge')<abilities.surge.duration;
+    if(s.gravityTicks){
+      ctx.save();
+      const strength=Math.min(1,s.gravityTicks/20,(301-s.gravityTicks)/20);
+      const rim=ctx.createLinearGradient(0,0,0,h);
+      rim.addColorStop(0,'#a958ff70');rim.addColorStop(.32,'#984fff00');
+      rim.addColorStop(.68,'#984fff00');rim.addColorStop(1,'#ab68ff70');
+      ctx.globalAlpha=strength;ctx.fillStyle=rim;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<82;i++){
+        const phase=(time*.014+i*.618)%1;
+        const p=project((i*5.531)%grid.width,(i*7.279)%grid.depth,phase*2);
+        ctx.globalAlpha=strength*Math.sin(Math.PI*phase)*.73;
+        circle(p.x,p.y,1+i%3*.48,'#ecd1ff');
+      }
+      ctx.restore();
+    }
     if(s.stormTicks){
       ctx.save();
       ctx.globalAlpha=Math.min(1,s.stormTicks/18,(301-s.stormTicks)/18);
@@ -68,12 +86,69 @@ export function fieldEffects(scene:Scene,config:GameConfig) {
       }
       ctx.restore();
     }
-    for(let i=0;i<55;i++){
+    if(escort && s.convoyRear!==undefined){
+      const leg=convoyLeg(s.phase==='combat'?s.wave.current:s.wave.next??s.wave.current);
+      const start=convoy.entries[leg];
+      const pointAt=(d:number,y=.1)=>{
+        const p=escort.sample(d).position;
+        return project(p.x,p.z,y);
+      };
+      const rear=s.convoyRear;
+      const gate=pointAt(start);
+      ctx.save();
+      if(s.phase!=='combat'){
+        ctx.lineWidth=unit*.87;
+        ctx.strokeStyle='#ff993532';
+        ctx.beginPath();
+        for(let d=start+.8;d<rear-.75;d+=.17){
+          const p=pointAt(d);
+          ctx.lineTo(p.x,p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle='#ff513d';
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(gate.x,gate.y,unit*.92,unit*.69,0,0,Math.PI*2);ctx.stroke();
+      if(s.baseDurability<previous.baseDurability || events.some(e=>e.type==='EnemyEscaped')) lastHit=time;
+      const hit=time-lastHit<12;
+      const tail=pointAt(rear,1.44);
+      const bar=unit*1.9;
+      ctx.fillStyle='#081321';ctx.fillRect(tail.x-bar/2-2,tail.y-4,bar+4,8);
+      ctx.fillStyle=hit?'#ff594b':'#45f6cf';ctx.fillRect(tail.x-bar/2,tail.y-2,bar*s.baseDurability/config.baseDurability,4);
+      if(hit){
+        const target=pointAt(rear,.35);
+        circle(target.x,target.y,unit*.88,'#ff5e475e');
+      }
+      ctx.restore();
+    }else if(config.stage===4){
+      const gate=config.secondaryPath![0];
+      const breaker=s.enemies.find(e=>e.boss==='breaker');
+      const age=breaker?.born===undefined?Infinity:time-breaker.born;
+      const p=project(gate.x,gate.z,.95);
+      if(age>=0 && age<24){
+        const t=age/24;
+        ctx.save();
+        ctx.globalAlpha=1-t;
+        circle(p.x,p.y,unit*(1-t),'#ffb44899');
+        for(let i=0;i<32;i++){
+          const a=i*2.4,r=unit*t*(1.3+i%5*.55);
+          circle(p.x-r*Math.abs(Math.cos(a)),p.y+r*Math.sin(a)+unit*t*t,unit*.052,i%2?'#ff8f41':'#fff2a7');
+        }
+        ctx.restore();
+      }
+      for(const door of [config.path[0],gate]){
+        const lamp=project(door.x,door.z,1.52);
+        const glow=ctx.createRadialGradient(lamp.x,lamp.y,0,lamp.x,lamp.y,unit);
+        glow.addColorStop(0,'#ff3423a8');glow.addColorStop(1,'#ff321800');
+        ctx.globalAlpha=s.phase==='combat'?.65+.35*Math.sin(time*.22):.46;
+        ctx.fillStyle=glow;ctx.fillRect(lamp.x-unit,lamp.y-unit,unit*2,unit*2);
+      }
+    }else for(let i=0;i<55;i++){
       const x=(i*8.427+time*.011*(1+i%4*.15))%grid.width;
       const z=(i*5.541)%grid.depth;
       const p=project(grid.origin.x+x,grid.origin.z+z,.11+.085*Math.sin(i+time*.045));
       ctx.globalAlpha=.23*Math.min(1,x,grid.width-x);
-      circle(p.x,p.y,.6+i%3*.35,'#ffbf80');
+      circle(p.x,p.y,.6+i%3*.35,config.stage===3?'#e6d6ff':'#ffbf80');
     }
     ctx.globalAlpha=1;
     if(air){
