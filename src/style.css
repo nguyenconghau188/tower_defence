@@ -1,0 +1,74 @@
+:root {
+  --hud-bg: rgba(15, 23, 42, 0.85);
+  --hud-border: #334155;
+  --hud-text: #f8fafc;
+  --hud-text-muted: #94a3b8;
+  --hud-accent: #38bdf8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0b0f19;
+  color: var(--hud-text);
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+#game-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+
+#hud-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--pad);
+}
+
+
+:root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(356px, 31vw, 414px); --bar: 68px; }
+#app {
+  background: radial-gradient(ellipse at center, #183448, transparent 70%),
+    radial-gradient(#203345 1px, transparent 1px) center / 24px 24px, #08121f;
+}
+#game-canvas {
+  top: calc(var(--bar) + var(--pad) + 26px);
+  left: calc(var(--rail) + var(--pad));
+  width: calc(100% - var(--rail) - 2 * var(--pad));
+  height: calc(100% - var(--bar) - 2 * var(--pad) - 91px);
+}
+@media(max-width: 960px) {
+  :root { --rail: 44%; --bar: 52px; }
+  #game-canvas { left: 0; width: 100%; height: calc(52% - var(--bar) - 36px); }
+}
+
+#app:has(.wide-map) #game-canvas {left:0;width:100%;height:calc(100% - var(--bar) - 2 * var(--pad) - 91px)}

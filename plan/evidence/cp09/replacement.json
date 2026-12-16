@@ -1,0 +1,21 @@
+{
+  "reason": "Original sixth trial interrupted by execution context navigation; replacement starts fresh browser and scene, same config, 15s warmup and 60s measurement.",
+  "environment": {
+    "renderer": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "webGLVersion": 2,
+    "renderWidth": 1920,
+    "renderHeight": 1080,
+    "dpr": 1,
+    "hardwareScalingLevel": 1,
+    "antialias": true,
+    "hardwareConcurrency": 12,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36"
+  },
+  "browser": "157.0.8103.52",
+  "elapsedMs": 60022.60000000149,
+  "frames": 2000
+}

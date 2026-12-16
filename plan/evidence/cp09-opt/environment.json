@@ -1,0 +1,178 @@
+{
+  "recordedAt": "2026-11-12T11:52:20.827Z",
+  "browser": "157.0.8103.52",
+  "headless": true,
+  "environment": {
+    "renderer": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F08) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "webGLVersion": 2,
+    "renderWidth": 1920,
+    "renderHeight": 1080,
+    "dpr": 1,
+    "hardwareScalingLevel": 1,
+    "antialias": true,
+    "hardwareConcurrency": 12,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36"
+  },
+  "os": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "version": "Windows 11 Pro",
+    "arch": "x64"
+  },
+  "cpu": [
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 1154828,
+        "nice": 0,
+        "sys": 2277796,
+        "idle": 49835546,
+        "irq": 237765
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 1268140,
+        "nice": 0,
+        "sys": 2403265,
+        "idle": 49596656,
+        "irq": 95484
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 1261171,
+        "nice": 0,
+        "sys": 1573968,
+        "idle": 50432921,
+        "irq": 23859
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 952500,
+        "nice": 0,
+        "sys": 1377203,
+        "idle": 50938359,
+        "irq": 21796
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 1146906,
+        "nice": 0,
+        "sys": 988171,
+        "idle": 51132984,
+        "irq": 18609
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 810640,
+        "nice": 0,
+        "sys": 1021796,
+        "idle": 51435625,
+        "irq": 13906
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 1000359,
+        "nice": 0,
+        "sys": 781406,
+        "idle": 51486296,
+        "irq": 12703
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 782453,
+        "nice": 0,
+        "sys": 686421,
+        "idle": 51799187,
+        "irq": 10859
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 795359,
+        "nice": 0,
+        "sys": 423062,
+        "idle": 52049640,
+        "irq": 12031
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 606843,
+        "nice": 0,
+        "sys": 336796,
+        "idle": 52324421,
+        "irq": 9625
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 520656,
+        "nice": 0,
+        "sys": 309765,
+        "idle": 52437640,
+        "irq": 7281
+      }
+    },
+    {
+      "model": "12th Gen Intel(R) Core(TM) i5-12400F",
+      "speed": 2496,
+      "times": {
+        "user": 457562,
+        "nice": 0,
+        "sys": 275609,
+        "idle": 52534890,
+        "irq": 7515
+      }
+    }
+  ],
+  "totalRAMBytes": 34185895936,
+  "video": "{\r\n    \"Name\":  \"NVIDIA GeForce RTX 2060\",\r\n    \"AdapterRAM\":  4293918720,\r\n    \"DriverVersion\":  \"32.0.16.1088\"\r\n}\r\n",
+  "launchArgs": [
+    "--enable-unsafe-swiftshader"
+  ],
+  "thresholds": {
+    "meanFPS": 58,
+    "p95Ms": 20,
+    "p99Ms": 33.3,
+    "repeatedGameSpikesOverMs": 100
+  },
+  "columns": [
+    "elapsedMs",
+    "frameIntervalMs",
+    "simSteps",
+    "simMsIncludingSnapshot",
+    "presentationAndRenderMs"
+  ]
+}

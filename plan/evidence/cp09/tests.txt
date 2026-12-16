@@ -1,0 +1,16 @@
+
+> tower-defence@0.1.0 test
+> vitest --run
+
+
+ RUN  v5.1.0 D:/tower_defence
+
+
+ Test Files  18 passed (18)
+      Tests  133 passed (133)
+   Start at  18:25:39
+   Duration  2.79s (import 57%, environment 18%, tests 16%, transform 5%, worker 3%)
+
+    Isolate  18 workers spawned ┬╖ ~537ms startup each (spawn + environment, per file)
+             at least ~341ms faster with isolate: false ΓÇö reuses workers across files instead of one per file
+

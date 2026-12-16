@@ -1,0 +1,486 @@
+{
+  "browser": "157.0.8103.52",
+  "headless": true,
+  "checks": {
+    "picking": {
+      "epoch": 0,
+      "snapshot": {
+        "tick": 7,
+        "phase": "preparing",
+        "money": 200,
+        "baseDurability": 10,
+        "wave": {
+          "current": 0,
+          "completed": 0,
+          "total": 2,
+          "elapsedTicks": 0,
+          "pendingSpawns": 0,
+          "next": 1
+        },
+        "towers": [
+          {
+            "id": 1,
+            "towerType": "tank",
+            "level": 1,
+            "cell": {
+              "x": 4,
+              "z": 1
+            },
+            "position": {
+              "x": 5,
+              "z": 2
+            },
+            "footprint": {
+              "width": 2,
+              "depth": 2
+            },
+            "state": "deploying",
+            "deployProgress": 0.03333333333333333,
+            "cooldownTicks": 0,
+            "targetId": null,
+            "aimPoint": null
+          }
+        ],
+        "enemies": [],
+        "projectiles": []
+      },
+      "paused": false,
+      "speed": 1,
+      "selectedTower": "tank",
+      "inspectedTowerId": 1,
+      "hoverCell": {
+        "x": 4,
+        "z": 1
+      },
+      "preview": {
+        "cells": [
+          {
+            "x": 4,
+            "z": 1
+          },
+          {
+            "x": 5,
+            "z": 1
+          },
+          {
+            "x": 4,
+            "z": 2
+          },
+          {
+            "x": 5,
+            "z": 2
+          }
+        ],
+        "cost": 100,
+        "verdict": {
+          "accepted": false,
+          "reason": "OCCUPIED"
+        }
+      },
+      "creatureAssetStatus": "ready"
+    },
+    "pausePixelIdentical": true,
+    "pausedInputBlocked": true,
+    "win": {
+      "state": {
+        "epoch": 0,
+        "snapshot": {
+          "tick": 131,
+          "phase": "won",
+          "money": 275,
+          "baseDurability": 10,
+          "wave": {
+            "current": 2,
+            "completed": 2,
+            "total": 2,
+            "elapsedTicks": 58,
+            "pendingSpawns": 0,
+            "next": null
+          },
+          "towers": [
+            {
+              "id": 1,
+              "towerType": "tank",
+              "level": 1,
+              "cell": {
+                "x": 4,
+                "z": 1
+              },
+              "position": {
+                "x": 5,
+                "z": 2
+              },
+              "footprint": {
+                "width": 2,
+                "depth": 2
+              },
+              "state": "ready",
+              "deployProgress": 1,
+              "cooldownTicks": 25,
+              "targetId": 6,
+              "aimPoint": {
+                "x": 3.4499999999999975,
+                "z": 3.5
+              }
+            }
+          ],
+          "enemies": [],
+          "projectiles": []
+        },
+        "paused": false,
+        "speed": 2,
+        "selectedTower": "tank",
+        "inspectedTowerId": 1,
+        "hoverCell": null,
+        "preview": null,
+        "creatureAssetStatus": "ready"
+      },
+      "events": [
+        {
+          "type": "TowerBuilt",
+          "towerId": 1,
+          "towerType": "tank",
+          "position": {
+            "x": 5,
+            "z": 2
+          },
+          "id": 1,
+          "tick": 6
+        },
+        {
+          "type": "ShotFired",
+          "towerId": 1,
+          "projectileId": 3,
+          "from": {
+            "x": 5,
+            "z": 2
+          },
+          "impactPoint": {
+            "x": 1.7000000000000004,
+            "z": 3.5
+          },
+          "id": 2,
+          "tick": 36
+        },
+        {
+          "type": "Impact",
+          "projectileId": 3,
+          "position": {
+            "x": 1.7000000000000004,
+            "z": 3.5
+          },
+          "radius": 1.5,
+          "hitEnemyIds": [
+            2,
+            4
+          ],
+          "id": 3,
+          "tick": 45
+        },
+        {
+          "type": "ShotFired",
+          "towerId": 1,
+          "projectileId": 5,
+          "from": {
+            "x": 5,
+            "z": 2
+          },
+          "impactPoint": {
+            "x": 3.1999999999999984,
+            "z": 3.5
+          },
+          "id": 4,
+          "tick": 66
+        },
+        {
+          "type": "Impact",
+          "projectileId": 5,
+          "position": {
+            "x": 3.1999999999999984,
+            "z": 3.5
+          },
+          "radius": 1.5,
+          "hitEnemyIds": [
+            2,
+            4
+          ],
+          "id": 5,
+          "tick": 71
+        },
+        {
+          "type": "EnemyDied",
+          "enemyId": 2,
+          "enemyType": "swarm",
+          "position": {
+            "x": 3.4499999999999975,
+            "z": 3.5
+          },
+          "bounty": 15,
+          "id": 6,
+          "tick": 71
+        },
+        {
+          "type": "EnemyDied",
+          "enemyId": 4,
+          "enemyType": "swarm",
+          "position": {
+            "x": 1.9500000000000006,
+            "z": 3.5
+          },
+          "bounty": 15,
+          "id": 7,
+          "tick": 71
+        },
+        {
+          "type": "WaveEnded",
+          "wave": 1,
+          "id": 8,
+          "tick": 71
+        },
+        {
+          "type": "ShotFired",
+          "towerId": 1,
+          "projectileId": 9,
+          "from": {
+            "x": 5,
+            "z": 2
+          },
+          "impactPoint": {
+            "x": 1.7000000000000004,
+            "z": 3.5
+          },
+          "id": 9,
+          "tick": 96
+        },
+        {
+          "type": "Impact",
+          "projectileId": 9,
+          "position": {
+            "x": 1.7000000000000004,
+            "z": 3.5
+          },
+          "radius": 1.5,
+          "hitEnemyIds": [
+            6,
+            7,
+            8
+          ],
+          "id": 10,
+          "tick": 105
+        },
+        {
+          "type": "ShotFired",
+          "towerId": 1,
+          "projectileId": 10,
+          "from": {
+            "x": 5,
+            "z": 2
+          },
+          "impactPoint": {
+            "x": 3.1999999999999984,
+            "z": 3.5
+          },
+          "id": 11,
+          "tick": 126
+        },
+        {
+          "type": "Impact",
+          "projectileId": 10,
+          "position": {
+            "x": 3.1999999999999984,
+            "z": 3.5
+          },
+          "radius": 1.5,
+          "hitEnemyIds": [
+            6,
+            7,
+            8
+          ],
+          "id": 12,
+          "tick": 131
+        },
+        {
+          "type": "EnemyDied",
+          "enemyId": 6,
+          "enemyType": "swarm",
+          "position": {
+            "x": 3.4499999999999975,
+            "z": 3.5
+          },
+          "bounty": 15,
+          "id": 13,
+          "tick": 131
+        },
+        {
+          "type": "EnemyDied",
+          "enemyId": 7,
+          "enemyType": "swarm",
+          "position": {
+            "x": 3.4499999999999975,
+            "z": 3.5
+          },
+          "bounty": 15,
+          "id": 14,
+          "tick": 131
+        },
+        {
+          "type": "EnemyDied",
+          "enemyId": 8,
+          "enemyType": "swarm",
+          "position": {
+            "x": 2.450000000000001,
+            "z": 3.5
+          },
+          "bounty": 15,
+          "id": 15,
+          "tick": 131
+        },
+        {
+          "type": "WaveEnded",
+          "wave": 2,
+          "id": 16,
+          "tick": 131
+        },
+        {
+          "type": "MatchEnded",
+          "outcome": "won",
+          "id": 17,
+          "tick": 131
+        }
+      ]
+    },
+    "resizeZoom": {
+      "canvas": [
+        1280,
+        720
+      ]
+    },
+    "noDefense": {
+      "epoch": 6,
+      "snapshot": {
+        "tick": 490,
+        "phase": "won",
+        "money": 300,
+        "baseDurability": 5,
+        "wave": {
+          "current": 2,
+          "completed": 2,
+          "total": 2,
+          "elapsedTicks": 239,
+          "pendingSpawns": 0,
+          "next": null
+        },
+        "towers": [],
+        "enemies": [],
+        "projectiles": []
+      },
+      "paused": false,
+      "speed": 2,
+      "selectedTower": "tank",
+      "inspectedTowerId": null,
+      "hoverCell": null,
+      "preview": null,
+      "creatureAssetStatus": "ready"
+    }
+  },
+  "errors": [],
+  "commands": [
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    },
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    },
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    },
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    },
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    },
+    {
+      "action": "canvasClickWorld",
+      "x": 4.5,
+      "z": 1.5
+    }
+  ],
+  "restarts": [
+    {
+      "meshes": 109,
+      "activeMeshes": 109,
+      "materials": 9,
+      "skeletons": 0,
+      "bones": 0,
+      "textures": 2,
+      "animationGroups": 0,
+      "geometries": 109,
+      "vertices": 2616,
+      "activeIndices": 3924,
+      "particles": 0
+    },
+    {
+      "meshes": 109,
+      "activeMeshes": 109,
+      "materials": 9,
+      "skeletons": 0,
+      "bones": 0,
+      "textures": 2,
+      "animationGroups": 0,
+      "geometries": 109,
+      "vertices": 2616,
+      "activeIndices": 3924,
+      "particles": 0
+    },
+    {
+      "meshes": 109,
+      "activeMeshes": 109,
+      "materials": 9,
+      "skeletons": 0,
+      "bones": 0,
+      "textures": 2,
+      "animationGroups": 0,
+      "geometries": 109,
+      "vertices": 2616,
+      "activeIndices": 3924,
+      "particles": 0
+    },
+    {
+      "meshes": 109,
+      "activeMeshes": 109,
+      "materials": 9,
+      "skeletons": 0,
+      "bones": 0,
+      "textures": 2,
+      "animationGroups": 0,
+      "geometries": 109,
+      "vertices": 2616,
+      "activeIndices": 3924,
+      "particles": 0
+    },
+    {
+      "meshes": 109,
+      "activeMeshes": 109,
+      "materials": 9,
+      "skeletons": 0,
+      "bones": 0,
+      "textures": 2,
+      "animationGroups": 0,
+      "geometries": 109,
+      "vertices": 2616,
+      "activeIndices": 3924,
+      "particles": 0
+    }
+  ]
+}

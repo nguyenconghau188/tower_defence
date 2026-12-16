@@ -1,0 +1,35 @@
+import { specialize } from '../sim/tactics';
+import { expect, it } from 'vitest';
+import { validateConfig } from '../sim/config';
+import { prototypeConfig } from './prototype';
+import { coreTowers, allTowers } from './towers';
+import { coreEnemies, allEnemies } from './enemies';
+
+it('validates exactly seven distinct level-1 tower roles', () => {
+  expect(allTowers.map(t => t.type)).toEqual(['gatling', 'tank', 'missile', 'pulse', 'railgun', 'flame', 'laser']);
+  expect(new Set(allTowers.map(t => t.levels[0].stats.weapon.kind)).size).toBe(7);
+  expect(allTowers.every(t => t.levels.length === 3)).toBe(true);
+  expect(() => validateConfig({ ...prototypeConfig, towers: allTowers, enemies: allEnemies })).not.toThrow();
+});
+
+it('defines exactly four distinct level-1 core weapon roles without changing prototype', () => {
+  expect(coreTowers.map(t => t.type)).toEqual(['gatling', 'tank', 'missile', 'pulse']);
+  expect(coreTowers.map(t => t.levels[0].stats.weapon.kind)).toEqual(['direct', 'shell', 'homing', 'pulse']);
+  expect(() => validateConfig({ ...prototypeConfig, towers: coreTowers, enemies: coreEnemies })).not.toThrow();
+  expect(coreTowers.every(t => t.levels.length === 1 && t.levels[0].level === 1)).toBe(true);
+  expect(prototypeConfig.towers[0].levels[0].stats).not.toHaveProperty('weapon');
+  expect(prototypeConfig.enemies).toHaveLength(1);
+});
+
+it('limits base range, both level gains and the optional reach bonus',()=>{
+  const original={gatling:4,tank:5,missile:6,pulse:3,railgun:7,flame:2.5,laser:4.5};
+  for(const tower of allTowers){
+    for(const level of tower.levels){
+      expect(level.stats.range).toBeCloseTo(original[tower.type]*.9+.2*(level.level-1));
+    }
+    const stats=tower.levels[2].stats;
+    const bonus=['gatling','pulse','laser'].includes(tower.type) ? .5 : 0;
+    expect(specialize(stats,tower.type,'reach').range).toBeCloseTo(stats.range+bonus);
+    expect(specialize(stats,tower.type,'power').range).toBe(stats.range);
+  }
+});

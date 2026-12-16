@@ -1,0 +1,11 @@
+# CP09 reproducible browser evidence
+
+Use the commands and qualification limits in [`../../plan/evidence/m1-gate.md`](../../plan/evidence/m1-gate.md).
+
+- `runtime.ts`: separate Vite developer entry. Default mode owns the real stress sim/clock/world/rigs; `?game` owns an unchanged prototype app with the real HUD and a narrow automation handle.
+- `run.mjs`: six browser timing trials, 15s warmup + 60s measurement each, actual environment metadata, raw samples and screenshots. Writes files only under the output directory: `--out=<dir>`, `CP09_OUT`, or default `plan/evidence/cp09-opt/`. The original failed baseline in `plan/evidence/cp09/` is preserved and is only touched if you explicitly pass `--out=plan/evidence/cp09`. Runs take at least 7.5 minutes plus startup. Do not edit Vite modules during a run: HMR invalidates the browser execution context and measurement.
+- `gameplay.mjs`: unchanged prototype gameplay, actual projected mouse picking, deployment/pause (world-only canvas compare with HUD hidden, plus the raw compare with HUD recorded), win, splash event log, five matched restart samples, resize/wheel input, no-defense outcome. It now **fails (exit 1)** unless the defended run ends `won` and the undefended natural run ends `lost`. Same `--out` / `CP09_OUT` / default `cp09-opt` rule. A successful script exit means those assertions held, **not** that every M1 gate passed.
+- `summarize.mjs`: offline nearest-rank percentiles, mean FPS, sim counts/costs, spike rows and observed resource envelope from the six raw files in the same output directory. Never modifies the raw files.
+- `retry.mjs`: explicit fresh-scene replacement for interrupted 2x trial 3, same full timing windows and workload; writes replacement metadata. Historical `summary.json` contains the first five completed continuous-scene trials; use `analysis.json` after `node src/bench/summarize.mjs` for all six raw files.
+
+These files are not imported by the production entry and do not change sim or presentation rules. The stress configuration intentionally prevents deaths/leaks so all 100 fully cloned creatures remain animated across trials. Crowding/overlap and headless-specific limitations are disclosed in the report. Do not use the recorded envelope as a production quality-reduction target or a proof of performance on other hardware.

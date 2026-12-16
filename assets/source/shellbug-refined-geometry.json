@@ -1,0 +1,57 @@
+{
+  "bones": 32,
+  "actions": [
+    {
+      "name": "ATTACK",
+      "frames": [
+        0.0,
+        16.0
+      ]
+    },
+    {
+      "name": "ATTACK_2",
+      "frames": [
+        0.0,
+        16.0
+      ]
+    },
+    {
+      "name": "DEATH",
+      "frames": [
+        0.0,
+        16.0
+      ]
+    },
+    {
+      "name": "IDLE",
+      "frames": [
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "name": "RUN",
+      "frames": [
+        0.0,
+        7.0
+      ]
+    },
+    {
+      "name": "TAKE_DAMAGE",
+      "frames": [
+        0.0,
+        15.0
+      ]
+    },
+    {
+      "name": "WALK",
+      "frames": [
+        0.0,
+        15.0
+      ]
+    }
+  ],
+  "addedMeshes": 37,
+  "unweighted": 0,
+  "badWeightSums": 0
+}

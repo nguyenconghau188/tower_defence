@@ -1,0 +1,36 @@
+# CP08 implemented — pending independent re-review (2026-11-12)
+
+User explicitly approved a scoped original CC0 Shell Bug geometry pass; the older focused decision's stop condition is superseded by that authorization and this implementation. **Not an independent-review PASS, M1 gate or CP09 benchmark. CP09/M2 not started.**
+
+## Delivered and provenance
+
+- `plan/evidence/cp08-refine-shellbug.py`: reproducible Blender authoring recipe; invoke official verified Blender 4.5.16 with `-b assets/source/shellbug-original/bug.blend --python plan/evidence/cp08-refine-shellbug.py -- assets/source/shellbug-refined.glb`. Copy resulting GLB to `public/assets/creatures/shellbug-refined.glb`.
+- Original author br-n518, https://opengameart.org/content/shell-bug, CC0 grant and license link preserved verbatim in `assets/licenses/shellbug/source-page.json`; separate actual legal text `CC0-1.0.txt`. The ZIP has **no internal license**. Original ZIP, blend, diffuse and normal preserved in `assets/source/`; original blend hash still `6f6bea62a74017ddc55611e41fc13552f80edd3f8d1ea1a3a7d7e04de0df436c`.
+- Full source/download/date/hash/modifications/clip/evidence manifest: `assets/manifest.json`. No fees, paid services or franchise models.
+- Replaced broad smooth body surface with five shallow faceted bands and dark separation; original lateral spurs/keels, head visor, paired mandibles, bone-weighted forelimb hooks and leg armor. 37 added meshes, 32 unchanged bones, seven retained source actions. `assets/source/shellbug-refined-geometry.json`: zero unweighted vertices and zero non-unit weight sums. Original over-1 weights repaired on derivative only.
+- `assets/source/shellbug-refined.blend` is editable derivative, not an overwritten original. Source stale `Aone_L.012` action target and constraint bake warnings remain disclosed; actual resulting RUN/DEATH have been exercised, not merely named.
+
+## Runtime and lifecycle
+
+`src/view/creatureView.ts` match-owns one async AssetContainer and exposes `status` (`'loading' | 'ready' | 'error'`) and `placeholders`. Swarm uses full mesh/skeleton clones with shared template geometry/materials and independent animation targets; `src/view/world.ts` delegates swarm rendering only. While template is pending or failed, live swarm enemies render as distinct amber fallback primitives (`swarm-fallback-*`, non-pickable) so active enemies are never invisible; once the loaded rig template is ready, all fallback placeholders are immediately disposed and replaced with real rigs with zero double visuals. `src/app/game.ts` surfaces `creatureAssetStatus` on `GameReadModel` (settling via match-scoped `ready.finally`), and `src/ui/hud.ts` renders a dedicated localized Vietnamese notice (`UI_TEXTS.creatureAssetLoading` / `UI_TEXTS.creatureAssetError`) explicitly distinguishing temporary fallback primitives from approved art, hidden when ready. Other future types retain existing placeholders, not falsely mapped to this sample. Simulation files/data/rules untouched.
+
+Outer placement transform uses uniform scale 1.05 / source horizontal rest length 5.091850757598877, Y .045 to accommodate run sole excursion (sampled min roughly -.043 at this scale), yaw `atan2(x,z)`; imported conversion root is not overwritten. At RUN midpose footprint is about .56 × .82 world units, with rest forelimb bounds up to 1.05 long. App supplies presentation ticks, groups start paused and are explicitly sampled; death duration 24 sim ticks, final pose held briefly then clone disposed. Escape removes immediately. Pending death events survive loader completion; expired events skip. No damage/reward/commands from animation. Disposal idempotent; late loader containers disposed rather than attached to retired match.
+
+## Actual visual evidence and judgment
+
+- `cp08-runtime-run-headings.png`: four clones simultaneously at actual `createCamera`, unchanged terrain and 1280×900, four cardinal headings, actual paused RUN. Segmented dorsal silhouette, hooked extremities and pale discrete legs visible from all four headings, unlike original tall oval rear shell. Scoped implementer art judgment: suitable sample for independent review, not a claim of final art approval.
+- `cp08-runtime-death-paused.png`: genuine sampled DEATH on first clone, other independently animated clones retained. No retouch/crop/hidden geometry or camera zoom used.
+- `cp08-focused-refined-{1.05,1.5}-{0,90,180,270}.png` are isolated diagnostic previews, **not preferred runtime acceptance evidence**. Initial screenshots raced GPU submission; preview script now waits for scene readiness/render completion. Runtime evidence above uses the actual adapter and preserves importer root transform. Reviewer should prefer it.
+
+## Actual checks
+
+- `npm.cmd run typecheck`: PASS, 0 errors.
+- `npm.cmd test -- --run`: PASS **133 tests / 18 files**, final run without teardown network errors. Real GLB Node test confirms independent skeleton/target references, deterministic frame change/freeze, death selection/removal, template cleanup, late-loader disposal, rejected-load fallback primitives, and pending-to-ready fallback replacement with zero double visuals; HUD test verifies localized loading/error notice distinguishing fallback primitives from approved art. App/HUD unit tests stub only asynchronous asset boundary; they are not represented as render evidence.
+- `npm.cmd run build`: PASS, existing >500 kB chunk warning; full glTF loader introduces additional lazy chunks (no performance claim).
+- `node plan/evidence/cp08-runtime-browser.mjs`: PASS Chrome **157.0.8103.52**; JSON `cp08-runtime-browser.json`: 4 loaded, independent=true, RUN matrices changed=true/frozen=true, first clone DEATH matrices changed=true/frozen=true; three immediate-dispose/reload cycles end with 0 skeletons/0 animation groups; zero page errors.
+- `node plan/evidence/cp08-degraded-browser.mjs`: PASS Chrome **157.0.8103.52**; JSON `cp08-degraded-browser.json`, screenshot `cp08-degraded-fallback.png`: aborted `/assets/creatures/shellbug-refined.glb` shows localized error notice (`role="alert"`) and visible `swarm-fallback-*` primitives (`skeletons=0`), cleans up on restart (`Chơi lại`), and pending->success route release replaces fallback primitives with real skeletons (`fallbackCount=0`, `skeletonCount>=1`) and hides the notice; zero page errors.
+- `node src/app/browser-smoke.mjs`: PASS Chrome 157.0.8103.52, actual HUD gameplay/pause/restart regression. This existing script writes its established CP07 paths; its artifacts are refreshed smoke, not preserved original CP07 captures. Focused CP08 evidence has separate names.
+
+## Independent reviewer handoff
+
+Review original weights/actions preservation, armature attachment of additions, death collapse/ground contact, four heading camera readability, orientation and lifecycle ownership. Run typecheck/tests/build and both Chrome scripts with Vite on 127.0.0.1:3000. Do not treat unit stubs or matrix changes alone as aesthetic acceptance; inspect PNGs. Full swarm performance budget and M1 gate remain CP09, not measured here. No new dependencies, no renderer gameplay logic, no CP09/M2 work. Dev server started in this task is still running; avoid killing unrelated preexisting server processes.

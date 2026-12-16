@@ -1,0 +1,18 @@
+{
+  "browser": "157.0.8103.39",
+  "headless": true,
+  "viewport": [
+    1280,
+    800
+  ],
+  "checks": [
+    "WebGL scene initialized",
+    "actual projected canvas picking: money 300→200",
+    "start wave",
+    "paused canvas pixel-identical for 350ms",
+    "resize and zoom without page error",
+    "five UI restarts and start"
+  ],
+  "errors": [],
+  "limitations": "No visual/manual approval, animated asset, full win/loss playthrough or FPS gate measurement."
+}

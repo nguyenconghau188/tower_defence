@@ -1,0 +1,25 @@
+{
+  "browser": "157.0.8103.52",
+  "headless": true,
+  "abortStats": {
+    "fallbackCount": 1,
+    "skeletonCount": 0,
+    "noticeRole": "alert",
+    "noticeText": "Không tải được mô hình bầy sâu bọ — đang dùng hình khối thay thế tạm thời (không phải đồ họa chính thức)."
+  },
+  "afterRestartStats": {
+    "fallbackCount": 0,
+    "skeletonCount": 0
+  },
+  "pendingStats": {
+    "fallbackCount": 1,
+    "skeletonCount": 0
+  },
+  "recoveredStats": {
+    "fallbackCount": 0,
+    "skeletonCount": 1,
+    "noticeHidden": true
+  },
+  "pageErrors1": [],
+  "pageErrors2": []
+}

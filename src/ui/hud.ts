@@ -1,0 +1,1085 @@
+import {effectiveRange} from '../sim/canyon';
+import { towerComparison,counterHint } from './comparison';
+import { isCampaign } from '../sim/config';
+import { tacticalTools } from './tactics';
+import { earlyReward, specialize, priorities, bosses } from '../sim/tactics';
+import type { createGameAudio } from './audio';
+import { decorateTower } from './icons';
+import {
+  getTowerLockInfo,
+  getWaveIntroductions,
+  getWavePreview,
+  LEVEL1_INTRODUCTIONS,
+} from '../data/introductions';
+import { prototypeConfig } from '../data/prototype';
+import { querySell, queryUpgrade } from '../sim/commands';
+import type { GameConfig } from '../sim/config';
+import type { CommandResult, EntityId, SimEvent, TowerSnapshot, TowerType } from '../sim/types';
+import type { GameControls, GameReadModel, GameUpdate } from '../app/game';
+import {
+  formatTowerStatsSummary,
+  formatWeaponTrait,
+  getEnemyName,
+  getPhaseLabel,
+  getRejectReasonMessage,
+  getTowerName,
+  getTowerRole,
+  UI_TEXTS,
+} from './strings';
+import './hud.css';
+
+export interface HudInstance {
+  dispose(): void;
+}
+
+let hudIdCounter = 0;
+
+export function mountHud(
+  root: HTMLElement,
+  controls: GameControls,
+  initial: GameReadModel,
+  subscribe: (listener: (update: GameUpdate) => void) => () => void,
+  config: GameConfig = prototypeConfig,
+  audio?: ReturnType<typeof createGameAudio>,
+  campaign?:{unlocked:boolean;clear():void;change(next:1|2):void},
+): HudInstance {
+  const tactics=controls.tactics?tacticalTools(config,controls):null;
+  const schedule=config.stage===2?{
+    towers:LEVEL1_INTRODUCTIONS.towers,
+    enemies:[...LEVEL1_INTRODUCTIONS.enemies,{
+      enemyType:'burrower' as const,name:'Bọ đào hang',introducedAtWave:5,
+      trait:'Đi tắt dưới đất, miễn sát thương khi đang đào.',
+      counterNote:'Canh vòng vàng ở điểm trồi lên hoặc chặn ngay sau chỗ nhập đường.'
+    }].map(e=>({...e,
+      introducedAtWave:config.waves.findIndex(w=>w.spawns.some(s=>s.enemyType===e.enemyType))+1})),
+  }:LEVEL1_INTRODUCTIONS;
+  const hudUid = ++hudIdCounter;
+  let disposed = false;
+  let selectedExistingTowerId: EntityId | null = initial.inspectedTowerId ?? null;
+  let lastInspectedTowerId: EntityId | null = initial.inspectedTowerId ?? null;
+  let lastCommandMessage = config.stage===2?'Hẻm núi Lam · Hai cổng đỏ · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
+  let lastCommandType: 'info' | 'success' | 'error' = 'info';
+  let lastHoverKey: string | null = null;
+  let commandFeedbackSticky = false;
+  let terminalOpen = false;
+  let previousFocus: HTMLElement | null = null;
+  const inertedSiblings: Array<{
+    el: HTMLElement;
+    hadInert: boolean;
+    prevAriaHidden: string | null;
+  }> = [];
+
+  // 1. Build DOM hierarchy once (no per-frame DOM reconstruction)
+  const container = document.createElement('div');
+  container.className = 'hud-container';
+
+  // Top Bar
+  const topBar = document.createElement('header');
+  topBar.className = 'hud-panel hud-top-bar';
+
+  const statsGroup = document.createElement('div');
+  statsGroup.className = 'hud-stats-group';
+
+  const brand = document.createElement('div');
+  brand.className = 'hud-brand';
+  brand.textContent = UI_TEXTS.gameTitle;
+  if (isCampaign(config)) {
+    const level = document.createElement('small');
+    level.textContent = config.waves.length===3?'Thử boss · 3 đợt':config.stage===2?'02  /  Hẻm núi Lam':'01  /  Tiền đồn khai khoáng';
+    brand.append(level);
+  }
+  statsGroup.append(brand);
+
+  const moneyStat = document.createElement('div');
+  moneyStat.className = 'hud-stat';
+  const moneyLabel = document.createElement('span');
+  moneyLabel.className = 'hud-stat-label';
+  moneyLabel.textContent = `${UI_TEXTS.moneyLabel}: `;
+  const moneyVal = document.createElement('span');
+  moneyVal.className = 'hud-stat-value hud-stat-money';
+  moneyStat.append(moneyLabel, moneyVal);
+
+  const durabilityStat = document.createElement('div');
+  durabilityStat.className = 'hud-stat';
+  const durabilityLabel = document.createElement('span');
+  durabilityLabel.className = 'hud-stat-label';
+  durabilityLabel.textContent = `${UI_TEXTS.durabilityLabel}: `;
+  const durabilityVal = document.createElement('span');
+  durabilityVal.className = 'hud-stat-value hud-stat-durability';
+  durabilityStat.append(durabilityLabel, durabilityVal);
+
+  const waveStat = document.createElement('div');
+  waveStat.className = 'hud-stat';
+  const waveLabel = document.createElement('span');
+  waveLabel.className = 'hud-stat-label';
+  waveLabel.textContent = `${UI_TEXTS.waveLabel}: `;
+  const waveVal = document.createElement('span');
+  waveVal.className = 'hud-stat-value';
+  waveStat.append(waveLabel, waveVal);
+
+  const phaseBadge = document.createElement('span');
+  phaseBadge.className = 'hud-phase-badge';
+
+  statsGroup.append(moneyStat, durabilityStat, waveStat, phaseBadge);
+
+  const controlsGroup = document.createElement('div');
+  controlsGroup.className = 'hud-controls-group hud-panel';
+  controlsGroup.setAttribute('role','group');
+  controlsGroup.setAttribute('aria-label','Điều khiển trận đấu');
+  const settings = document.createElement('div');
+  const playback = document.createElement('div');
+  settings.className = 'match-settings';
+  playback.className = 'match-playback';
+
+  const pauseBtn = document.createElement('button');
+  pauseBtn.type = 'button';
+  pauseBtn.className = 'hud-btn pause-toggle';
+  pauseBtn.setAttribute('aria-label', UI_TEXTS.pauseResume);
+  pauseBtn.onclick = () => {
+    controls.setPaused(!currentState.paused);
+  };
+
+  const speed1Btn = document.createElement('button');
+  speed1Btn.type = 'button';
+  speed1Btn.className = 'hud-btn';
+  speed1Btn.textContent = UI_TEXTS.speed1x;
+  speed1Btn.onclick = () => controls.setSpeed(1);
+
+  const speed2Btn = document.createElement('button');
+  speed2Btn.type = 'button';
+  speed2Btn.className = 'hud-btn';
+  speed2Btn.textContent = UI_TEXTS.speed2x;
+  speed2Btn.onclick = () => controls.setSpeed(2);
+
+  const restartBtn = document.createElement('button');
+  restartBtn.type = 'button';
+  restartBtn.className = 'hud-btn hud-btn-danger';
+  restartBtn.textContent = UI_TEXTS.restart;
+  restartBtn.onclick = () => controls.restart();
+
+  pauseBtn.title = 'Tạm dừng / Tiếp tục (P)';
+  pauseBtn.setAttribute('aria-keyshortcuts', 'P');
+  settings.append(speed1Btn, speed2Btn);
+  controlsGroup.append(settings,pauseBtn,playback);
+  topBar.append(statsGroup);
+  if(tactics) topBar.append(tactics.spells);
+
+  // Bottom Grid
+  const bottomGrid = document.createElement('div');
+  bottomGrid.className = 'hud-bottom-grid';
+
+  // Left: Tactical Column
+  const tacticalColumn = document.createElement('div');
+  tacticalColumn.className = 'hud-tactical-column';
+
+  // Build section
+  const isPrototypeSingleTower = config.towers.length === 1 && config.towers[0].type === 'tank' && config.towers[0].levels.length === 1;
+  const buildPanel = document.createElement('section');
+  buildPanel.className = 'hud-panel';
+
+  const buildTitle = document.createElement('div');
+  buildTitle.className = 'hud-section-title';
+  buildTitle.textContent = 'Chế độ xây dựng';
+
+  if(campaign){
+    const change=document.createElement('button');
+    change.className='stage-switch';
+    change.type='button';
+    const second=config.stage===2;
+    change.textContent=second?'← Màn 01':campaign.unlocked?'Màn 02 →':'Màn 02 · Khóa';
+    change.title=second?'Tiền đồn khai khoáng':campaign.unlocked?'Hẻm núi Lam · 32 đợt':'Thắng màn 01 để mở Hẻm núi Lam';
+    change.disabled=!second && !campaign.unlocked;
+    change.onclick=()=>{
+      const snap=currentState.snapshot;
+      if((snap.wave.current || snap.towers.length) && !window.confirm('Đổi màn và bỏ trận đang chơi?')) return;
+      campaign.change(second?1:2);
+    };
+    buildTitle.classList.add('stage-heading');
+    buildTitle.append(change);
+  }
+  const buildRow = document.createElement('div');
+  buildRow.className = 'hud-build-row';
+
+  const towerBuildButtons = new Map<TowerType, HTMLButtonElement>();
+  let buildTankBtn: HTMLButtonElement | null = null;
+
+  if (isPrototypeSingleTower) {
+    buildTankBtn = document.createElement('button');
+    buildTankBtn.type = 'button';
+    buildTankBtn.className = 'hud-btn hud-btn-primary';
+    buildTankBtn.textContent = UI_TEXTS.buildModeInactive;
+    buildTankBtn.onclick = () => {
+      if (currentState.paused) return;
+      controls.selectTower(currentState.selectedTower === 'tank' ? null : 'tank');
+    };
+    buildRow.append(buildTankBtn);
+  } else {
+    for (const towerDef of config.towers) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hud-btn hud-tower-build-btn';
+      btn.dataset.towerType = towerDef.type;
+      btn.title = getTowerRole(towerDef.type)+(config.stage?' '+counterHint(towerDef.type):'');
+      decorateTower(btn, towerDef, towerBuildButtons.size + 1);
+      btn.onclick = () => {
+        if (currentState.paused) return;
+        const lock = getTowerLockInfo(config, currentState.snapshot, towerDef.type);
+        if (!lock.unlocked) return;
+        controls.selectTower(currentState.selectedTower === towerDef.type ? null : towerDef.type);
+      };
+      towerBuildButtons.set(towerDef.type, btn);
+      buildRow.append(btn);
+    }
+  }
+
+  const cancelBuildBtn = document.createElement('button');
+  cancelBuildBtn.type = 'button';
+  cancelBuildBtn.className = 'hud-btn';
+  cancelBuildBtn.textContent = UI_TEXTS.cancelBuild;
+  cancelBuildBtn.onclick = () => {
+    if (currentState.paused) return;
+    controls.selectTower(null);
+  };
+
+  buildRow.append(cancelBuildBtn);
+
+  const tankStatsSummary = document.createElement('p');
+  tankStatsSummary.className = 'hud-stats-note';
+  tankStatsSummary.textContent = UI_TEXTS.tankStatsSummary;
+
+  buildPanel.append(buildTitle, buildRow);
+  const buildInfo = document.createElement('details');
+  buildInfo.className = 'build-info';
+  const infoTitle = document.createElement('summary');
+  infoTitle.className = 'hud-section-title';
+  infoTitle.textContent = 'Thông số xây dựng';
+  buildInfo.append(infoTitle, tankStatsSummary);
+  const comparison=config.stage?towerComparison(config):null;
+  if(comparison){
+    const compare=document.createElement('button');
+    compare.type='button';
+    compare.className='compare-towers';
+    compare.textContent='So sánh trụ';
+    compare.setAttribute('aria-haspopup','dialog');
+    let resume=false;
+    compare.onclick=()=>{
+      resume=!currentState.paused;
+      if(resume) controls.setPaused(true);
+      comparison.showModal();
+    };
+    comparison.onclose=()=>{if(resume && !disposed) controls.setPaused(false);};
+    container.append(comparison);
+    buildPanel.append(compare);
+  }
+  buildPanel.append(buildInfo);
+
+  // Tower Readout section (pre-allocated field value spans)
+  const readoutPanel = document.createElement('section');
+  readoutPanel.className = 'tower-management';
+  const readoutDetails = document.createElement('details');
+  const readoutTitle = document.createElement('summary');
+  readoutTitle.className = 'selected-tower-summary';
+  const towerName = document.createElement('strong');
+  const towerLevel = document.createElement('span');
+  readoutTitle.append(towerName,towerLevel);
+
+  const towerChipList = document.createElement('div');
+  towerChipList.className = 'hud-tower-selector';
+
+  const readoutContent = document.createElement('div');
+  readoutContent.className = 'hud-readout-grid';
+
+  const createReadoutField = (label: string) => {
+    const itemEl = document.createElement('div');
+    itemEl.className = 'hud-readout-item';
+    const lblSpan = document.createElement('span');
+    lblSpan.className = 'hud-stat-label';
+    lblSpan.textContent = `${label} `;
+    const valSpan = document.createElement('span');
+    itemEl.append(lblSpan, valSpan);
+    readoutContent.append(itemEl);
+    return valSpan;
+  };
+
+  const roTypeVal = createReadoutField('Loại:');
+  const roLevelVal = createReadoutField('Cấp độ:');
+  const roCellVal = createReadoutField('Vị trí:');
+  const roStatusVal = createReadoutField('Trạng thái:');
+  const roDamageVal = createReadoutField('Sát thương:');
+  const roRangeVal = createReadoutField('Tầm bắn:');
+  const roCooldownVal = createReadoutField('Hồi đạn:');
+  const roBlastVal = createReadoutField('Nổ lan:');
+  const roTraitVal = createReadoutField('Đặc tính:');
+  const roCostVal = createReadoutField('Chi phí:');
+  const roTargetVal = createReadoutField('Khóa đích:');
+
+  const readoutActions = document.createElement('div');
+  readoutActions.className = 'hud-upgrade-row';
+
+  const upgradeBtn = document.createElement('button');
+  upgradeBtn.type = 'button';
+  upgradeBtn.className = 'hud-btn hud-btn-primary';
+
+  const sellBtn = document.createElement('button');
+  sellBtn.type = 'button';
+  sellBtn.className = 'hud-btn hud-btn-danger';
+
+  readoutActions.append(upgradeBtn, sellBtn);
+
+  const readoutPrompt = document.createElement('p');
+  readoutPrompt.className = 'hud-readout-muted';
+  readoutPrompt.textContent = UI_TEXTS.inspectPrompt;
+
+  const m1Limitation = document.createElement('p');
+  m1Limitation.className = isPrototypeSingleTower ? 'hud-stats-note hud-readout-muted' : 'hud-stats-note hud-readout-muted hud-hidden';
+  m1Limitation.textContent = UI_TEXTS.m1LimitationNote;
+
+  readoutDetails.append(readoutTitle,towerChipList,readoutContent,m1Limitation);
+  readoutPanel.append(readoutPrompt,readoutDetails,readoutActions);
+  const buildScroll = document.createElement('div');
+  buildScroll.className = 'build-scroll';
+  buildScroll.append(buildPanel);
+  tacticalColumn.append(buildScroll);
+
+  const assetNotice = document.createElement('div');
+  assetNotice.className = 'hud-panel hud-asset-notice hud-hidden';
+  assetNotice.setAttribute('role', 'status');
+
+  const introNotice = document.createElement('div');
+  introNotice.className = 'hud-panel hud-intro-notice hud-hidden';
+  introNotice.setAttribute('role', 'status');
+
+  const feedbackBox = document.createElement('div');
+  feedbackBox.className = 'hud-panel hud-feedback-box hud-feedback-info';
+  feedbackBox.setAttribute('role', 'status');
+  feedbackBox.textContent = lastCommandMessage;
+
+  const waveActionsPanel = document.createElement('section');
+  waveActionsPanel.className = 'hud-panel hud-wave-actions';
+
+  const startWaveBtn = document.createElement('button');
+  startWaveBtn.type = 'button';
+  startWaveBtn.className = 'hud-btn hud-btn-primary wave-start';
+  startWaveBtn.textContent = UI_TEXTS.startWave;
+  startWaveBtn.onclick = () => {
+    if (currentState.paused) return;
+    controls.startWave();
+  };
+
+  const wavePreviewText = document.createElement('div');
+  wavePreviewText.className = 'hud-wave-preview';
+
+  startWaveBtn.title = 'Gọi đợt kế tiếp (N)';
+  startWaveBtn.setAttribute('aria-keyshortcuts', 'N');
+  cancelBuildBtn.title = 'Hủy chọn (Esc)';
+  cancelBuildBtn.setAttribute('aria-keyshortcuts', 'Escape');
+  const autoButton = document.createElement('button');
+  autoButton.type = 'button';
+  autoButton.className = 'hud-btn auto-wave';
+  autoButton.onclick = () => controls.setAutoWave?.(!currentState.autoWave);
+  const waveHeading = document.createElement('div');
+  waveHeading.className = 'wave-heading';
+  const waveTitle = document.createElement('strong');
+  waveTitle.textContent = 'Đợt tấn công';
+  waveHeading.append(waveTitle,autoButton);
+  waveActionsPanel.append(waveHeading,wavePreviewText);
+  playback.append(startWaveBtn, restartBtn);
+  const expand = document.createElement('button');
+  expand.type = 'button';
+  expand.className = 'hud-btn expand-map';
+  expand.title = 'Bật hoặc tắt bản đồ rộng (M)';
+  expand.setAttribute('aria-keyshortcuts', 'M');
+  expand.setAttribute('aria-pressed', 'false');
+  expand.textContent = '⛶';
+  expand.setAttribute('aria-label', 'Bản đồ rộng');
+  expand.onclick = () => {
+    const wide = container.classList.toggle('wide-map');
+    expand.setAttribute('aria-pressed', String(wide));
+    expand.textContent = wide ? '↙' : '⛶';
+  };
+  settings.prepend(expand);
+  const sound = audio?.mount(settings, initial);
+  const briefing = document.createElement('details');
+  briefing.className = 'hud-panel briefing';
+  const briefingTitle = document.createElement('summary');
+  briefingTitle.textContent = 'Thông tin đợt mới';
+  briefing.append(briefingTitle, introNotice);
+  if(tactics){
+    waveActionsPanel.append(tactics.notice);
+    readoutPanel.insertBefore(tactics.tools,readoutActions);
+  }
+  waveActionsPanel.append(briefing,readoutPanel);
+  tacticalColumn.append(waveActionsPanel);
+  buildScroll.append(assetNotice);
+
+  // Right: Instructions Panel
+  const instructionsPanel = document.createElement('aside');
+  instructionsPanel.className = 'hud-panel hud-instructions-panel';
+
+  const instructionsTitle = document.createElement('div');
+  instructionsTitle.className = 'hud-section-title';
+  instructionsTitle.textContent = UI_TEXTS.instructionsTitle;
+
+  const instructionsList = document.createElement('ol');
+  instructionsList.className = 'hud-instructions-list';
+  for (const text of UI_TEXTS.instructions) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    instructionsList.append(li);
+  }
+
+  const guide = document.createElement('details');
+  const guideTitle = document.createElement('summary');
+  guideTitle.append(instructionsTitle);
+  guide.append(guideTitle, instructionsList);
+  instructionsPanel.append(guide);
+  buildScroll.append(instructionsPanel);
+  const legend = document.createElement('div');
+  legend.className = 'map-legend';
+  legend.innerHTML = '<span>Điểm xuất hiện</span><span>Căn cứ</span><span>Núi đá</span>';
+  if(config.flight){
+    const marker=document.createElement('span');
+    marker.className='flight-key';
+    marker.textContent='Đường bay';
+    legend.insertBefore(marker,legend.lastChild);
+  }
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'shortcuts';
+  shortcuts.textContent = '1–7  Chọn tháp   ·   Esc  Hủy   ·   N  Gọi đợt   ·   P  Tạm dừng   ·   M  Bản đồ rộng';
+  instructionsList.after(shortcuts);
+  if(tactics) {
+    for(const tip of [
+      'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
+      'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
+      'Chọn trụ để đổi ưu tiên. Ở cấp 3, chọn một nhánh miễn phí vĩnh viễn cho trụ đó.',
+      'Vạch xanh xám biểu thị mức giáp cố định. Vạch máu ngắn dần khi quái bị thương.'
+    ]){
+      const item=document.createElement('li'); item.textContent=tip; instructionsList.append(item);
+    }
+  }
+  if (isCampaign(config)) {
+    const gallery = document.createElement('a');
+    gallery.href = '/src/bench/towers.html';
+    gallery.target = '_blank';
+    gallery.rel = 'noopener';
+    gallery.className = 'tower-gallery';
+    gallery.textContent = 'Xem kho tháp 3D ↗';
+    guide.append(gallery);
+  }
+  const shortcut = (e: KeyboardEvent) => {
+    if (disposed || terminalOpen || comparison?.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.isComposing) return;
+    if ((e.target as HTMLElement | null)?.matches?.('input, textarea, select, [contenteditable]')) return;
+    const key = e.key.toLowerCase();
+    const button = key === 'm' ? expand : key === 'p' ? pauseBtn : key === 'n' ? startWaveBtn
+      : key === 'escape' ? cancelBuildBtn : /^[1-7]$/.test(key) ? Array.from(towerBuildButtons.values())[Number(key)-1] : null;
+    if (button && !button.disabled) {
+      e.preventDefault();
+      button.click();
+    }
+  };
+  document.addEventListener('keydown', shortcut);
+
+  bottomGrid.append(tacticalColumn, feedbackBox, legend);
+  bottomGrid.append(controlsGroup);
+  container.append(topBar, bottomGrid);
+
+  // Terminal Overlay (won / lost)
+  const terminalOverlay = document.createElement('div');
+  terminalOverlay.className = 'hud-terminal-overlay hud-hidden';
+  terminalOverlay.setAttribute('role', 'dialog');
+  terminalOverlay.setAttribute('aria-modal', 'true');
+  terminalOverlay.inert = true;
+
+  const terminalCard = document.createElement('div');
+  terminalCard.className = 'hud-panel hud-terminal-card';
+
+  const terminalTitle = document.createElement('h2');
+  terminalTitle.id = `hud-terminal-title-${hudUid}`;
+  terminalTitle.className = 'hud-terminal-title';
+
+  const terminalMsg = document.createElement('p');
+  terminalMsg.id = `hud-terminal-message-${hudUid}`;
+  terminalMsg.className = 'hud-terminal-message';
+
+  terminalOverlay.setAttribute('aria-labelledby', terminalTitle.id);
+  terminalOverlay.setAttribute('aria-describedby', terminalMsg.id);
+
+  const terminalRestartBtn = document.createElement('button');
+  terminalRestartBtn.type = 'button';
+  terminalRestartBtn.className = 'hud-btn hud-btn-primary';
+  terminalRestartBtn.textContent = 'Chơi lại trận mới';
+  terminalRestartBtn.onclick = () => controls.restart();
+
+  terminalCard.append(terminalTitle, terminalMsg, terminalRestartBtn);
+  const travel=document.createElement('button');
+  if(campaign){
+    travel.type='button';
+    travel.className='hud-btn hud-btn-primary';
+    travel.textContent=config.stage===2?'← Màn 01 · Tiền đồn khai khoáng':'Màn 02 · Hẻm núi Lam →';
+    travel.onclick=()=>campaign.change(config.stage===2?1:2);
+    terminalCard.append(travel);
+  }
+  terminalOverlay.append(terminalCard);
+  container.append(terminalOverlay);
+
+  // Stop canvas pointer leakage on interactive panels
+  const stopProp = (e: Event) => e.stopPropagation();
+  const interactivePanels = [
+    topBar,
+    buildPanel,
+    readoutPanel,
+    assetNotice,
+    introNotice,
+    feedbackBox,
+    controlsGroup,
+    waveActionsPanel,
+    buildInfo,
+    instructionsPanel,
+    terminalOverlay,
+    terminalCard,
+  ];
+  for (const panel of interactivePanels) {
+    panel.addEventListener('pointerdown', stopProp);
+    panel.addEventListener('pointermove', stopProp);
+    panel.addEventListener('wheel', stopProp);
+  }
+
+  root.append(container);
+
+  const getModalFocusables = (): HTMLElement[] => {
+    const candidates = Array.from(
+      terminalOverlay.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    return candidates.filter(el => !el.classList.contains('hud-hidden'));
+  };
+
+  const applyTerminalIsolation = () => {
+    topBar.inert = true;
+    topBar.setAttribute('aria-hidden', 'true');
+    bottomGrid.inert = true;
+    bottomGrid.setAttribute('aria-hidden', 'true');
+
+    inertedSiblings.length = 0;
+    const parent = root.parentElement;
+    if (parent) {
+      for (const child of Array.from(parent.children)) {
+        if (
+          child !== root
+          && child instanceof HTMLElement
+          && child.tagName !== 'SCRIPT'
+          && child.tagName !== 'STYLE'
+        ) {
+          inertedSiblings.push({
+            el: child,
+            hadInert: child.inert,
+            prevAriaHidden: child.getAttribute('aria-hidden'),
+          });
+          child.inert = true;
+          child.setAttribute('aria-hidden', 'true');
+        }
+      }
+    }
+  };
+
+  const restoreBackgroundIsolation = () => {
+    topBar.inert = false;
+    topBar.removeAttribute('aria-hidden');
+    bottomGrid.inert = false;
+    bottomGrid.removeAttribute('aria-hidden');
+
+    for (const entry of inertedSiblings) {
+      entry.el.inert = entry.hadInert;
+      if (entry.prevAriaHidden === null) {
+        entry.el.removeAttribute('aria-hidden');
+      } else {
+        entry.el.setAttribute('aria-hidden', entry.prevAriaHidden);
+      }
+    }
+    inertedSiblings.length = 0;
+  };
+
+  const openTerminalModal = () => {
+    if (terminalOpen) return;
+    terminalOpen = true;
+    const active = document.activeElement;
+    previousFocus = active instanceof HTMLElement && !terminalOverlay.contains(active) ? active : null;
+    applyTerminalIsolation();
+    terminalOverlay.inert = false;
+    terminalOverlay.classList.remove('hud-hidden');
+    document.addEventListener('keydown', onDocumentKeyDown, true);
+    document.addEventListener('focusin', onDocumentFocusIn, true);
+    if (previousFocus) {
+      previousFocus.blur();
+    }
+    terminalRestartBtn.focus();
+  };
+
+  const closeTerminalModal = (restoreFocus: boolean) => {
+    if (!terminalOpen) return;
+    terminalOpen = false;
+    document.removeEventListener('keydown', onDocumentKeyDown, true);
+    document.removeEventListener('focusin', onDocumentFocusIn, true);
+    terminalOverlay.classList.add('hud-hidden');
+    terminalOverlay.inert = true;
+    restoreBackgroundIsolation();
+    if (
+      restoreFocus
+      && previousFocus
+      && previousFocus.isConnected
+      && !previousFocus.hasAttribute('disabled')
+      && !previousFocus.inert
+    ) {
+      previousFocus.focus();
+    }
+    previousFocus = null;
+  };
+
+  const onDocumentKeyDown = (e: KeyboardEvent) => {
+    if (disposed || !terminalOpen || !container.isConnected) return;
+
+    if (e.key === 'Tab') {
+      const focusables = getModalFocusables();
+      if (focusables.length === 0) return;
+      const active = document.activeElement as HTMLElement | null;
+      const idx = active ? focusables.indexOf(active) : -1;
+      let nextIdx: number;
+      if (idx === -1) {
+        nextIdx = e.shiftKey ? focusables.length - 1 : 0;
+      } else if (e.shiftKey) {
+        nextIdx = idx <= 0 ? focusables.length - 1 : idx - 1;
+      } else {
+        nextIdx = idx >= focusables.length - 1 ? 0 : idx + 1;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      focusables[nextIdx].focus();
+      return;
+    }
+
+    const target = e.target;
+    if (target instanceof Node && !terminalOverlay.contains(target)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  const onDocumentFocusIn = (e: FocusEvent) => {
+    if (disposed || !terminalOpen || !container.isConnected) return;
+    const target = e.target;
+    if (target instanceof Node && !terminalOverlay.contains(target)) {
+      const focusables = getModalFocusables();
+      focusables[0]?.focus();
+    }
+  };
+
+  let currentState = initial;
+
+  const applyFeedback = (msg: string, type: 'info' | 'success' | 'error') => {
+    if (feedbackBox.textContent !== msg) {
+      feedbackBox.textContent = msg;
+    }
+    const targetClass = `hud-panel hud-feedback-box hud-feedback-${type}`;
+    if (feedbackBox.className !== targetClass) {
+      feedbackBox.className = targetClass;
+    }
+  };
+
+  const updateReadout = (snapshotTowers: readonly TowerSnapshot[]) => {
+    let activeTower: TowerSnapshot | undefined;
+    if (selectedExistingTowerId !== null) {
+      activeTower = snapshotTowers.find(t => t.id === selectedExistingTowerId);
+      if (!activeTower) selectedExistingTowerId = null;
+    }
+
+    if (!activeTower && currentState.hoverCell) {
+      const hc = currentState.hoverCell;
+      activeTower = snapshotTowers.find(t =>
+        hc.x >= t.cell.x && hc.x < t.cell.x + t.footprint.width &&
+        hc.z >= t.cell.z && hc.z < t.cell.z + t.footprint.depth,
+      );
+    }
+
+    if (!activeTower && snapshotTowers.length > 0) {
+      activeTower = snapshotTowers[snapshotTowers.length - 1];
+    }
+
+    // Update chips list only when tower IDs actually change
+    const currentChips = Array.from(towerChipList.children) as HTMLButtonElement[];
+    const towerIds = snapshotTowers.map(t => t.id);
+    const chipIds = currentChips.map(c => Number(c.dataset.id));
+    const sameList = towerIds.length === chipIds.length && towerIds.every((id, i) => id === chipIds[i]);
+
+    if (!sameList) {
+      towerChipList.replaceChildren();
+      for (const t of snapshotTowers) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'hud-btn hud-tower-chip';
+        chip.dataset.id = String(t.id);
+        chip.textContent = `#${t.id} (${t.cell.x},${t.cell.z})`;
+        chip.onclick = () => {
+          selectedExistingTowerId = t.id;
+          controls.inspectTower(t.id);
+          updateReadout(currentState.snapshot.towers);
+        };
+        towerChipList.append(chip);
+      }
+    }
+
+    for (const chip of towerChipList.children as HTMLCollectionOf<HTMLButtonElement>) {
+      chip.classList.toggle('hud-btn-active', Number(chip.dataset.id) === activeTower?.id);
+    }
+
+    tactics?.render(currentState,activeTower);
+    readoutDetails.hidden = !activeTower;
+    if (activeTower) {
+      towerName.textContent = getTowerName(activeTower.towerType)+' #'+activeTower.id;
+      towerLevel.textContent = 'Cấp '+activeTower.level;
+      readoutPrompt.classList.add('hud-hidden');
+      readoutContent.classList.remove('hud-hidden');
+      readoutActions.classList.remove('hud-hidden');
+
+      const towerConfig = config.towers.find(t => t.type === activeTower!.towerType);
+      const levelConfig = towerConfig?.levels.find(l => l.level === activeTower!.level);
+      const stats = levelConfig && specialize(levelConfig.stats,activeTower.towerType,activeTower.branch);
+
+      const deployText = activeTower.state === 'deploying'
+        ? `${UI_TEXTS.deployingStatus} (${Math.round(activeTower.deployProgress * 100)}%)`
+        : UI_TEXTS.readyStatus;
+
+      const targetText = activeTower.targetId !== null
+        ? UI_TEXTS.targetFormat(activeTower.targetId)
+        : UI_TEXTS.targetNone;
+
+      roTypeVal.textContent = `${getTowerName(activeTower.towerType)} #${activeTower.id}`;
+      roLevelVal.textContent = `Cấp ${activeTower.level} / ${towerConfig?.levels.length ?? 1}`;
+      roCellVal.textContent = `(${activeTower.cell.x}, ${activeTower.cell.z})`;
+      roStatusVal.textContent = deployText;
+      roDamageVal.textContent = stats ? String(+stats.damage.toFixed(2)) : '40';
+      roRangeVal.textContent = stats ? `${effectiveRange(stats.range,currentState.snapshot)} ô` : '5.0 ô';
+      roCooldownVal.textContent = stats ? `${stats.cooldownTicks} tick (${(stats.cooldownTicks / 30).toFixed(1)}s)` : '30 tick';
+      roBlastVal.textContent = stats ? `${stats.blastRadius} ô` : '1.5 ô';
+      roTraitVal.textContent = stats ? formatWeaponTrait(stats) : 'Tiêu chuẩn';
+      roCostVal.textContent = levelConfig ? `${levelConfig.cost} (Hoàn: ${levelConfig.refund})` : '100';
+      roTargetVal.textContent = targetText;
+
+      const snap = currentState.snapshot;
+      const isTerminal = snap.phase === 'won' || snap.phase === 'lost';
+      const up = queryUpgrade(config, snap, activeTower.id);
+      if (up.nextLevel !== null) {
+        upgradeBtn.textContent = UI_TEXTS.upgradeLabel(up.nextLevel, up.cost);
+        upgradeBtn.disabled = currentState.paused || isTerminal || !up.verdict.accepted;
+      } else {
+        upgradeBtn.textContent = UI_TEXTS.maxLevelReached;
+        upgradeBtn.disabled = true;
+      }
+      upgradeBtn.onclick = () => {
+        if (currentState.paused) return;
+        controls.upgradeTower(activeTower!.id);
+      };
+
+      const sell = querySell(config, snap, activeTower.id);
+      sellBtn.textContent = UI_TEXTS.sellLabel(sell.refund);
+      sellBtn.disabled = currentState.paused || isTerminal || !sell.verdict.accepted;
+      sellBtn.onclick = () => {
+        if (currentState.paused) return;
+        controls.sellTower(activeTower!.id);
+      };
+    } else {
+      readoutPrompt.classList.remove('hud-hidden');
+      readoutContent.classList.add('hud-hidden');
+      readoutActions.classList.add('hud-hidden');
+    }
+  };
+
+  const render = (
+    state: GameReadModel,
+    results?: readonly CommandResult[],
+    events?: readonly SimEvent[],
+  ) => {
+    currentState = state;
+    const snap = state.snapshot;
+
+    // Safe textContent updates
+    moneyVal.textContent = String(snap.money);
+    durabilityVal.textContent = `${snap.baseDurability}`;
+    waveVal.textContent = `${snap.wave.current} / ${snap.wave.total}`;
+
+
+    phaseBadge.className = `hud-phase-badge phase-${snap.phase}`;
+
+    // Pause / Speed buttons
+    pauseBtn.textContent = state.paused ? UI_TEXTS.resume : UI_TEXTS.pause;
+    pauseBtn.classList.toggle('hud-btn-active', state.paused);
+    speed1Btn.classList.toggle('hud-btn-active', state.speed === 1);
+    speed2Btn.classList.toggle('hud-btn-active', state.speed === 2);
+
+    // Build mode buttons (mutating interactions disabled while paused or terminal)
+    const isTerminal = snap.phase === 'won' || snap.phase === 'lost';
+    if (buildTankBtn) {
+      buildTankBtn.classList.toggle('hud-btn-active', state.selectedTower === 'tank');
+      buildTankBtn.textContent = state.selectedTower === 'tank' ? UI_TEXTS.buildModeActive : UI_TEXTS.buildModeInactive;
+      buildTankBtn.disabled = state.paused || isTerminal;
+      tankStatsSummary.textContent = UI_TEXTS.tankStatsSummary;
+    } else {
+      for (const towerDef of config.towers) {
+        const btn = towerBuildButtons.get(towerDef.type);
+        if (!btn) continue;
+        const lock = getTowerLockInfo(config, snap, towerDef.type);
+        const l1 = towerDef.levels[0];
+        const locked = !lock.unlocked;
+        const label = locked ? UI_TEXTS.lockedWaveLabel(lock.unlockWave) : '';
+        const note = btn.querySelector('small')!;
+        if (note.textContent !== label) note.textContent = label;
+        btn.disabled = locked || state.paused || isTerminal;
+        btn.classList.toggle('hud-tower-btn-locked', locked);
+        btn.classList.toggle('unaffordable', !locked && snap.money < l1.cost);
+        const selected = !locked && state.selectedTower === towerDef.type;
+        btn.classList.toggle('hud-btn-active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
+      }
+      if (state.selectedTower) {
+        const selDef = config.towers.find(t => t.type === state.selectedTower);
+        if (selDef) {
+          const l1 = selDef.levels[0];
+          tankStatsSummary.textContent = `${getTowerName(selDef.type)}: ${getTowerRole(selDef.type)} ${config.stage?counterHint(selDef.type):''} ${formatTowerStatsSummary(selDef, {...l1.stats,range:effectiveRange(l1.stats.range,snap)}, l1.cost)}`;
+        }
+      } else {
+        tankStatsSummary.textContent = 'Chọn một loại tháp để xem thông số và đặt lên bản đồ.';
+      }
+    }
+    cancelBuildBtn.disabled = state.paused || isTerminal || state.selectedTower === null;
+
+    // Start wave button logic: valid only in preparing or intermission, with next wave available, and not paused
+    const canStartWave = !state.paused
+      && (snap.phase === 'preparing' || snap.phase === 'intermission')
+      && snap.wave.next !== null;
+    startWaveBtn.disabled = !canStartWave;
+    autoButton.hidden = state.autoWave === undefined;
+    autoButton.disabled = isTerminal;
+    autoButton.setAttribute('aria-pressed', String(!!state.autoWave));
+    const timerLabel = state.waveSeconds === undefined ? '' : ' · ' + state.waveSeconds + 's';
+    const autoLabel = (state.autoWave ? 'Tự động bật' : 'Tự động tắt') + timerLabel;
+    if (autoButton.textContent !== autoLabel) autoButton.textContent = autoLabel;
+    autoButton.classList.toggle('countdown-end', (state.waveSeconds ?? 10) <= 3);
+
+    if (snap.phase === 'combat') {
+      startWaveBtn.textContent = UI_TEXTS.waveInProgress;
+    } else if (snap.wave.next === null && (snap.phase === 'won' || snap.phase === 'lost' || snap.wave.completed >= snap.wave.total)) {
+      startWaveBtn.textContent = UI_TEXTS.allWavesCompleted;
+    } else {
+      const bonus=snap.phase==='intermission' && snap.intermissionTick!==undefined && isCampaign(config)
+        ? earlyReward(snap.tick-snap.intermissionTick):0;
+      startWaveBtn.textContent=UI_TEXTS.startWave+(bonus?'  +'+bonus:'');
+    }
+
+    // Wave Preview (grouped Vietnamese enemy breakdown)
+    if (snap.wave.next !== null && snap.wave.next <= config.waves.length) {
+      const wavePreview = getWavePreview(config, snap.wave.next);
+      if (wavePreview) {
+        const elite=config.waves[wavePreview.wave-1].spawns.find(e=>e.boss);
+        const groups=wavePreview.groups.flatMap(g=>{
+          const count=g.count-(elite?.enemyType===g.enemyType?1:0);
+          return count?[getEnemyName(g.enemyType)+' ×'+count]:[];
+        });
+        if(elite?.boss) groups.unshift(bosses[elite.boss].name);
+        const breakdown=groups.join(', ');
+        wavePreviewText.textContent = `Đợt kế tiếp: ${wavePreview.wave} (${wavePreview.totalEnemies} quái vật) — ${breakdown}`;
+      }
+    } else {
+      wavePreviewText.textContent = 'Không còn đợt quái nào tiếp theo.';
+    }
+
+    // Gradual Introductions Notice for M2 campaigns
+    const introWave = config.waves.length > 2 && !(config.waves.length===3 && config.waves[0].spawns.some(e=>e.boss))
+      ? (snap.phase === 'combat' ? snap.wave.current : snap.wave.next)
+      : null;
+    if (introWave !== null) {
+      const intro = getWaveIntroductions(schedule, introWave);
+      if (intro.newTowers.length > 0 || intro.newEnemies.length > 0) {
+        const lines: string[] = [`Đợt ${introWave} — Giới thiệu mới:`];
+        for (const t of intro.newTowers) {
+          lines.push(`• Mở khóa tháp: ${t.name} — ${t.role} (${t.counterNote})`);
+        }
+        for (const e of intro.newEnemies) {
+          lines.push(`• Quái vật mới: ${e.name} — ${e.trait} Khắc chế: ${e.counterNote}`);
+        }
+        const msg = lines.join('\n');
+        if (introNotice.textContent !== msg) {
+          introNotice.textContent = msg;
+        }
+        introNotice.classList.remove('hud-hidden');
+      } else {
+        introNotice.classList.add('hud-hidden');
+      }
+    } else {
+      introNotice.classList.add('hud-hidden');
+    }
+
+    // Hover tracking to clear sticky command feedback when moving to a new cell
+    const hoverKey = state.hoverCell ? `${state.hoverCell.x},${state.hoverCell.z}` : null;
+    if (hoverKey !== lastHoverKey) {
+      lastHoverKey = hoverKey;
+      commandFeedbackSticky = false;
+    }
+
+    // Sync presentation tower inspection from read model
+    if (state.inspectedTowerId !== lastInspectedTowerId) {
+      lastInspectedTowerId = state.inspectedTowerId;
+      selectedExistingTowerId = state.inspectedTowerId;
+    }
+
+    // Command results feedback
+    if (results && results.length > 0) {
+      const lastResult = results[results.length - 1];
+      commandFeedbackSticky = true;
+      if (lastResult.accepted) {
+        const builtEvents = events?.filter((e): e is Extract<SimEvent, { type: 'TowerBuilt' }> => e.type === 'TowerBuilt');
+        const lastBuiltEvent = builtEvents?.[builtEvents.length - 1];
+        const upgradedEvents = events?.filter((e): e is Extract<SimEvent, { type: 'TowerUpgraded' }> => e.type === 'TowerUpgraded');
+        const lastUpgradedEvent = upgradedEvents?.[upgradedEvents.length - 1];
+        const soldEvents = events?.filter((e): e is Extract<SimEvent, { type: 'TowerSold' }> => e.type === 'TowerSold');
+        const lastSoldEvent = soldEvents?.[soldEvents.length - 1];
+
+        if (lastBuiltEvent) {
+          lastCommandMessage = lastBuiltEvent.towerType === 'tank' && isPrototypeSingleTower
+            ? UI_TEXTS.buildSuccess
+            : UI_TEXTS.buildTowerSuccess(getTowerName(lastBuiltEvent.towerType));
+          if (state.inspectedTowerId === null) {
+            selectedExistingTowerId = lastBuiltEvent.towerId;
+          }
+        } else if (lastUpgradedEvent) {
+          lastCommandMessage = UI_TEXTS.upgradeSuccess(
+            getTowerName(lastUpgradedEvent.towerType),
+            lastUpgradedEvent.level,
+            lastUpgradedEvent.cost,
+          );
+        } else if (lastSoldEvent) {
+          lastCommandMessage = UI_TEXTS.sellSuccess(
+            getTowerName(lastSoldEvent.towerType),
+            lastSoldEvent.refund,
+          );
+        } else if(lastResult.action){
+          const action=lastResult.action;
+          if(action==='freeze') lastCommandMessage='Đã đóng băng quái trong 3 giây.';
+          else if(action==='surge') lastCommandMessage='Tăng 50% sát thương trực tiếp trong 6 giây.';
+          else if(action==='power'||action==='reach') lastCommandMessage='Đã chọn nhánh cho trụ #'+lastResult.entityId+'.';
+          else lastCommandMessage='Ưu tiên '+priorities[action].toLowerCase()+' · Trụ #'+lastResult.entityId;
+        } else if (snap.phase === 'combat') {
+          lastCommandMessage = UI_TEXTS.startWaveSuccess+(lastResult.bonus?'  +'+lastResult.bonus+' tiền gọi sớm':'');
+        } else {
+          lastCommandMessage = UI_TEXTS.buildSuccess;
+        }
+        lastCommandType = 'success';
+      } else {
+        lastCommandMessage = getRejectReasonMessage(lastResult.reason);
+        lastCommandType = 'error';
+      }
+    }
+
+    if (state.paused) {
+      applyFeedback(UI_TEXTS.pausedNotice, 'info');
+    } else if (commandFeedbackSticky) {
+      applyFeedback(lastCommandMessage, lastCommandType);
+    } else if (state.selectedTower && state.hoverCell && state.preview) {
+      if (state.preview.verdict.accepted) {
+        const msg = state.selectedTower === 'tank' && state.preview.cost === 100
+          ? UI_TEXTS.previewValid
+          : UI_TEXTS.previewValidTower(getTowerName(state.selectedTower), state.preview.cost);
+        applyFeedback(msg, 'success');
+      } else {
+        applyFeedback(getRejectReasonMessage(state.preview.verdict.reason), 'error');
+      }
+    } else {
+      applyFeedback(lastCommandMessage, lastCommandType);
+    }
+
+    // Creature asset readiness / degraded fallback notice
+    const assetStatus = state.creatureAssetStatus ?? 'ready';
+    if (assetStatus === 'loading') {
+      if (assetNotice.textContent !== UI_TEXTS.creatureAssetLoading) {
+        assetNotice.textContent = UI_TEXTS.creatureAssetLoading;
+      }
+      assetNotice.className = 'hud-panel hud-asset-notice hud-asset-loading';
+      assetNotice.setAttribute('role', 'status');
+    } else if (assetStatus === 'error') {
+      if (assetNotice.textContent !== UI_TEXTS.creatureAssetError) {
+        assetNotice.textContent = UI_TEXTS.creatureAssetError;
+      }
+      assetNotice.className = 'hud-panel hud-asset-notice hud-asset-error';
+      assetNotice.setAttribute('role', 'alert');
+    } else {
+      if (assetNotice.textContent !== '') {
+        assetNotice.textContent = '';
+      }
+      assetNotice.className = 'hud-panel hud-asset-notice hud-hidden';
+      assetNotice.setAttribute('role', 'status');
+    }
+
+    briefing.hidden = introNotice.classList.contains('hud-hidden');
+    const heading = introWave === null ? '' : 'Có gì mới ở đợt ' + introWave + '?';
+    if (briefingTitle.textContent !== heading) briefingTitle.textContent = heading;
+    pauseBtn.setAttribute('aria-pressed', String(state.paused));
+    speed1Btn.setAttribute('aria-pressed', String(state.speed === 1));
+    speed2Btn.setAttribute('aria-pressed', String(state.speed === 2));
+    phaseBadge.textContent = (state.paused ? 'Tạm dừng' : getPhaseLabel(snap.phase)) + timerLabel;
+    waveStat.style.setProperty('--progress', (100 * snap.wave.completed / snap.wave.total) + '%');
+    updateReadout(snap.towers);
+
+    // Terminal Overlay
+    if (snap.phase === 'won') {
+      terminalTitle.textContent = UI_TEXTS.winTitle;
+      terminalTitle.className = 'hud-terminal-title won';
+      if(!terminalOpen) campaign?.clear();
+      travel.classList.remove('hud-hidden');
+      terminalMsg.textContent = campaign && config.stage===1
+        ? 'Đã mở Hẻm núi Lam · 32 đợt. Màn mới bắt đầu với 360 tiền, Gatling và xe tăng.'
+        : UI_TEXTS.winMessage;
+      openTerminalModal();
+    } else if (snap.phase === 'lost') {
+      terminalTitle.textContent = UI_TEXTS.lossTitle;
+      terminalTitle.className = 'hud-terminal-title lost';
+      travel.classList.toggle('hud-hidden',config.stage!==2 && !campaign?.unlocked);
+      terminalMsg.textContent = UI_TEXTS.lossMessage;
+      openTerminalModal();
+    } else {
+      closeTerminalModal(true);
+    }
+  };
+
+  // Initial render
+  render(initial);
+
+  // Match-scoped subscription
+  const unsubscribe = subscribe(update => {
+    if (disposed) return;
+    render(update.state, update.results, update.events);
+    sound?.update(update);
+  });
+
+  return {
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      unsubscribe();
+      sound?.dispose();
+      document.removeEventListener('keydown', shortcut);
+      document.removeEventListener('keydown', onDocumentKeyDown, true);
+      document.removeEventListener('focusin', onDocumentFocusIn, true);
+      if (terminalOpen) {
+        const canRestoreExternal = Boolean(previousFocus && !container.contains(previousFocus));
+        closeTerminalModal(canRestoreExternal);
+      } else {
+        restoreBackgroundIsolation();
+      }
+      for (const panel of interactivePanels) {
+        panel.removeEventListener('pointerdown', stopProp);
+        panel.removeEventListener('pointermove', stopProp);
+        panel.removeEventListener('wheel', stopProp);
+      }
+      container.remove();
+    },
+  };
+}

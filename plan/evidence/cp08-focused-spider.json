@@ -1,0 +1,19 @@
+{
+  "result": {
+    "size": [
+      14.509722709655762,
+      4.956682920455933,
+      14.48993730545044
+    ],
+    "actions": [
+      "attack",
+      "die",
+      "fallasleep",
+      "neutral",
+      "sleep",
+      "wakeup",
+      "walk"
+    ]
+  },
+  "errors": []
+}

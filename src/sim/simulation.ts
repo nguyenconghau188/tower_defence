@@ -1,0 +1,347 @@
+import { dig, effectiveRange, shieldAllies, stormDuration } from './canyon';
+import { matchupFactor } from './matchups';
+import { isCampaign } from './config';
+import { abilities, bosses, bossPhase, earlyReward, priorities, promote, specialize } from './tactics';
+import { validateConfig } from './config';
+import type { GameConfig } from './config';
+import { applyLeak, awardBounty, spendMoney } from './economy';
+import { splashDamage } from './damage';
+import { advanceStatus, movementFactor } from './status';
+import { advanceShell, advanceHomingMissile, missileSnapshot, shellSnapshot } from './projectiles';
+import { fireWeapon } from './weapons';
+import type { WeaponAttack } from './weapons';
+import { detonateMissile } from './weapons/missile';
+import { selectTarget } from './targeting';
+import { advanceTower } from './towers';
+import type { TowerTiming } from './towers';
+import { moveEnemy, spawnEnemy, splitEnemy } from './enemies';
+import { advanceLaserLock } from './weapons/laser';
+import type { LaserLock } from './weapons/laser';
+import { queryBuild } from './grid';
+import { querySell, queryUpgrade } from './commands';
+import { createPath, flightPath } from './path';
+import { dueSpawns, isWaveComplete } from './waves';
+import { detachedReadonly } from './types';
+import type { Command, CommandResult, EnemySnapshot, EventPayload, Phase, ProjectileSnapshot,
+  SimEvent, SimSnapshot, Simulation, TowerSnapshot } from './types';
+
+export function createSimulation(config: GameConfig, seed: number): Simulation {
+  validateConfig(config);
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    throw new Error('seed: expected uint32');
+  }
+  const data = detachedReadonly(config);
+  // The prototype has no random decisions.
+  const damage = new Map<number,number>();
+  function record(id:number|undefined, before:number, after:number) {
+    if(id!==undefined && before>after) damage.set(id,(damage.get(id)??0)+before-Math.max(0,after));
+  }
+  const state = {
+    ...(data.stage===2?{stormTicks:0}:{}),
+    abilities:{freeze:0,surge:0},intermissionTick:0,
+    tick: 0, phase: 'preparing' as Phase, money: data.startingMoney, baseDurability: data.baseDurability,
+    wave: { current: 0, completed: 0, total: data.waves.length, elapsedTicks: 0,
+      pendingSpawns: 0, next: 1 as number | null },
+    towers: [] as TowerSnapshot[], enemies: [] as EnemySnapshot[], projectiles: [] as ProjectileSnapshot[],
+  };
+  const path = createPath(data.path,data.bendRadius,data.bottlenecks);
+  const south=data.secondaryPath?createPath(data.secondaryPath,data.bendRadius,data.bottlenecks):path;
+  const roadFor=(e:EnemySnapshot)=>e.secondary?south:path;
+  const air=flightPath(data)??path;
+  let activeEnemies=data.enemies;
+  let spawnCursor = 0;
+  const towerTiming = new Map<number, TowerTiming>();
+  const laserLocks = new Map<number, LaserLock>();
+  const settledDeaths = new Set<number>();
+  type Flying = Exclude<WeaponAttack, { kind: 'instant' }>;
+  let projectiles: Flying[] = [];
+  let entityId = 1;
+  let eventId = 1;
+  let cachedSnapshot: SimSnapshot | undefined;
+  let queue: Command[] = [];
+  let events: SimEvent[] = [];
+  const processed = new Set<string>();
+  function snapshot(): SimSnapshot {
+    return cachedSnapshot ??= detachedReadonly(state);
+  }
+  function emit(payload: EventPayload) {
+    events.push(detachedReadonly({ ...payload, id: eventId++, tick: state.tick }));
+  }
+  function endMatch(outcome: 'won' | 'lost') {
+    state.phase = outcome;
+    state.wave.next = null;
+    emit({ type: 'MatchEnded', outcome });
+  }
+  function settleDeath(enemy: EnemySnapshot) {
+    if (settledDeaths.has(enemy.id)) return [];
+    settledDeaths.add(enemy.id);
+    const definition = activeEnemies.find(candidate => candidate.type === enemy.enemyType)!;
+    const bounty = enemy.bounty ?? definition.bounty;
+    state.money = awardBounty(state.money, bounty);
+    emit({ type: 'EnemyDied', enemyId: enemy.id, enemyType: enemy.enemyType,
+      position: enemy.position, bounty });
+    const child = activeEnemies.find(candidate => candidate.type === definition.splitOnDeath?.enemyType);
+    return child ? splitEnemy(enemy, definition, child, () => entityId++,roadFor(enemy)) : [];
+  }
+  return {
+    dispatch(command) { queue.push(detachedReadonly(command)); },
+    step() {
+      const batch = queue;
+      queue = [];
+      const terminal = state.phase === 'won' || state.phase === 'lost';
+      if (!terminal) { state.tick++; cachedSnapshot = undefined; }
+      const results: CommandResult[] = batch.map(command => {
+        const duplicate = processed.has(command.requestId);
+        processed.add(command.requestId);
+        const reject = (reason: Extract<CommandResult, { accepted: false }>['reason']): CommandResult =>
+          ({ requestId: command.requestId, tick: state.tick, accepted: false, reason });
+        if (duplicate) return reject('DUPLICATE_REQUEST');
+        if (terminal) return reject('INVALID_PHASE');
+        if (command.type==='SetPriority'||command.type==='Specialize') {
+          const i=state.towers.findIndex(t=>t.id===command.towerId);
+          if(i<0) return reject('NOT_FOUND');
+          const t=state.towers[i];
+          if(command.type==='Specialize') {
+            if(t.level!==3 || t.branch) return reject('LOCKED');
+            if(command.branch!=='power'&&command.branch!=='reach') return reject('UNKNOWN_TYPE');
+            state.towers[i]={...t,branch:command.branch};
+          } else {
+            if(!Object.hasOwn(priorities,command.priority)) return reject('UNKNOWN_TYPE');
+            if(command.priority==='air' && !['missile','laser','gatling'].includes(t.towerType)) return reject('LOCKED');
+            state.towers[i]={...t,priority:command.priority};
+          }
+          cachedSnapshot=undefined;
+          return {requestId:command.requestId,tick:state.tick,accepted:true,entityId:t.id,action:command.type==='SetPriority'?command.priority:command.branch};
+        }
+        if(command.type==='UseAbility') {
+          const key=command.ability;
+          if(state.phase!=='combat') return reject('INVALID_PHASE');
+          if(!Object.hasOwn(abilities,key)) return reject('UNKNOWN_TYPE');
+          if(state.abilities[key]>state.tick) return reject('LOCKED');
+          state.abilities[key]=state.tick+abilities[key].recharge;
+          cachedSnapshot=undefined;
+          return {requestId:command.requestId,tick:state.tick,accepted:true,action:key};
+        }
+        if (command.type === 'BuildTower') {
+          const preview = queryBuild(data, snapshot(), command.towerType, command.cell);
+          if (!preview.verdict.accepted) return reject(preview.verdict.reason);
+          const definition = data.towers.find(tower => tower.type === command.towerType)!;
+          const stats = definition.levels.find(level => level.level === 1)!.stats;
+          const id = entityId++;
+          const position = { x: data.grid.origin.x + command.cell.x + definition.footprint.width / 2,
+            z: data.grid.origin.z + command.cell.z + definition.footprint.depth / 2 };
+           state.money = spendMoney(state.money, preview.cost);
+           towerTiming.set(id, { builtTick: state.tick, nextFireTick: state.tick });
+          state.towers.push({ id, towerType: command.towerType, level: 1, cell: { ...command.cell },
+            position, footprint: { ...definition.footprint }, state: stats.deployTicks === 0 ? 'ready' : 'deploying',
+            deployProgress: stats.deployTicks === 0 ? 1 : 0, cooldownTicks: 0, targetId: null, aimPoint: null });
+          cachedSnapshot = undefined;
+          emit({ type: 'TowerBuilt', towerId: id, towerType: command.towerType, position });
+          return { requestId: command.requestId, tick: state.tick, accepted: true, entityId: id };
+        }
+        if (command.type === 'UpgradeTower' || command.type === 'SellTower') {
+          const preview = command.type === 'UpgradeTower'
+            ? queryUpgrade(data, snapshot(), command.towerId) : querySell(data, snapshot(), command.towerId);
+          if (!preview.verdict.accepted) return reject(preview.verdict.reason);
+          const tower = state.towers.find(t => t.id === command.towerId)!;
+          // Reset the ramp on upgrade; remove the entry on sale. Never touch flying payloads.
+          laserLocks.delete(tower.id);
+          if ('nextLevel' in preview) {
+            state.money = spendMoney(state.money, preview.cost);
+            const level = preview.nextLevel!;
+            state.towers = state.towers.map(t => t.id === tower.id
+              ? { ...t, level, targetId: null, aimPoint: null } : t);
+            emit({ type: 'TowerUpgraded', towerId: tower.id, towerType: tower.towerType, level, cost: preview.cost });
+          } else {
+            state.money = awardBounty(state.money, preview.refund);
+            state.towers = state.towers.filter(t => t.id !== tower.id);
+            towerTiming.delete(tower.id);
+            emit({ type: 'TowerSold', towerId: tower.id, towerType: tower.towerType,
+              level: tower.level, position: tower.position, refund: preview.refund });
+          }
+          cachedSnapshot = undefined;
+          return { requestId: command.requestId, tick: state.tick, accepted: true, entityId: tower.id };
+        }
+        if (command.type === 'StartWave') {
+          if ((state.phase !== 'preparing' && state.phase !== 'intermission') || state.wave.next === null) {
+            return reject('INVALID_PHASE');
+          }
+          const bonus=command.manual && state.phase==='intermission' && isCampaign(data)
+            ? earlyReward(state.tick-state.intermissionTick-1):0;
+          state.money+=bonus;
+          state.phase = 'combat';
+          state.wave.current = state.wave.next;
+          const {healthScale=1,speedScale=1}=data.waves[state.wave.current-1];
+          activeEnemies=data.enemies.map(def=>({...def,
+            maxHp:healthScale===1?def.maxHp:Math.max(1,Math.round(def.maxHp*healthScale)),speed:def.speed*speedScale}));
+          state.wave.next = state.wave.current < state.wave.total ? state.wave.current + 1 : null;
+          state.wave.elapsedTicks = 0;
+          spawnCursor = 0;
+          state.wave.pendingSpawns = data.waves[state.wave.current - 1].spawns.length;
+          cachedSnapshot = undefined;
+          return { requestId: command.requestId, tick: state.tick, accepted: true, ...(bonus?{bonus}:{}) };
+        }
+        return reject('UNSUPPORTED_COMMAND');
+      });
+      if (state.phase === 'combat') {
+        const {spawns,healthScale,speedScale=1,stormTick} = data.waves[state.wave.current - 1];
+        if(data.stage===2){
+          const age=state.wave.elapsedTicks-(stormTick??Infinity);
+          state.stormTicks=age<0 ? 0 : Math.max(0,stormDuration-age);
+        }
+        const due = dueSpawns(spawns, spawnCursor, state.wave.elapsedTicks);
+        spawnCursor = due.cursor;
+        state.wave.pendingSpawns = spawns.length - spawnCursor;
+        for (const entry of due.entries) {
+          const definition = activeEnemies.find(enemy => enemy.type === entry.enemyType)!;
+          const spawned=entry.enemyType==='wasp' ? spawnEnemy(definition,entityId++,air)
+            : {...spawnEnemy(definition,entityId++,entry.secondary?south:path,entry.lane),...(entry.secondary?{secondary:true}:{})};
+          state.enemies.push(entry.boss?promote(spawned,entry.boss,state.tick,healthScale):spawned);
+        }
+        const survivors: EnemySnapshot[] = [];
+        // Queue ground traffic front to back at the bottleneck. Flyers can pass overhead.
+        let nextSlot=path.length;
+        const traffic=data.bottlenecks===undefined ? state.enemies :
+          [...state.enemies].sort((a,b)=>b.pathDistance-a.pathDistance || a.id-b.id);
+        for (const enemy of traffic) {
+          const definition = activeEnemies.find(candidate => candidate.type === enemy.enemyType)!;
+          const updated = advanceStatus(enemy, definition, state.tick);
+          record(enemy.status?.burn?.sourceId,enemy.hp,updated.hp);
+          if (updated.hp <= 0) { survivors.push(...settleDeath(updated)); continue; }
+          const frozen=state.abilities.freeze-state.tick>abilities.freeze.recharge-abilities.freeze.duration;
+          const phase=bossPhase(updated);
+          const flying=enemy.enemyType==='wasp';
+          const pace=enemy.lane || (flying && air!==path) ? 1+((Math.imul(enemy.id,2654435761)>>>0)/4294967296-.5)*.28 : 1;
+          const speed=updated.boss?bosses[updated.boss].speed*speedScale*(1+.3*(phase-1)):definition.speed*pace;
+          const age=state.tick-(enemy.born??state.tick);
+          if(enemy.boss==='queen' && age>0 && age%150===0) {
+            for(const i of [0,1]) {
+              const offset=air===path?i*.68:1.1+i*.86;
+              const distance=Math.max(0,enemy.pathDistance-offset);
+              survivors.push({...spawnEnemy(definition,entityId++,air),...air.sample(distance),pathDistance:distance,bounty:2});
+            }
+          }
+          const moving=phase===2?{...updated,armor:46}:phase===3?{...updated,armor:8}:updated;
+          const nimble=enemy.enemyType==='flash';
+          const road=roadFor(enemy);
+          const merging=!nimble && !flying && road.laneSpread(enemy.pathDistance)<1;
+          const moved = moveEnemy(moving,frozen && !nimble?0:speed*movementFactor(updated,state.tick),flying?air:road,merging?nextSlot:undefined);
+          if(merging) nextSlot=moved.enemy.pathDistance-(enemy.boss ? .98 : .57);
+          if (!moved.escaped) survivors.push(dig(moved.enemy,road));
+          else {
+            const leakDamage = enemy.leakDamage ?? definition.leakDamage;
+            state.baseDurability = applyLeak(state.baseDurability, leakDamage);
+            emit({ type: 'EnemyEscaped', enemyId: enemy.id, position: moved.enemy.position,
+              leakDamage });
+          }
+        }
+        state.enemies = (data.stage===2?shieldAllies(survivors):survivors).sort((a, b) => a.id - b.id);
+        if (state.baseDurability === 0) endMatch('lost');
+      }
+      if (state.phase !== 'lost' && state.phase !== 'won') {
+        state.towers = state.towers.map(tower => {
+          const baseStats = data.towers.find(definition => definition.type === tower.towerType)!
+            .levels.find(level => level.level === tower.level)!.stats;
+          const normal=specialize(baseStats,tower.towerType,tower.branch);
+          const surge=state.abilities.surge-state.tick>abilities.surge.recharge-abilities.surge.duration;
+          const stats=surge||state.stormTicks ? {...normal,damage:normal.damage*(surge?1.5:1),
+            range:effectiveRange(normal.range,state)}:normal;
+          const timing = towerTiming.get(tower.id)!;
+          let updated = advanceTower(tower, timing, stats.deployTicks, state.tick);
+          const target = state.phase === 'combat' && updated.state === 'ready'
+            ? selectTarget(state.enemies, updated.position, stats.range, tower.towerType,tower.priority) : null;
+          let laserMultiplier = 1;
+          if (stats.weapon?.kind === 'laser') {
+            const advanced = advanceLaserLock(laserLocks.get(tower.id) ?? { targetId: null, ticks: 0 },
+              target, tower.position, stats.range, state.tick, stats.weapon.rampTicks, stats.weapon.maxMultiplier);
+            laserLocks.set(tower.id, advanced.lock);
+            laserMultiplier = advanced.multiplier;
+          }
+          if (!target) return updated;
+          updated = { ...updated, targetId: target.id, aimPoint: { ...target.position } };
+          if (state.tick >= timing.nextFireTick) {
+            const attackId = entityId++;
+            const attack = fireWeapon(attackId, tower.id, tower.position, target, state.enemies, data.stage ? {...stats,matchup:tower.towerType} : stats, state.tick, laserMultiplier);
+            timing.nextFireTick = state.tick + stats.cooldownTicks;
+            updated = { ...updated, cooldownTicks: stats.cooldownTicks };
+            emit({ type: 'ShotFired', ...(target.enemyType === 'wasp' ? {airborne:true} : {}), towerId: tower.id, projectileId: attackId,
+              from: tower.position, impactPoint: attack.kind === 'instant' ? attack.point : attack.projectile.impactPoint });
+            if (attack.kind !== 'instant') projectiles.push(attack);
+            else {
+              const hits = new Map(attack.hits.map(enemy => [enemy.id, enemy]));
+              state.enemies = state.enemies.map(enemy => {
+                const hit=hits.get(enemy.id);
+                if(!hit) return enemy;
+                record(tower.id,enemy.hp,hit.hp);
+                const burn=hit.status?.burn;
+                if(stats.weapon?.kind==='cone' && burn && burn.damage===stats.weapon.burn.damage*matchupFactor(data.stage?tower.towerType:undefined,enemy.enemyType))
+                  return {...hit,status:{...hit.status,burn:{...burn,sourceId:tower.id}}};
+                return hit;
+              }).filter(enemy => enemy.hp > 0);
+              emit({ type: 'Impact', ...(target.enemyType==='wasp' ? {airborne:true} : {}), projectileId: attackId, position: attack.point,
+                radius: attack.radius, hitEnemyIds: attack.hits.map(enemy => enemy.id) });
+              for (const enemy of attack.hits) if (enemy.hp <= 0) state.enemies.push(...settleDeath(enemy));
+              if(attack.hits.some(e=>e.boss==='guardian' && e.hp<=0)) state.enemies=shieldAllies(state.enemies);
+              state.enemies.sort((a, b) => a.id - b.id);
+            }
+          }
+          return updated;
+        });
+        const flying: Flying[] = [];
+        for (const previous of projectiles) {
+          const projectile = previous.kind === 'shell'
+            ? { kind: 'shell' as const, projectile: advanceShell(previous.projectile) }
+            : { kind: 'missile' as const, projectile: advanceHomingMissile(previous.projectile, state.enemies) };
+          if (projectile.kind === 'shell'
+            ? projectile.projectile.elapsedTicks < projectile.projectile.travelTicks : !projectile.projectile.detonated) {
+            flying.push(projectile); continue;
+          }
+          const payload = projectile.projectile;
+          const impact = projectile.kind === 'missile'
+            ? detonateMissile(projectile.projectile, state.enemies, state.tick)
+            : splashDamage(state.enemies, payload.impactPoint, payload.blastRadius, payload.damage, payload, state.tick, true);
+          const airborne = projectile.kind === 'missile' && state.enemies.some(e =>
+            e.id === projectile.projectile.targetId && e.enemyType === 'wasp');
+          const prior=new Map(state.enemies.map(e=>[e.id,e.hp]));
+          for(const hit of [...impact.survivors,...impact.deaths]) record(payload.sourceTowerId,prior.get(hit.id)??0,hit.hp);
+          state.enemies = impact.deaths.some(e=>e.boss==='guardian')?shieldAllies(impact.survivors):impact.survivors;
+          emit({ type: 'Impact', ...(airborne ? {airborne:true} : {}), projectileId: payload.id, position: payload.impactPoint,
+            radius: payload.blastRadius, hitEnemyIds: impact.hitEnemyIds });
+          for (const enemy of impact.deaths) {
+            state.enemies.push(...settleDeath(enemy));
+          }
+          state.enemies.sort((a, b) => a.id - b.id);
+        }
+        projectiles = flying;
+        state.projectiles = projectiles.map(item => item.kind === 'shell'
+          ? shellSnapshot(item.projectile) : missileSnapshot(item.projectile));
+        state.towers=state.towers.map(t=>damage.has(t.id)?{...t,damageDealt:damage.get(t.id)}:t);
+        // A later tower/projectile may kill a locked target during this same tick.
+        // Clear immediately, but never call advance twice for a surviving lock (C=1 must ramp).
+        state.towers = state.towers.map(tower => {
+          const lock = laserLocks.get(tower.id);
+          if (!lock || lock.targetId === null || state.enemies.some(enemy => enemy.id === lock.targetId && enemy.hp > 0)) return tower;
+          laserLocks.set(tower.id, { targetId: null, ticks: 0, lastTick: state.tick });
+          return { ...tower, targetId: null, aimPoint: null };
+        });
+      }
+      if (state.phase === 'combat') {
+        if (isWaveComplete(state.wave.pendingSpawns, state.enemies.length, state.projectiles.length)) {
+          emit({ type: 'WaveEnded', wave: state.wave.current });
+          state.wave.completed++;
+          if (state.wave.completed === state.wave.total) endMatch('won');
+          else { state.phase = 'intermission'; state.intermissionTick=state.tick; }
+        } else state.wave.elapsedTicks++;
+      }
+      if(state.phase!=='combat' && state.stormTicks) state.stormTicks=0;
+      if (!terminal) cachedSnapshot = undefined;
+      return detachedReadonly(results);
+    },
+    snapshot,
+    drainEvents() {
+      const batch = events;
+      events = [];
+      return detachedReadonly(batch);
+    },
+  };
+}

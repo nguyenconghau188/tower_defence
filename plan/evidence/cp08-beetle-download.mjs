@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+import { writeFile } from 'node:fs/promises';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage();
+await page.goto('https://blendswap.com/blend/22612', {waitUntil:'domcontentloaded'});
+const before = await page.locator('a,button').evaluateAll(es => es.filter(e => /download|CC-BY/i.test(e.textContent)).map(e => ({text:e.textContent,html:e.outerHTML})));
+console.log(JSON.stringify(before));
+await page.getByRole('link', {name:'Download',exact:true}).first().click();
+await page.waitForTimeout(2000);
+const result = { url:page.url(), text:await page.locator('body').innerText(), links:await page.locator('a').evaluateAll(es=>es.map(e=>({text:e.textContent,href:e.href}))) };
+await writeFile('C:/Users/Admin/AppData/Local/Temp/opencode/cp08-other/beetle-download.json',JSON.stringify({before,...result},null,2));
+console.log(JSON.stringify(result));
+await browser.close();

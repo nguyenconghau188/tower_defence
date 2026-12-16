@@ -1,0 +1,164 @@
+{
+  "browser": "157.0.8103.52",
+  "url": "http://127.0.0.1:3000/?cp16",
+  "checks": {
+    "initial": {
+      "epoch": 0,
+      "snapshot": {
+        "tick": 6,
+        "phase": "preparing",
+        "money": 300,
+        "baseDurability": 20,
+        "wave": {
+          "current": 0,
+          "completed": 0,
+          "total": 30,
+          "elapsedTicks": 0,
+          "pendingSpawns": 0,
+          "next": 1
+        },
+        "towers": [],
+        "enemies": [],
+        "projectiles": []
+      },
+      "paused": false,
+      "speed": 1,
+      "selectedTower": "tank",
+      "inspectedTowerId": null,
+      "hoverCell": null,
+      "preview": null,
+      "creatureAssetStatus": "ready"
+    },
+    "blocked": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "pauseFrozen": true,
+    "resize": [
+      1280,
+      720
+    ]
+  },
+  "restarts": [
+    {
+      "meshes": 3,
+      "materials": 23,
+      "textures": 2,
+      "skeletons": 0,
+      "animationGroups": 0,
+      "geometries": 3
+    },
+    {
+      "meshes": 3,
+      "materials": 23,
+      "textures": 2,
+      "skeletons": 0,
+      "animationGroups": 0,
+      "geometries": 3
+    },
+    {
+      "meshes": 3,
+      "materials": 23,
+      "textures": 2,
+      "skeletons": 0,
+      "animationGroups": 0,
+      "geometries": 3
+    },
+    {
+      "meshes": 3,
+      "materials": 23,
+      "textures": 2,
+      "skeletons": 0,
+      "animationGroups": 0,
+      "geometries": 3
+    },
+    {
+      "meshes": 3,
+      "materials": 23,
+      "textures": 2,
+      "skeletons": 0,
+      "animationGroups": 0,
+      "geometries": 3
+    }
+  ],
+  "errors": [],
+  "hud": "Tháp Phòng Thủ\nTiền:\n300\nĐộ bền:\n20\nĐợt:\n0 / 30\nChuẩn bị\nTạm dừng\n1×\n2×\nChơi lại\nCHẾ ĐỘ XÂY DỰNG\nSúng máy Gatling (70 tiền · 1×1)\nXe tăng hạng nặng (100 tiền · 2×2)\nBệ phóng tên lửa (130 tiền · 1×1) — Mở khóa ở đợt 7\nTrụ xung lực (110 tiền · 1×1) — Mở khóa ở đợt 4\nPháo điện từ (160 tiền · 1×1) — Mở khóa ở đợt 13\nTháp phun lửa (100 tiền · 1×1) — Mở khóa ở đợt 10\nTrụ laser (180 tiền · 1×1) — Mở khóa ở đợt 16\nHủy chọn\n\nXe tăng hạng nặng: Pháo nổ lan diện rộng (2×2), triển khai 1s. ST: 40 · Tầm: 5 ô · Hồi: 1.0s · Nổ lan: 1.5 ô · Triển khai: 1.0s · Ô: 2×2 · Giá: 100 tiền\n\nTHÔNG TIN THÁP PHÒNG THỦ\n\nNhấp tháp đã xây trên bản đồ để xem chi tiết.\n\nĐợt 1 — Giới thiệu mới:\n• Mở khóa tháp: Súng máy Gatling — Bắn nhanh đơn mục tiêu, giá rẻ. (Hiệu quả với bầy sâu bọ và bọ chạy nhanh.)\n• Mở khóa tháp: Xe tăng hạng nặng — Pháo nổ lan diện rộng (2×2 ô), cần 1 giây triển khai. (Dọn nhóm quái đi sát nhau.)\n• Quái vật mới: Bầy sâu bọ — Máu thấp, đi theo đàn đông. Khắc chế: Dùng súng máy Gatling hoặc pháo nổ lan.\n• Quái vật mới: Bọ chạy nhanh — Tốc độ cao, dễ lọt phòng tuyến. Khắc chế: Đặt tháp ở khúc cua hoặc dùng trụ xung lực làm chậm.\nHệ thống phòng thủ sẵn sàng.\nBắt đầu đợt\nĐợt kế tiếp: 1 (10 quái vật) — Bầy sâu bọ ×8, Bọ chạy nhanh ×2\nHƯỚNG DẪN CHỈ HUY\nChọn loại tháp ở bảng xây dựng rồi nhấp chuột trái vào ô đất xanh trên bản đồ.\nNhấn \"Bắt đầu đợt\" để quái vật bắt đầu tiến vào đường đi.\nNhấp vào tháp đã xây để xem chỉ số, nâng cấp (tối đa cấp 3) hoặc bán hoàn tiền.\nCuộn chuột trên bản đồ để phóng to / thu nhỏ góc nhìn.\nSử dụng Tạm dừng hoặc 1× / 2× để kiểm soát nhịp độ trận đấu.",
+  "events": [
+    {
+      "type": "TowerBuilt",
+      "towerId": 1,
+      "towerType": "gatling",
+      "position": {
+        "x": 3.5,
+        "z": 4.5
+      },
+      "id": 1,
+      "tick": 9
+    },
+    {
+      "type": "ShotFired",
+      "towerId": 1,
+      "projectileId": 3,
+      "from": {
+        "x": 3.5,
+        "z": 4.5
+      },
+      "impactPoint": {
+        "x": 0.55,
+        "z": 2.5
+      },
+      "id": 2,
+      "tick": 10
+    },
+    {
+      "type": "Impact",
+      "projectileId": 3,
+      "position": {
+        "x": 0.55,
+        "z": 2.5
+      },
+      "radius": 0,
+      "hitEnemyIds": [
+        2
+      ],
+      "id": 3,
+      "tick": 10
+    },
+    {
+      "type": "TowerUpgraded",
+      "towerId": 1,
+      "towerType": "gatling",
+      "level": 2,
+      "cost": 98,
+      "id": 4,
+      "tick": 11
+    },
+    {
+      "type": "TowerSold",
+      "towerId": 1,
+      "towerType": "gatling",
+      "level": 2,
+      "position": {
+        "x": 3.5,
+        "z": 4.5
+      },
+      "refund": 117,
+      "id": 5,
+      "tick": 12
+    },
+    {
+      "type": "TowerBuilt",
+      "towerId": 4,
+      "towerType": "gatling",
+      "position": {
+        "x": 5.5,
+        "z": 6.5
+      },
+      "id": 6,
+      "tick": 13
+    }
+  ],
+  "status": "PASS"
+}

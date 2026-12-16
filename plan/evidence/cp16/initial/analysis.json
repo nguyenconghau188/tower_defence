@@ -1,0 +1,190 @@
+{
+  "rows": [
+    {
+      "speed": 1,
+      "trial": 1,
+      "frames": 3966,
+      "elapsedMs": 60013.40000000596,
+      "workloadCensusPass": true,
+      "meanFPS": 66.0654257605121,
+      "p50Ms": 14.300000004470348,
+      "p95Ms": 21,
+      "p99Ms": 31.80000000447035,
+      "maxMs": 68,
+      "spikesOver100ms": 0,
+      "simSteps": 1801,
+      "meanSimMsPerStep": 0.8684064408248163,
+      "p95FrameBatchedMsPerStep": 1.5,
+      "over100msSamples": [],
+      "thresholdPass": false
+    },
+    {
+      "speed": 1,
+      "trial": 2,
+      "frames": 3366,
+      "elapsedMs": 60006.69999999553,
+      "workloadCensusPass": true,
+      "meanFPS": 56.07812952948489,
+      "p50Ms": 17.399999998509884,
+      "p95Ms": 23.19999999552965,
+      "p99Ms": 26.5,
+      "maxMs": 57.5,
+      "spikesOver100ms": 0,
+      "simSteps": 1801,
+      "meanSimMsPerStep": 0.8638534148341083,
+      "p95FrameBatchedMsPerStep": 1.5,
+      "over100msSamples": [],
+      "thresholdPass": false
+    },
+    {
+      "speed": 1,
+      "trial": 3,
+      "frames": 3168,
+      "elapsedMs": 60006.20000000298,
+      "workloadCensusPass": true,
+      "meanFPS": 52.779416027750486,
+      "p50Ms": 18.5,
+      "p95Ms": 24.799999997019768,
+      "p99Ms": 29,
+      "maxMs": 49.899999998509884,
+      "spikesOver100ms": 0,
+      "simSteps": 1801,
+      "meanSimMsPerStep": 0.8943364797971899,
+      "p95FrameBatchedMsPerStep": 1.5,
+      "over100msSamples": [],
+      "thresholdPass": false
+    },
+    {
+      "speed": 2,
+      "trial": 1,
+      "frames": 2881,
+      "elapsedMs": 60006.89999999851,
+      "workloadCensusPass": true,
+      "meanFPS": 47.99586845700197,
+      "p50Ms": 19.80000000447035,
+      "p95Ms": 28.19999999552965,
+      "p99Ms": 34.19999999552965,
+      "maxMs": 53.099999994039536,
+      "spikesOver100ms": 0,
+      "simSteps": 3602,
+      "meanSimMsPerStep": 0.8245696835902451,
+      "p95FrameBatchedMsPerStep": 1.3999999985098839,
+      "over100msSamples": [],
+      "thresholdPass": false
+    },
+    {
+      "speed": 2,
+      "trial": 2,
+      "frames": 2906,
+      "elapsedMs": 60013.89999999851,
+      "workloadCensusPass": true,
+      "meanFPS": 48.40227520674234,
+      "p50Ms": 19.899999998509884,
+      "p95Ms": 27.399999998509884,
+      "p99Ms": 33.100000001490116,
+      "maxMs": 53,
+      "spikesOver100ms": 0,
+      "simSteps": 3602,
+      "meanSimMsPerStep": 0.8105496946289962,
+      "p95FrameBatchedMsPerStep": 1.3000000044703484,
+      "over100msSamples": [],
+      "thresholdPass": false
+    },
+    {
+      "speed": 2,
+      "trial": 3,
+      "frames": 2834,
+      "elapsedMs": 60015.79999999702,
+      "workloadCensusPass": true,
+      "meanFPS": 47.205324840593406,
+      "p50Ms": 20.5,
+      "p95Ms": 28,
+      "p99Ms": 33.100000001490116,
+      "maxMs": 56.5,
+      "spikesOver100ms": 0,
+      "simSteps": 3602,
+      "meanSimMsPerStep": 0.8324819545094534,
+      "p95FrameBatchedMsPerStep": 1.3999999985098839,
+      "over100msSamples": [],
+      "thresholdPass": false
+    }
+  ],
+  "envelopes": {
+    "meshes": {
+      "min": 1256,
+      "max": 1316
+    },
+    "activeMeshes": {
+      "min": 1256,
+      "max": 1316
+    },
+    "materials": {
+      "min": 41,
+      "max": 41
+    },
+    "skeletons": {
+      "min": 100,
+      "max": 100
+    },
+    "bones": {
+      "min": 3200,
+      "max": 3200
+    },
+    "textures": {
+      "min": 102,
+      "max": 102
+    },
+    "animationGroups": {
+      "min": 700,
+      "max": 700
+    },
+    "geometries": {
+      "min": 760,
+      "max": 820
+    },
+    "vertices": {
+      "min": 208404,
+      "max": 218220
+    },
+    "activeIndices": {
+      "min": 591078,
+      "max": 641250
+    },
+    "particles": {
+      "min": 0,
+      "max": 0
+    },
+    "enemies": {
+      "min": 130,
+      "max": 130
+    },
+    "tanks": {
+      "min": 41,
+      "max": 41
+    },
+    "rigs": {
+      "min": 100,
+      "max": 100
+    },
+    "shells": {
+      "min": 6,
+      "max": 34
+    },
+    "explosions": {
+      "min": 69,
+      "max": 88
+    },
+    "drawCalls": {
+      "min": 1156,
+      "max": 1216
+    },
+    "slow": {
+      "min": 125,
+      "max": 130
+    },
+    "burn": {
+      "min": 130,
+      "max": 130
+    }
+  }
+}

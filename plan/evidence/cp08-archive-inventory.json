@@ -1,0 +1,3487 @@
+{
+  "inspectedAt": "2026-11-11",
+  "source": "https://quaternius.com/packs/ultimatemonsters.html",
+  "status": "REJECTED_ART_DIRECTION_NOT_ENGINE_VERIFIED",
+  "models": [
+    {
+      "file": "Big/glTF/Alien.gltf",
+      "bytes": 1295881,
+      "sha256": "e6fec42f9d4db3c3177da9027c5cdb2c4abd71cb934ea4f4788aea155f267124",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Birb.gltf",
+      "bytes": 1223075,
+      "sha256": "d2422f23943125b397078377026172d36ccfd5a657057ffc3803be4a9e983307",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/BlueDemon.gltf",
+      "bytes": 1190068,
+      "sha256": "9eb899fc619dff9a973669e0962452990c8ec44d4501dd41fe4f4fe5afd631f4",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Bunny.gltf",
+      "bytes": 1452855,
+      "sha256": "89fce228bdcefac4e498378fa061b9d928bca01b680101530648f8b28c9c9ad9",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        49
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 96,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 96,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 96,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 96,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 96,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 96,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 96,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 96,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 74,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 92,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 92,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 96,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 74,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 96,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Cactoro.gltf",
+      "bytes": 1261358,
+      "sha256": "29051fc39751fa5b3af69f7bce77297c620651b1b2235bbd644962bd6a895461",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Demon.gltf",
+      "bytes": 1264925,
+      "sha256": "9ce361b41a0e80d42a70f6325169b9c70a6e3304b8d856b8344a2b7f185067af",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Dino.gltf",
+      "bytes": 1211215,
+      "sha256": "d7c57a4ad6444f9c845ecdc13782a7430fcb377594a00f719cd2d37b9434b6de",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Fish.gltf",
+      "bytes": 1261440,
+      "sha256": "9549f80351ad7c8e97c6894662a80fb42e4df8ebc7588b6912ea8f9e2ec6b9b1",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Frog.gltf",
+      "bytes": 1173679,
+      "sha256": "8a73522affc7483fbd43736e95d5581ff993685312995d2c7ebb112eb7d5c004",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Monkroose.gltf",
+      "bytes": 1230779,
+      "sha256": "4e984e22bef1a49da0ff92154f5747d3e61997637937532bc066867f08e8e719",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/MushroomKing.gltf",
+      "bytes": 1219690,
+      "sha256": "ccf27e126b881d80a2046c3ab96ddd94eb996837480e783142009ecd6629a3a4",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Ninja.gltf",
+      "bytes": 1226528,
+      "sha256": "f1042e533bd24b98ceee179eaf4119517051fd745feb8d71af1b78a4ac3c88a3",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Orc.gltf",
+      "bytes": 1280189,
+      "sha256": "e61a37f8d9b2eee28928bdfad2c55e0798cc0a212e925cc5dcc66b243526c1a3",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Orc_Skull.gltf",
+      "bytes": 1286559,
+      "sha256": "e27e3acf826e9f5cad021c647bd3ce6f1c82d2aaa3530c03ee442df4828a710e",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 62,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Tribal.gltf",
+      "bytes": 1327295,
+      "sha256": "ffe686b0f0e7a2fb968ea9829358f059df903d2a60c9a94bd3516b1c3d42b7c4",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Big/glTF/Yeti.gltf",
+      "bytes": 1227684,
+      "sha256": "ab60f4fbc1c2e1fdc3ed4f63023dc2185240dbd55751df568099557b29af6fd5",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.7666666666666667
+        },
+        {
+          "name": "Duck",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.6
+        },
+        {
+          "name": "Idle",
+          "channels": 84,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Jump",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "Jump_Idle",
+          "channels": 84,
+          "durationSeconds": 0.5
+        },
+        {
+          "name": "Jump_Land",
+          "channels": 84,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Run",
+          "channels": 82,
+          "durationSeconds": 0.5666666666666667
+        },
+        {
+          "name": "Walk",
+          "channels": 82,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Wave",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        },
+        {
+          "name": "Weapon",
+          "channels": 84,
+          "durationSeconds": 0.8666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.6666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Alien.gltf",
+      "bytes": 198883,
+      "sha256": "9779ff35883ddf0afea041d4e05628e2233d374472d242310ff2d31c7c0a5108",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Birb.gltf",
+      "bytes": 250210,
+      "sha256": "af555c16465c10e1ea4c1c3a8e6df15d199fc3cbcbfa4b3c788e1aff685ce11f",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Cactoro.gltf",
+      "bytes": 209646,
+      "sha256": "a11045fd73ea27f43ddc4ba989e76d29acf569c8a6e6de865f0b3794fc637434",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Cat.gltf",
+      "bytes": 175682,
+      "sha256": "59aba7e4ea6da3ac11be9d5220304e649de8cb8cf975eef588d30a003c6cd275",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Chicken.gltf",
+      "bytes": 213187,
+      "sha256": "a8ad394817989e1e68c111a3a60b3203b203a3ab4563350b4f3a6e1b5a6c98b1",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Dog.gltf",
+      "bytes": 142124,
+      "sha256": "21ed475bbf4d5fb7016085290f79663ad7107aedd2a5856318f2716c7ecc6402",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Fish.gltf",
+      "bytes": 239863,
+      "sha256": "97f6439faff6a85a4ea390a4eb85a54feaa358db8436d920af0be5a1a0432d7e",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 3,
+      "primitives": 3,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/GreenBlob.gltf",
+      "bytes": 148007,
+      "sha256": "e2d2049ebe8d243bd0f60a3f48a7e174444f641ebc40cbea2f6c23cb97a82519",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/GreenSpikyBlob.gltf",
+      "bytes": 312327,
+      "sha256": "ff55e6424f20576cac02578d012b3527af642ef15e7bab4abd2fd8d1f51b3e7e",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Mushnub.gltf",
+      "bytes": 132465,
+      "sha256": "15e44e46e6c52ff677d946c70d41c4cbb1acb6598e7ec09f8642ee942d7751e2",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Mushnub_Evolved.gltf",
+      "bytes": 246194,
+      "sha256": "ea6c90e8522eeeba7c6c4cece3a031706de55e9b7e660b362f261a4e5bfaff95",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 3,
+      "primitives": 3,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Ninja.gltf",
+      "bytes": 182184,
+      "sha256": "41974ce0c56d660950e554d672742e056776518a888e376341bebcce5951178e",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Orc.gltf",
+      "bytes": 213802,
+      "sha256": "23d3e6e15c9594e8d958e642208ddade1f369e31b762caf2b14c4ef89358b026",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Pigeon.gltf",
+      "bytes": 178568,
+      "sha256": "32a03c1018936d06e4dd0c8c5e93e0f6ff5ff73aad47a1653216a7be32e3c62f",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/PinkBlob.gltf",
+      "bytes": 123900,
+      "sha256": "0cc6c64f3e2bad775a7ff82b3ccc11e26359266967a765740655cdaccc5c7ff4",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Wizard.gltf",
+      "bytes": 162486,
+      "sha256": "074302ab7039f3a6644c8f0be2580a0d747e8981bfa9725bcc6af422222c155a",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 2,
+      "primitives": 2,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Blob/glTF/Yeti.gltf",
+      "bytes": 191774,
+      "sha256": "44b0627cc65112756642f2d0de529a1fba9d74c4fbc9829b572d90625bbb842f",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        4
+      ],
+      "clips": [
+        {
+          "name": "Bite_Front",
+          "channels": 8,
+          "durationSeconds": 0.4
+        },
+        {
+          "name": "Dance",
+          "channels": 8,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Death",
+          "channels": 8,
+          "durationSeconds": 0.36666666666666664
+        },
+        {
+          "name": "HitRecieve",
+          "channels": 8,
+          "durationSeconds": 0.3
+        },
+        {
+          "name": "Idle",
+          "channels": 8,
+          "durationSeconds": 2
+        },
+        {
+          "name": "Jump",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "No",
+          "channels": 8,
+          "durationSeconds": 1
+        },
+        {
+          "name": "Walk",
+          "channels": 8,
+          "durationSeconds": 0.43333333333333335
+        },
+        {
+          "name": "Yes",
+          "channels": 8,
+          "durationSeconds": 0.9666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Alpaking.gltf",
+      "bytes": 304328,
+      "sha256": "91763421d7f193d0a6693094031b251f5aee1c8c689ef04ef43124e5797cfba7",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Alpaking_Evolved.gltf",
+      "bytes": 445787,
+      "sha256": "c91321aa08a94c58f4a05d73e1469adf4d0caec5472abeaccdb67ae001212c50",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Armabee.gltf",
+      "bytes": 297261,
+      "sha256": "10ca05955ab7f7f6e2f9bd8fd85f28ed1351c945e390b1fd0fa84428b43a5916",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Armabee_Evolved.gltf",
+      "bytes": 357537,
+      "sha256": "1ad3e42c088e01e0c179d54537c63efad0dd185031df61d2833b9f1709362730",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Demon.gltf",
+      "bytes": 342726,
+      "sha256": "e836b7b97506b3032106528aa5c324fe4158df143f285209ac6d2b5b35e524f1",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 3,
+      "primitives": 3,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Flying_Idle",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Dragon.gltf",
+      "bytes": 427100,
+      "sha256": "d219a29b5e928da26c24218a64284bbf999b88484a508ac6c01e0edad9f1f56c",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Dragon_Evolved.gltf",
+      "bytes": 991335,
+      "sha256": "39ba6ea24b5f27acf68bbf4c19fe80ba070dbec167ff14bbe933453303426f5c",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        46
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 90,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 90,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 90,
+          "durationSeconds": 1.5
+        },
+        {
+          "name": "Headbutt",
+          "channels": 90,
+          "durationSeconds": 1.5
+        },
+        {
+          "name": "HitReact",
+          "channels": 90,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "No",
+          "channels": 90,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 90,
+          "durationSeconds": 1.3333333333333333
+        },
+        {
+          "name": "Yes",
+          "channels": 90,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Ghost.gltf",
+      "bytes": 643180,
+      "sha256": "40bea9d887874cc86b391b83e72cc5ac2cac340892e23f3d8068a568b6e61457",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        38
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 74,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 74,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 74,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Ghost_Skull.gltf",
+      "bytes": 682385,
+      "sha256": "5bf24cf0f22aa94b0b58315e7d879afc53a0964a5b326aa0c844ba3278cae1da",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        38
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 74,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 74,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 74,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Glub.gltf",
+      "bytes": 308583,
+      "sha256": "54f638cef5aae04f4d00874d8cbbfadd863697157fedad7c5e6e5cb9724abbb0",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Glub_Evolved.gltf",
+      "bytes": 395400,
+      "sha256": "5b9f9f35246eae72fa5907dc5120cf25c7f4810579d6e2b36fdf5d0aaa3ae6f6",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Goleling.gltf",
+      "bytes": 384972,
+      "sha256": "fad1c4d98e88b21a139fadd74e96c370f1c8ece8d1ae8c4b3bec80d1d7163c29",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Goleling_Evolved.gltf",
+      "bytes": 494339,
+      "sha256": "a36f8c1636b692d44fd74fbca07e1164ad14acc5db71300a92d5e51bc1a476ca",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Hywirl.gltf",
+      "bytes": 638684,
+      "sha256": "aed5759f91d18ce1922723d5698f5afad2c8d8b26f5c6f11b018ca967898fa50",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        38
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 74,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 74,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 74,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Pigeon.gltf",
+      "bytes": 368129,
+      "sha256": "502f0530567fd912b24ba15990e4a4ccca84cf4e4f63f1d7376d73202089a763",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        13
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 24,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 24,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 24,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 24,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Squidle.gltf",
+      "bytes": 805758,
+      "sha256": "ed41b8a3e4a49d0eb9522e52d3055a85e7c051607c6f1092aeb4242e0c87c77b",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        43
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 84,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 84,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 84,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 84,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    },
+    {
+      "file": "Flying/glTF/Tribal.gltf",
+      "bytes": 777249,
+      "sha256": "689db4c3375bc14a82a831f8fc575c0791a85bee40d1fe42ec8ac16545940afa",
+      "generator": "Khronos glTF Blender I/O v1.7.33",
+      "meshes": 1,
+      "primitives": 1,
+      "skins": 1,
+      "jointsPerSkin": [
+        38
+      ],
+      "clips": [
+        {
+          "name": "Death",
+          "channels": 74,
+          "durationSeconds": 0.6666666666666666
+        },
+        {
+          "name": "Fast_Flying",
+          "channels": 74,
+          "durationSeconds": 0.8333333333333334
+        },
+        {
+          "name": "Flying_Idle",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Headbutt",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "HitReact",
+          "channels": 74,
+          "durationSeconds": 0.4666666666666667
+        },
+        {
+          "name": "No",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Punch",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        },
+        {
+          "name": "Yes",
+          "channels": 74,
+          "durationSeconds": 1.1666666666666667
+        }
+      ],
+      "images": [
+        null
+      ],
+      "engineVerified": false,
+      "selected": false
+    }
+  ]
+}

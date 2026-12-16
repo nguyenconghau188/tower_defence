@@ -1,0 +1,75 @@
+{
+  "blender": "4.5.16 LTS",
+  "bones": 32,
+  "actions": [
+    "ATTACK",
+    "ATTACK_2",
+    "DEATH",
+    "IDLE",
+    "RUN",
+    "TAKE_DAMAGE",
+    "WALK"
+  ],
+  "before": {
+    "meshObjects": 38,
+    "vertices": 417,
+    "triangles": 494,
+    "bboxMin": [
+      -1.350000023841858,
+      -3.411851406097412,
+      0.0007728636264801025
+    ],
+    "bboxMax": [
+      1.350000023841858,
+      1.6799999475479126,
+      2.572134256362915
+    ]
+  },
+  "after": {
+    "meshObjects": 4,
+    "vertices": 417,
+    "triangles": 494,
+    "bboxMin": [
+      -1.350000023841858,
+      -3.411851406097412,
+      0.0007728636264801025
+    ],
+    "bboxMax": [
+      1.350000023841858,
+      1.6799999475479126,
+      2.572134256362915
+    ]
+  },
+  "beforeByMaterial": {
+    "weathered-plate-ridges": {
+      "meshes": 20,
+      "triangles": 152
+    },
+    "slate-brown-chitin": {
+      "meshes": 7,
+      "triangles": 62
+    },
+    "bone-hook": {
+      "meshes": 10,
+      "triangles": 60
+    },
+    "dark-ventral-tissue": {
+      "meshes": 1,
+      "triangles": 220
+    }
+  },
+  "afterTrianglesByMaterial": {
+    "bone-hook": 60,
+    "dark-ventral-tissue": 220,
+    "slate-brown-chitin": 62,
+    "weathered-plate-ridges": 152
+  },
+  "unweighted": 0,
+  "badWeightSums": 0,
+  "mergedMeshes": {
+    "shellbug-bone-hook": 50,
+    "shellbug-dark-ventral-tissue": 206,
+    "shellbug-slate-brown-chitin": 45,
+    "shellbug-weathered-plate-ridges": 116
+  }
+}

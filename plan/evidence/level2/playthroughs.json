@@ -1,0 +1,6979 @@
+[
+  {
+    "name": "C",
+    "seed": 201,
+    "phase": "won",
+    "completed": 32,
+    "activeTicks": 43236,
+    "activeMinutes": 24.02,
+    "openingTowersLastTen": [
+      {
+        "type": "gatling",
+        "id": 3,
+        "damage": 71285
+      },
+      {
+        "type": "gatling",
+        "id": 28,
+        "damage": 9428
+      }
+    ],
+    "money": 5112,
+    "durability": 15,
+    "towers": [
+      {
+        "id": 3,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 6,
+          "z": 6
+        },
+        "position": {
+          "x": 6.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 141485.8996249999,
+        "branch": "power"
+      },
+      {
+        "id": 28,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 6
+        },
+        "position": {
+          "x": 10.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 14637.093499999814,
+        "branch": "power"
+      },
+      {
+        "id": 72,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 6
+        },
+        "position": {
+          "x": 5.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 2,
+        "targetId": 89076,
+        "aimPoint": {
+          "x": 4.124031777523066,
+          "z": 3.097275922370752
+        },
+        "damageDealt": 176450.2321999997,
+        "branch": "power"
+      },
+      {
+        "id": 129,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 9,
+          "z": 8
+        },
+        "position": {
+          "x": 9.5,
+          "z": 8.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 23995.084724999848,
+        "branch": "power"
+      },
+      {
+        "id": 183,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 9,
+          "z": 4
+        },
+        "position": {
+          "x": 9.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 19156.07487499981,
+        "branch": "power"
+      },
+      {
+        "id": 359,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 12,
+          "z": 7
+        },
+        "position": {
+          "x": 12.5,
+          "z": 7.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 8911.984999999648,
+        "branch": "power"
+      },
+      {
+        "id": 441,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 12,
+          "z": 5
+        },
+        "position": {
+          "x": 12.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 6184.978999999737,
+        "branch": "power"
+      },
+      {
+        "id": 496,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 7,
+          "z": 6
+        },
+        "position": {
+          "x": 7.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 66054.78229999999,
+        "branch": "power"
+      },
+      {
+        "id": 579,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 8
+        },
+        "position": {
+          "x": 10.5,
+          "z": 8.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 17508.451399999853,
+        "branch": "power"
+      },
+      {
+        "id": 840,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 4
+        },
+        "position": {
+          "x": 10.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 4854.650500000019,
+        "branch": "power"
+      },
+      {
+        "id": 1041,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 13,
+          "z": 7
+        },
+        "position": {
+          "x": 13.5,
+          "z": 7.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 16,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 61095.65304999996,
+        "branch": "power"
+      },
+      {
+        "id": 4575,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 13,
+          "z": 5
+        },
+        "position": {
+          "x": 13.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 1566.7799999999966,
+        "branch": "power"
+      },
+      {
+        "id": 4698,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 8
+        },
+        "position": {
+          "x": 16.5,
+          "z": 8.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 5124.79999999967,
+        "branch": "power"
+      },
+      {
+        "id": 6063,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 5
+        },
+        "position": {
+          "x": 16.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 20403.737500000967,
+        "branch": "power"
+      },
+      {
+        "id": 6858,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 18,
+          "z": 6
+        },
+        "position": {
+          "x": 18.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 641
+      },
+      {
+        "id": 8950,
+        "towerType": "flame",
+        "level": 3,
+        "cell": {
+          "x": 17,
+          "z": 9
+        },
+        "position": {
+          "x": 17.5,
+          "z": 9.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 100
+      },
+      {
+        "id": 13250,
+        "towerType": "railgun",
+        "level": 3,
+        "cell": {
+          "x": 18,
+          "z": 9
+        },
+        "position": {
+          "x": 18.5,
+          "z": 9.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 12840.757499999996,
+        "branch": "power"
+      },
+      {
+        "id": 17569,
+        "towerType": "laser",
+        "level": 3,
+        "cell": {
+          "x": 20,
+          "z": 4
+        },
+        "position": {
+          "x": 20.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 21254.007500000967
+      },
+      {
+        "id": 17718,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 3
+        },
+        "position": {
+          "x": 16.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 2053.6499999999282
+      },
+      {
+        "id": 18187,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 19,
+          "z": 3
+        },
+        "position": {
+          "x": 19.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 6980.432499999985,
+        "branch": "power"
+      },
+      {
+        "id": 18321,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 20,
+          "z": 6
+        },
+        "position": {
+          "x": 20.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 841
+      },
+      {
+        "id": 20303,
+        "towerType": "flame",
+        "level": 3,
+        "cell": {
+          "x": 3,
+          "z": 4
+        },
+        "position": {
+          "x": 3.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 4,
+        "targetId": 88725,
+        "aimPoint": {
+          "x": 3.892910169394515,
+          "z": 2.8714143416489772
+        },
+        "damageDealt": 88817.03962500003,
+        "branch": "power"
+      },
+      {
+        "id": 25538,
+        "towerType": "railgun",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 8
+        },
+        "position": {
+          "x": 5.5,
+          "z": 8.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 41,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 134727.67962499982,
+        "branch": "power"
+      },
+      {
+        "id": 25839,
+        "towerType": "laser",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 3
+        },
+        "position": {
+          "x": 5.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 140300.65982500045,
+        "branch": "power"
+      },
+      {
+        "id": 26033,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 9
+        },
+        "position": {
+          "x": 10.5,
+          "z": 9.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 15638.649999999892,
+        "branch": "power"
+      },
+      {
+        "id": 26905,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 3
+        },
+        "position": {
+          "x": 10.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 2,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 69244.85774999992,
+        "branch": "power"
+      },
+      {
+        "id": 27305,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 2,
+          "z": 0
+        },
+        "position": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 3,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 85700.17200000002,
+        "branch": "power"
+      }
+    ],
+    "waves": [
+      {
+        "wave": 1,
+        "activeTicks": 501,
+        "money": 68,
+        "durability": 20
+      },
+      {
+        "wave": 2,
+        "activeTicks": 1237,
+        "money": 16,
+        "durability": 20
+      },
+      {
+        "wave": 3,
+        "activeTicks": 2076,
+        "money": 24,
+        "durability": 20
+      },
+      {
+        "wave": 4,
+        "activeTicks": 2832,
+        "money": 20,
+        "durability": 20
+      },
+      {
+        "wave": 5,
+        "activeTicks": 3844,
+        "money": 179,
+        "durability": 20
+      },
+      {
+        "wave": 6,
+        "activeTicks": 5165,
+        "money": 60,
+        "durability": 20
+      },
+      {
+        "wave": 7,
+        "activeTicks": 6104,
+        "money": 58,
+        "durability": 20
+      },
+      {
+        "wave": 8,
+        "activeTicks": 7274,
+        "money": 54,
+        "durability": 20
+      },
+      {
+        "wave": 9,
+        "activeTicks": 8686,
+        "money": 57,
+        "durability": 20
+      },
+      {
+        "wave": 10,
+        "activeTicks": 9874,
+        "money": 117,
+        "durability": 20
+      },
+      {
+        "wave": 11,
+        "activeTicks": 10934,
+        "money": 115,
+        "durability": 20
+      },
+      {
+        "wave": 12,
+        "activeTicks": 12054,
+        "money": 90,
+        "durability": 20
+      },
+      {
+        "wave": 13,
+        "activeTicks": 13702,
+        "money": 97,
+        "durability": 20
+      },
+      {
+        "wave": 14,
+        "activeTicks": 14969,
+        "money": 55,
+        "durability": 20
+      },
+      {
+        "wave": 15,
+        "activeTicks": 16274,
+        "money": 190,
+        "durability": 20
+      },
+      {
+        "wave": 16,
+        "activeTicks": 17674,
+        "money": 58,
+        "durability": 20
+      },
+      {
+        "wave": 17,
+        "activeTicks": 19534,
+        "money": 149,
+        "durability": 20
+      },
+      {
+        "wave": 18,
+        "activeTicks": 20786,
+        "money": 21,
+        "durability": 20
+      },
+      {
+        "wave": 19,
+        "activeTicks": 23029,
+        "money": 162,
+        "durability": 20
+      },
+      {
+        "wave": 20,
+        "activeTicks": 24246,
+        "money": 197,
+        "durability": 20
+      },
+      {
+        "wave": 21,
+        "activeTicks": 25488,
+        "money": 44,
+        "durability": 20
+      },
+      {
+        "wave": 22,
+        "activeTicks": 27346,
+        "money": 222,
+        "durability": 20
+      },
+      {
+        "wave": 23,
+        "activeTicks": 28575,
+        "money": 213,
+        "durability": 20
+      },
+      {
+        "wave": 24,
+        "activeTicks": 29932,
+        "money": 311,
+        "durability": 20
+      },
+      {
+        "wave": 25,
+        "activeTicks": 32038,
+        "money": 298,
+        "durability": 20
+      },
+      {
+        "wave": 26,
+        "activeTicks": 33203,
+        "money": 110,
+        "durability": 20
+      },
+      {
+        "wave": 27,
+        "activeTicks": 34745,
+        "money": 34,
+        "durability": 20
+      },
+      {
+        "wave": 28,
+        "activeTicks": 36400,
+        "money": 536,
+        "durability": 20
+      },
+      {
+        "wave": 29,
+        "activeTicks": 37801,
+        "money": 1336,
+        "durability": 20
+      },
+      {
+        "wave": 30,
+        "activeTicks": 39663,
+        "money": 2424,
+        "durability": 20
+      },
+      {
+        "wave": 31,
+        "activeTicks": 41116,
+        "money": 3159,
+        "durability": 15
+      },
+      {
+        "wave": 32,
+        "activeTicks": 43236,
+        "money": 5112,
+        "durability": 15
+      }
+    ],
+    "escapes": {
+      "wave-31": 1
+    },
+    "commands": [
+      {
+        "beforeTick": 0,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-1"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-1",
+          "tick": 1,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 30,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 6,
+            "z": 6
+          },
+          "requestId": "C-2"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-2",
+          "tick": 31,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 60,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3,
+          "requestId": "C-3"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-3",
+          "tick": 61,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 90,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3,
+          "requestId": "C-4"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-4",
+          "tick": 91,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 120,
+        "command": {
+          "type": "Specialize",
+          "towerId": 3,
+          "branch": "power",
+          "requestId": "C-5"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-5",
+          "tick": 121,
+          "accepted": true,
+          "entityId": 3,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 240,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 10,
+            "z": 6
+          },
+          "requestId": "C-6"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-6",
+          "tick": 241,
+          "accepted": true,
+          "entityId": 28
+        }
+      },
+      {
+        "beforeTick": 501,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-7"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-7",
+          "tick": 502,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 570,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 5,
+            "z": 6
+          },
+          "requestId": "C-8"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-8",
+          "tick": 571,
+          "accepted": true,
+          "entityId": 72
+        }
+      },
+      {
+        "beforeTick": 870,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 9,
+            "z": 8
+          },
+          "requestId": "C-9"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-9",
+          "tick": 871,
+          "accepted": true,
+          "entityId": 129
+        }
+      },
+      {
+        "beforeTick": 1200,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 9,
+            "z": 4
+          },
+          "requestId": "C-10"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-10",
+          "tick": 1201,
+          "accepted": true,
+          "entityId": 183
+        }
+      },
+      {
+        "beforeTick": 1237,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-11"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-11",
+          "tick": 1238,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 1560,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 12,
+            "z": 7
+          },
+          "requestId": "C-12"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-12",
+          "tick": 1561,
+          "accepted": true,
+          "entityId": 359
+        }
+      },
+      {
+        "beforeTick": 1680,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 12,
+            "z": 5
+          },
+          "requestId": "C-13"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-13",
+          "tick": 1681,
+          "accepted": true,
+          "entityId": 441
+        }
+      },
+      {
+        "beforeTick": 1980,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 7,
+            "z": 6
+          },
+          "requestId": "C-14"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-14",
+          "tick": 1981,
+          "accepted": true,
+          "entityId": 496
+        }
+      },
+      {
+        "beforeTick": 2076,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-15"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-15",
+          "tick": 2077,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 2370,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 10,
+            "z": 8
+          },
+          "requestId": "C-16"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-16",
+          "tick": 2371,
+          "accepted": true,
+          "entityId": 579
+        }
+      },
+      {
+        "beforeTick": 2760,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 28,
+          "requestId": "C-17"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-17",
+          "tick": 2761,
+          "accepted": true,
+          "entityId": 28
+        }
+      },
+      {
+        "beforeTick": 2832,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-18"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-18",
+          "tick": 2833,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 3210,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 10,
+            "z": 4
+          },
+          "requestId": "C-19"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-19",
+          "tick": 3211,
+          "accepted": true,
+          "entityId": 840
+        }
+      },
+      {
+        "beforeTick": 3844,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-20"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-20",
+          "tick": 3845,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 3870,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 13,
+            "z": 7
+          },
+          "requestId": "C-21"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-21",
+          "tick": 3871,
+          "accepted": true,
+          "entityId": 1041
+        }
+      },
+      {
+        "beforeTick": 4170,
+        "command": {
+          "type": "UseAbility",
+          "ability": "freeze",
+          "requestId": "C-22"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-22",
+          "tick": 4171,
+          "accepted": true,
+          "action": "freeze"
+        }
+      },
+      {
+        "beforeTick": 4470,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 72,
+          "requestId": "C-23"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-23",
+          "tick": 4471,
+          "accepted": true,
+          "entityId": 72
+        }
+      },
+      {
+        "beforeTick": 4650,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 129,
+          "requestId": "C-24"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-24",
+          "tick": 4651,
+          "accepted": true,
+          "entityId": 129
+        }
+      },
+      {
+        "beforeTick": 5010,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 183,
+          "requestId": "C-25"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-25",
+          "tick": 5011,
+          "accepted": true,
+          "entityId": 183
+        }
+      },
+      {
+        "beforeTick": 5165,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-26"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-26",
+          "tick": 5166,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 5370,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 359,
+          "requestId": "C-27"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-27",
+          "tick": 5371,
+          "accepted": true,
+          "entityId": 359
+        }
+      },
+      {
+        "beforeTick": 5790,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 441,
+          "requestId": "C-28"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-28",
+          "tick": 5791,
+          "accepted": true,
+          "entityId": 441
+        }
+      },
+      {
+        "beforeTick": 5970,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 496,
+          "requestId": "C-29"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-29",
+          "tick": 5971,
+          "accepted": true,
+          "entityId": 496
+        }
+      },
+      {
+        "beforeTick": 6104,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-30"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-30",
+          "tick": 6105,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 6300,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 579,
+          "requestId": "C-31"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-31",
+          "tick": 6301,
+          "accepted": true,
+          "entityId": 579
+        }
+      },
+      {
+        "beforeTick": 6540,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 13,
+            "z": 5
+          },
+          "requestId": "C-32"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-32",
+          "tick": 6541,
+          "accepted": true,
+          "entityId": 4575
+        }
+      },
+      {
+        "beforeTick": 6720,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 16,
+            "z": 8
+          },
+          "requestId": "C-33"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-33",
+          "tick": 6721,
+          "accepted": true,
+          "entityId": 4698
+        }
+      },
+      {
+        "beforeTick": 7020,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4698,
+          "requestId": "C-34"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-34",
+          "tick": 7021,
+          "accepted": true,
+          "entityId": 4698
+        }
+      },
+      {
+        "beforeTick": 7274,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-35"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-35",
+          "tick": 7275,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 7680,
+        "command": {
+          "type": "UseAbility",
+          "ability": "freeze",
+          "requestId": "C-36"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-36",
+          "tick": 7681,
+          "accepted": true,
+          "action": "freeze"
+        }
+      },
+      {
+        "beforeTick": 7890,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 16,
+            "z": 5
+          },
+          "requestId": "C-37"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-37",
+          "tick": 7891,
+          "accepted": true,
+          "entityId": 6063
+        }
+      },
+      {
+        "beforeTick": 8100,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 18,
+            "z": 6
+          },
+          "requestId": "C-38"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-38",
+          "tick": 8101,
+          "accepted": true,
+          "entityId": 6858
+        }
+      },
+      {
+        "beforeTick": 8520,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 28,
+          "requestId": "C-39"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-39",
+          "tick": 8521,
+          "accepted": true,
+          "entityId": 28
+        }
+      },
+      {
+        "beforeTick": 8550,
+        "command": {
+          "type": "Specialize",
+          "towerId": 28,
+          "branch": "power",
+          "requestId": "C-40"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-40",
+          "tick": 8551,
+          "accepted": true,
+          "entityId": 28,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 8686,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-41"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-41",
+          "tick": 8687,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 9000,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "flame",
+          "cell": {
+            "x": 17,
+            "z": 9
+          },
+          "requestId": "C-42"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-42",
+          "tick": 9001,
+          "accepted": true,
+          "entityId": 8950
+        }
+      },
+      {
+        "beforeTick": 9180,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-43"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-43",
+          "tick": 9181,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 9330,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 72,
+          "requestId": "C-44"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-44",
+          "tick": 9331,
+          "accepted": true,
+          "entityId": 72
+        }
+      },
+      {
+        "beforeTick": 9360,
+        "command": {
+          "type": "Specialize",
+          "towerId": 72,
+          "branch": "power",
+          "requestId": "C-45"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-45",
+          "tick": 9361,
+          "accepted": true,
+          "entityId": 72,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 9540,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 8950,
+          "requestId": "C-46"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-46",
+          "tick": 9541,
+          "accepted": true,
+          "entityId": 8950
+        }
+      },
+      {
+        "beforeTick": 9874,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-47"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-47",
+          "tick": 9875,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 10050,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 129,
+          "requestId": "C-48"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-48",
+          "tick": 10051,
+          "accepted": true,
+          "entityId": 129
+        }
+      },
+      {
+        "beforeTick": 10080,
+        "command": {
+          "type": "Specialize",
+          "towerId": 129,
+          "branch": "power",
+          "requestId": "C-49"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-49",
+          "tick": 10081,
+          "accepted": true,
+          "entityId": 129,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 10620,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 183,
+          "requestId": "C-50"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-50",
+          "tick": 10621,
+          "accepted": true,
+          "entityId": 183
+        }
+      },
+      {
+        "beforeTick": 10650,
+        "command": {
+          "type": "Specialize",
+          "towerId": 183,
+          "branch": "power",
+          "requestId": "C-51"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-51",
+          "tick": 10651,
+          "accepted": true,
+          "entityId": 183,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 10934,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-52"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-52",
+          "tick": 10935,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 11190,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 359,
+          "requestId": "C-53"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-53",
+          "tick": 11191,
+          "accepted": true,
+          "entityId": 359
+        }
+      },
+      {
+        "beforeTick": 11220,
+        "command": {
+          "type": "Specialize",
+          "towerId": 359,
+          "branch": "power",
+          "requestId": "C-54"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-54",
+          "tick": 11221,
+          "accepted": true,
+          "entityId": 359,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 11520,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 441,
+          "requestId": "C-55"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-55",
+          "tick": 11521,
+          "accepted": true,
+          "entityId": 441
+        }
+      },
+      {
+        "beforeTick": 11550,
+        "command": {
+          "type": "Specialize",
+          "towerId": 441,
+          "branch": "power",
+          "requestId": "C-56"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-56",
+          "tick": 11551,
+          "accepted": true,
+          "entityId": 441,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 11910,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 496,
+          "requestId": "C-57"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-57",
+          "tick": 11911,
+          "accepted": true,
+          "entityId": 496
+        }
+      },
+      {
+        "beforeTick": 11940,
+        "command": {
+          "type": "Specialize",
+          "towerId": 496,
+          "branch": "power",
+          "requestId": "C-58"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-58",
+          "tick": 11941,
+          "accepted": true,
+          "entityId": 496,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 12054,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-59"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-59",
+          "tick": 12055,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 12210,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-60"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-60",
+          "tick": 12211,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 12600,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 579,
+          "requestId": "C-61"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-61",
+          "tick": 12601,
+          "accepted": true,
+          "entityId": 579
+        }
+      },
+      {
+        "beforeTick": 12630,
+        "command": {
+          "type": "Specialize",
+          "towerId": 579,
+          "branch": "power",
+          "requestId": "C-62"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-62",
+          "tick": 12631,
+          "accepted": true,
+          "entityId": 579,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 12990,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "railgun",
+          "cell": {
+            "x": 18,
+            "z": 9
+          },
+          "requestId": "C-63"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-63",
+          "tick": 12991,
+          "accepted": true,
+          "entityId": 13250
+        }
+      },
+      {
+        "beforeTick": 13380,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 840,
+          "requestId": "C-64"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-64",
+          "tick": 13381,
+          "accepted": true,
+          "entityId": 840
+        }
+      },
+      {
+        "beforeTick": 13702,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-65"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-65",
+          "tick": 13703,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 13980,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4575,
+          "requestId": "C-66"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-66",
+          "tick": 13981,
+          "accepted": true,
+          "entityId": 4575
+        }
+      },
+      {
+        "beforeTick": 14400,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4698,
+          "requestId": "C-67"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-67",
+          "tick": 14401,
+          "accepted": true,
+          "entityId": 4698
+        }
+      },
+      {
+        "beforeTick": 14430,
+        "command": {
+          "type": "Specialize",
+          "towerId": 4698,
+          "branch": "power",
+          "requestId": "C-68"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-68",
+          "tick": 14431,
+          "accepted": true,
+          "entityId": 4698,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 14820,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 6858,
+          "requestId": "C-69"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-69",
+          "tick": 14821,
+          "accepted": true,
+          "entityId": 6858
+        }
+      },
+      {
+        "beforeTick": 14969,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-70"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-70",
+          "tick": 14970,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 15330,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1041,
+          "requestId": "C-71"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-71",
+          "tick": 15331,
+          "accepted": true,
+          "entityId": 1041
+        }
+      },
+      {
+        "beforeTick": 15750,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 6063,
+          "requestId": "C-72"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-72",
+          "tick": 15751,
+          "accepted": true,
+          "entityId": 6063
+        }
+      },
+      {
+        "beforeTick": 16274,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-73"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-73",
+          "tick": 16275,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 16290,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "laser",
+          "cell": {
+            "x": 20,
+            "z": 4
+          },
+          "requestId": "C-74"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-74",
+          "tick": 16291,
+          "accepted": true,
+          "entityId": 17569
+        }
+      },
+      {
+        "beforeTick": 16530,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 16,
+            "z": 3
+          },
+          "requestId": "C-75"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-75",
+          "tick": 16531,
+          "accepted": true,
+          "entityId": 17718
+        }
+      },
+      {
+        "beforeTick": 16740,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17718,
+          "requestId": "C-76"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-76",
+          "tick": 16741,
+          "accepted": true,
+          "entityId": 17718
+        }
+      },
+      {
+        "beforeTick": 17130,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 19,
+            "z": 3
+          },
+          "requestId": "C-77"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-77",
+          "tick": 17131,
+          "accepted": true,
+          "entityId": 18187
+        }
+      },
+      {
+        "beforeTick": 17400,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 20,
+            "z": 6
+          },
+          "requestId": "C-78"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-78",
+          "tick": 17401,
+          "accepted": true,
+          "entityId": 18321
+        }
+      },
+      {
+        "beforeTick": 17674,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-79"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-79",
+          "tick": 17675,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 17850,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-80"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-80",
+          "tick": 17851,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 18420,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "flame",
+          "cell": {
+            "x": 3,
+            "z": 4
+          },
+          "requestId": "C-81"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-81",
+          "tick": 18421,
+          "accepted": true,
+          "entityId": 20303
+        }
+      },
+      {
+        "beforeTick": 18780,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17718,
+          "requestId": "C-82"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-82",
+          "tick": 18781,
+          "accepted": true,
+          "entityId": 17718
+        }
+      },
+      {
+        "beforeTick": 18810,
+        "command": {
+          "type": "Specialize",
+          "towerId": 17718,
+          "branch": "power",
+          "requestId": "C-83"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-83",
+          "tick": 18811,
+          "accepted": true,
+          "entityId": 17718,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 19020,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18187,
+          "requestId": "C-84"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-84",
+          "tick": 19021,
+          "accepted": true,
+          "entityId": 18187
+        }
+      },
+      {
+        "beforeTick": 19534,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-85"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-85",
+          "tick": 19535,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 19560,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 20303,
+          "requestId": "C-86"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-86",
+          "tick": 19561,
+          "accepted": true,
+          "entityId": 20303
+        }
+      },
+      {
+        "beforeTick": 20010,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18321,
+          "requestId": "C-87"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-87",
+          "tick": 20011,
+          "accepted": true,
+          "entityId": 18321
+        }
+      },
+      {
+        "beforeTick": 20220,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "railgun",
+          "cell": {
+            "x": 5,
+            "z": 8
+          },
+          "requestId": "C-88"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-88",
+          "tick": 20221,
+          "accepted": true,
+          "entityId": 25538
+        }
+      },
+      {
+        "beforeTick": 20520,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "laser",
+          "cell": {
+            "x": 5,
+            "z": 3
+          },
+          "requestId": "C-89"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-89",
+          "tick": 20521,
+          "accepted": true,
+          "entityId": 25839
+        }
+      },
+      {
+        "beforeTick": 20730,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 10,
+            "z": 9
+          },
+          "requestId": "C-90"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-90",
+          "tick": 20731,
+          "accepted": true,
+          "entityId": 26033
+        }
+      },
+      {
+        "beforeTick": 20786,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-91"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-91",
+          "tick": 20787,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 21120,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 26033,
+          "requestId": "C-92"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-92",
+          "tick": 21121,
+          "accepted": true,
+          "entityId": 26033
+        }
+      },
+      {
+        "beforeTick": 21360,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 10,
+            "z": 3
+          },
+          "requestId": "C-93"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-93",
+          "tick": 21361,
+          "accepted": true,
+          "entityId": 26905
+        }
+      },
+      {
+        "beforeTick": 21540,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 2,
+            "z": 0
+          },
+          "requestId": "C-94"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-94",
+          "tick": 21541,
+          "accepted": true,
+          "entityId": 27305
+        }
+      },
+      {
+        "beforeTick": 21780,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-95"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-95",
+          "tick": 21781,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 22080,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 26033,
+          "requestId": "C-96"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-96",
+          "tick": 22081,
+          "accepted": true,
+          "entityId": 26033
+        }
+      },
+      {
+        "beforeTick": 22110,
+        "command": {
+          "type": "Specialize",
+          "towerId": 26033,
+          "branch": "power",
+          "requestId": "C-97"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-97",
+          "tick": 22111,
+          "accepted": true,
+          "entityId": 26033,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 23029,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-98"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-98",
+          "tick": 23030,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 23040,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 27305,
+          "requestId": "C-99"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-99",
+          "tick": 23041,
+          "accepted": true,
+          "entityId": 27305
+        }
+      },
+      {
+        "beforeTick": 23610,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-100"
+        }
+      },
+      {
+        "beforeTick": 23610,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 26905,
+          "requestId": "C-101"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-100",
+          "tick": 23611,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-101",
+          "tick": 23611,
+          "accepted": true,
+          "entityId": 26905
+        }
+      },
+      {
+        "beforeTick": 23820,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 840,
+          "requestId": "C-102"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-102",
+          "tick": 23821,
+          "accepted": true,
+          "entityId": 840
+        }
+      },
+      {
+        "beforeTick": 23850,
+        "command": {
+          "type": "Specialize",
+          "towerId": 840,
+          "branch": "power",
+          "requestId": "C-103"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-103",
+          "tick": 23851,
+          "accepted": true,
+          "entityId": 840,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 24246,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-104"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-104",
+          "tick": 24247,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 24360,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 8950,
+          "requestId": "C-105"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-105",
+          "tick": 24361,
+          "accepted": true,
+          "entityId": 8950
+        }
+      },
+      {
+        "beforeTick": 24390,
+        "command": {
+          "type": "Specialize",
+          "towerId": 8950,
+          "branch": "power",
+          "requestId": "C-106"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-106",
+          "tick": 24391,
+          "accepted": true,
+          "entityId": 8950,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 24900,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 20303,
+          "requestId": "C-107"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-107",
+          "tick": 24901,
+          "accepted": true,
+          "entityId": 20303
+        }
+      },
+      {
+        "beforeTick": 24930,
+        "command": {
+          "type": "Specialize",
+          "towerId": 20303,
+          "branch": "power",
+          "requestId": "C-108"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-108",
+          "tick": 24931,
+          "accepted": true,
+          "entityId": 20303,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 25350,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13250,
+          "requestId": "C-109"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-109",
+          "tick": 25351,
+          "accepted": true,
+          "entityId": 13250
+        }
+      },
+      {
+        "beforeTick": 25488,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-110"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-110",
+          "tick": 25489,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 25620,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-111"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-111",
+          "tick": 25621,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 26520,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4575,
+          "requestId": "C-112"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-112",
+          "tick": 26521,
+          "accepted": true,
+          "entityId": 4575
+        }
+      },
+      {
+        "beforeTick": 26550,
+        "command": {
+          "type": "Specialize",
+          "towerId": 4575,
+          "branch": "power",
+          "requestId": "C-113"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-113",
+          "tick": 26551,
+          "accepted": true,
+          "entityId": 4575,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 26820,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 6858,
+          "requestId": "C-114"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-114",
+          "tick": 26821,
+          "accepted": true,
+          "entityId": 6858
+        }
+      },
+      {
+        "beforeTick": 26850,
+        "command": {
+          "type": "Specialize",
+          "towerId": 6858,
+          "branch": "power",
+          "requestId": "C-115"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-115",
+          "tick": 26851,
+          "accepted": true,
+          "entityId": 6858,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 27000,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-116"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-116",
+          "tick": 27001,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 27346,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-117"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-117",
+          "tick": 27347,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 27540,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18321,
+          "requestId": "C-118"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-118",
+          "tick": 27541,
+          "accepted": true,
+          "entityId": 18321
+        }
+      },
+      {
+        "beforeTick": 27570,
+        "command": {
+          "type": "Specialize",
+          "towerId": 18321,
+          "branch": "power",
+          "requestId": "C-119"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-119",
+          "tick": 27571,
+          "accepted": true,
+          "entityId": 18321,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 27960,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 25538,
+          "requestId": "C-120"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-120",
+          "tick": 27961,
+          "accepted": true,
+          "entityId": 25538
+        }
+      },
+      {
+        "beforeTick": 28260,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17569,
+          "requestId": "C-121"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-121",
+          "tick": 28261,
+          "accepted": true,
+          "entityId": 17569
+        }
+      },
+      {
+        "beforeTick": 28575,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-122"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-122",
+          "tick": 28576,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 28800,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 25839,
+          "requestId": "C-123"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-123",
+          "tick": 28801,
+          "accepted": true,
+          "entityId": 25839
+        }
+      },
+      {
+        "beforeTick": 29160,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 27305,
+          "requestId": "C-124"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-124",
+          "tick": 29161,
+          "accepted": true,
+          "entityId": 27305
+        }
+      },
+      {
+        "beforeTick": 29190,
+        "command": {
+          "type": "Specialize",
+          "towerId": 27305,
+          "branch": "power",
+          "requestId": "C-125"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-125",
+          "tick": 29191,
+          "accepted": true,
+          "entityId": 27305,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 29932,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-126"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-126",
+          "tick": 29933,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 29940,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1041,
+          "requestId": "C-127"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-127",
+          "tick": 29941,
+          "accepted": true,
+          "entityId": 1041
+        }
+      },
+      {
+        "beforeTick": 29970,
+        "command": {
+          "type": "Specialize",
+          "towerId": 1041,
+          "branch": "power",
+          "requestId": "C-128"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-128",
+          "tick": 29971,
+          "accepted": true,
+          "entityId": 1041,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 30060,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-129"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-129",
+          "tick": 30061,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 30780,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 6063,
+          "requestId": "C-130"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-130",
+          "tick": 30781,
+          "accepted": true,
+          "entityId": 6063
+        }
+      },
+      {
+        "beforeTick": 30810,
+        "command": {
+          "type": "Specialize",
+          "towerId": 6063,
+          "branch": "power",
+          "requestId": "C-131"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-131",
+          "tick": 30811,
+          "accepted": true,
+          "entityId": 6063,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 31410,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18187,
+          "requestId": "C-132"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-132",
+          "tick": 31411,
+          "accepted": true,
+          "entityId": 18187
+        }
+      },
+      {
+        "beforeTick": 31440,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-133"
+        }
+      },
+      {
+        "beforeTick": 31440,
+        "command": {
+          "type": "Specialize",
+          "towerId": 18187,
+          "branch": "power",
+          "requestId": "C-134"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-133",
+          "tick": 31441,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-134",
+          "tick": 31441,
+          "accepted": true,
+          "entityId": 18187,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 32038,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-135"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-135",
+          "tick": 32039,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 32040,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 26905,
+          "requestId": "C-136"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-136",
+          "tick": 32041,
+          "accepted": true,
+          "entityId": 26905
+        }
+      },
+      {
+        "beforeTick": 32070,
+        "command": {
+          "type": "Specialize",
+          "towerId": 26905,
+          "branch": "power",
+          "requestId": "C-137"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-137",
+          "tick": 32071,
+          "accepted": true,
+          "entityId": 26905,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 32940,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13250,
+          "requestId": "C-138"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-138",
+          "tick": 32941,
+          "accepted": true,
+          "entityId": 13250
+        }
+      },
+      {
+        "beforeTick": 32970,
+        "command": {
+          "type": "Specialize",
+          "towerId": 13250,
+          "branch": "power",
+          "requestId": "C-139"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-139",
+          "tick": 32971,
+          "accepted": true,
+          "entityId": 13250,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 33203,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-140"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-140",
+          "tick": 33204,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 33840,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 25538,
+          "requestId": "C-141"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-141",
+          "tick": 33841,
+          "accepted": true,
+          "entityId": 25538
+        }
+      },
+      {
+        "beforeTick": 33870,
+        "command": {
+          "type": "Specialize",
+          "towerId": 25538,
+          "branch": "power",
+          "requestId": "C-142"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-142",
+          "tick": 33871,
+          "accepted": true,
+          "entityId": 25538,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 34650,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17569,
+          "requestId": "C-143"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-143",
+          "tick": 34651,
+          "accepted": true,
+          "entityId": 17569
+        }
+      },
+      {
+        "beforeTick": 34680,
+        "command": {
+          "type": "Specialize",
+          "towerId": 17569,
+          "branch": "power",
+          "requestId": "C-144"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-144",
+          "tick": 34681,
+          "accepted": true,
+          "entityId": 17569,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 34745,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-145"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-145",
+          "tick": 34746,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 34890,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-146"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-146",
+          "tick": 34891,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 35700,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 25839,
+          "requestId": "C-147"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-147",
+          "tick": 35701,
+          "accepted": true,
+          "entityId": 25839
+        }
+      },
+      {
+        "beforeTick": 35730,
+        "command": {
+          "type": "Specialize",
+          "towerId": 25839,
+          "branch": "power",
+          "requestId": "C-148"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-148",
+          "tick": 35731,
+          "accepted": true,
+          "entityId": 25839,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 36270,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-149"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-149",
+          "tick": 36271,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 36400,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-150"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-150",
+          "tick": 36401,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 37801,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-151"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-151",
+          "tick": 37802,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 37920,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-152"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-152",
+          "tick": 37921,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 39300,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-153"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-153",
+          "tick": 39301,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 39663,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-154"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-154",
+          "tick": 39664,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 41116,
+        "command": {
+          "type": "StartWave",
+          "requestId": "C-155"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-155",
+          "tick": 41117,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 41280,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-156"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-156",
+          "tick": 41281,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 42660,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "C-157"
+        }
+      },
+      {
+        "result": {
+          "requestId": "C-157",
+          "tick": 42661,
+          "accepted": true,
+          "action": "surge"
+        }
+      }
+    ],
+    "actions": {
+      "TowerBuilt": 27,
+      "TowerUpgraded": 54,
+      "ShotFired": 91932,
+      "Impact": 91932,
+      "EnemyDied": 1680,
+      "WaveEnded": 32,
+      "EnemyEscaped": 1,
+      "MatchEnded": 1
+    },
+    "builtTypes": [
+      "gatling",
+      "pulse",
+      "missile",
+      "flame",
+      "railgun",
+      "laser"
+    ],
+    "levels": [
+      2,
+      3
+    ]
+  },
+  {
+    "name": "D",
+    "seed": 202,
+    "phase": "won",
+    "completed": 32,
+    "activeTicks": 41095,
+    "activeMinutes": 22.830555555555556,
+    "openingTowersLastTen": [
+      {
+        "type": "gatling",
+        "id": 3,
+        "damage": 61142
+      },
+      {
+        "type": "tank",
+        "id": 5,
+        "damage": 51057
+      },
+      {
+        "type": "gatling",
+        "id": 14,
+        "damage": 6431
+      }
+    ],
+    "money": 2701,
+    "durability": 6,
+    "towers": [
+      {
+        "id": 3,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 6,
+          "z": 6
+        },
+        "position": {
+          "x": 6.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 2,
+        "targetId": 47590,
+        "aimPoint": {
+          "x": 5.018789259594131,
+          "z": 7.92340934759293
+        },
+        "damageDealt": 113186.51154999986,
+        "branch": "power"
+      },
+      {
+        "id": 5,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 9,
+          "z": 8
+        },
+        "position": {
+          "x": 10,
+          "z": 9
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 1,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 77722.07850000002,
+        "branch": "power"
+      },
+      {
+        "id": 14,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 6
+        },
+        "position": {
+          "x": 10.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 10649.59199999976,
+        "branch": "power"
+      },
+      {
+        "id": 208,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 9,
+          "z": 4
+        },
+        "position": {
+          "x": 10,
+          "z": 5
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 10,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 66043.70725000006,
+        "branch": "power"
+      },
+      {
+        "id": 282,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 6
+        },
+        "position": {
+          "x": 5.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 2,
+        "targetId": 47590,
+        "aimPoint": {
+          "x": 5.018789259594131,
+          "z": 7.92340934759293
+        },
+        "damageDealt": 147114.364425,
+        "branch": "power"
+      },
+      {
+        "id": 707,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 8
+        },
+        "position": {
+          "x": 17,
+          "z": 9
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 4433.129999999997,
+        "branch": "power"
+      },
+      {
+        "id": 796,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 12,
+          "z": 7
+        },
+        "position": {
+          "x": 12.5,
+          "z": 7.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 7337.449749999745,
+        "branch": "power"
+      },
+      {
+        "id": 921,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 12,
+          "z": 5
+        },
+        "position": {
+          "x": 12.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 482.90000000000146,
+        "branch": "power"
+      },
+      {
+        "id": 1320,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 7,
+          "z": 6
+        },
+        "position": {
+          "x": 7.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 9,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 45881.69387499994,
+        "branch": "power"
+      },
+      {
+        "id": 1889,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 19,
+          "z": 3
+        },
+        "position": {
+          "x": 20,
+          "z": 4
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 2,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 1478.2499999999986
+      },
+      {
+        "id": 2845,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 13,
+          "z": 7
+        },
+        "position": {
+          "x": 13.5,
+          "z": 7.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 22988.694500000005,
+        "branch": "power"
+      },
+      {
+        "id": 3500,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 13,
+          "z": 5
+        },
+        "position": {
+          "x": 13.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 512.1750000000029
+      },
+      {
+        "id": 3880,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 5
+        },
+        "position": {
+          "x": 16.5,
+          "z": 5.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 1748.5799999997762,
+        "branch": "power"
+      },
+      {
+        "id": 4272,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 3
+        },
+        "position": {
+          "x": 6,
+          "z": 4
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 11,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 127501.79112500002,
+        "branch": "power"
+      },
+      {
+        "id": 4524,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 18,
+          "z": 6
+        },
+        "position": {
+          "x": 18.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 10883.860875000322,
+        "branch": "power"
+      },
+      {
+        "id": 10887,
+        "towerType": "railgun",
+        "level": 3,
+        "cell": {
+          "x": 18,
+          "z": 9
+        },
+        "position": {
+          "x": 18.5,
+          "z": 9.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 7021.500000000004,
+        "branch": "power"
+      },
+      {
+        "id": 13605,
+        "towerType": "laser",
+        "level": 3,
+        "cell": {
+          "x": 16,
+          "z": 3
+        },
+        "position": {
+          "x": 16.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 15470.157500000227
+      },
+      {
+        "id": 13971,
+        "towerType": "laser",
+        "level": 3,
+        "cell": {
+          "x": 20,
+          "z": 6
+        },
+        "position": {
+          "x": 20.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 13439.06350000013,
+        "branch": "power"
+      },
+      {
+        "id": 14115,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 3,
+          "z": 4
+        },
+        "position": {
+          "x": 3.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 115937.90679999988,
+        "branch": "power"
+      },
+      {
+        "id": 15534,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 2,
+          "z": 0
+        },
+        "position": {
+          "x": 3,
+          "z": 1
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 110636.0501250001,
+        "branch": "power"
+      },
+      {
+        "id": 17322,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 8
+        },
+        "position": {
+          "x": 5.5,
+          "z": 8.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 29,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 109224.90999999995,
+        "branch": "power"
+      },
+      {
+        "id": 17488,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 3
+        },
+        "position": {
+          "x": 10.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 524.1749999999998,
+        "branch": "power"
+      },
+      {
+        "id": 17988,
+        "towerType": "railgun",
+        "level": 3,
+        "cell": {
+          "x": 4,
+          "z": 0
+        },
+        "position": {
+          "x": 4.5,
+          "z": 0.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 26,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 89513.3110000001,
+        "branch": "power"
+      },
+      {
+        "id": 18602,
+        "towerType": "laser",
+        "level": 3,
+        "cell": {
+          "x": 8,
+          "z": 0
+        },
+        "position": {
+          "x": 8.5,
+          "z": 0.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 4560.543625000211,
+        "branch": "power"
+      },
+      {
+        "id": 18766,
+        "towerType": "gatling",
+        "level": 3,
+        "cell": {
+          "x": 9,
+          "z": 0
+        },
+        "position": {
+          "x": 9.5,
+          "z": 0.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 1031.4479999999073,
+        "branch": "power"
+      },
+      {
+        "id": 19943,
+        "towerType": "tank",
+        "level": 3,
+        "cell": {
+          "x": 10,
+          "z": 0
+        },
+        "position": {
+          "x": 11,
+          "z": 1
+        },
+        "footprint": {
+          "width": 2,
+          "depth": 2
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null,
+        "damageDealt": 2297.7900000000004,
+        "branch": "power"
+      },
+      {
+        "id": 20984,
+        "towerType": "missile",
+        "level": 3,
+        "cell": {
+          "x": 14,
+          "z": 0
+        },
+        "position": {
+          "x": 14.5,
+          "z": 0.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 15,
+        "targetId": null,
+        "aimPoint": null,
+        "branch": "power",
+        "damageDealt": 2074.549999999995
+      }
+    ],
+    "waves": [
+      {
+        "wave": 1,
+        "activeTicks": 511,
+        "money": 24,
+        "durability": 20
+      },
+      {
+        "wave": 2,
+        "activeTicks": 1255,
+        "money": 12,
+        "durability": 20
+      },
+      {
+        "wave": 3,
+        "activeTicks": 2099,
+        "money": 32,
+        "durability": 20
+      },
+      {
+        "wave": 4,
+        "activeTicks": 2857,
+        "money": 16,
+        "durability": 20
+      },
+      {
+        "wave": 5,
+        "activeTicks": 3787,
+        "money": 63,
+        "durability": 20
+      },
+      {
+        "wave": 6,
+        "activeTicks": 5482,
+        "money": 88,
+        "durability": 20
+      },
+      {
+        "wave": 7,
+        "activeTicks": 6421,
+        "money": 72,
+        "durability": 20
+      },
+      {
+        "wave": 8,
+        "activeTicks": 7620,
+        "money": 46,
+        "durability": 20
+      },
+      {
+        "wave": 9,
+        "activeTicks": 9402,
+        "money": 77,
+        "durability": 20
+      },
+      {
+        "wave": 10,
+        "activeTicks": 10615,
+        "money": 61,
+        "durability": 20
+      },
+      {
+        "wave": 11,
+        "activeTicks": 11691,
+        "money": 21,
+        "durability": 18
+      },
+      {
+        "wave": 12,
+        "activeTicks": 12815,
+        "money": 122,
+        "durability": 18
+      },
+      {
+        "wave": 13,
+        "activeTicks": 14876,
+        "money": 77,
+        "durability": 18
+      },
+      {
+        "wave": 14,
+        "activeTicks": 16134,
+        "money": 119,
+        "durability": 18
+      },
+      {
+        "wave": 15,
+        "activeTicks": 17421,
+        "money": 186,
+        "durability": 18
+      },
+      {
+        "wave": 16,
+        "activeTicks": 18649,
+        "money": 64,
+        "durability": 18
+      },
+      {
+        "wave": 17,
+        "activeTicks": 20301,
+        "money": 151,
+        "durability": 18
+      },
+      {
+        "wave": 18,
+        "activeTicks": 21523,
+        "money": 145,
+        "durability": 18
+      },
+      {
+        "wave": 19,
+        "activeTicks": 23381,
+        "money": 120,
+        "durability": 18
+      },
+      {
+        "wave": 20,
+        "activeTicks": 24578,
+        "money": 152,
+        "durability": 13
+      },
+      {
+        "wave": 21,
+        "activeTicks": 25790,
+        "money": 217,
+        "durability": 13
+      },
+      {
+        "wave": 22,
+        "activeTicks": 27144,
+        "money": 173,
+        "durability": 13
+      },
+      {
+        "wave": 23,
+        "activeTicks": 28361,
+        "money": 172,
+        "durability": 13
+      },
+      {
+        "wave": 24,
+        "activeTicks": 29660,
+        "money": 236,
+        "durability": 13
+      },
+      {
+        "wave": 25,
+        "activeTicks": 31156,
+        "money": 103,
+        "durability": 13
+      },
+      {
+        "wave": 26,
+        "activeTicks": 32274,
+        "money": 265,
+        "durability": 13
+      },
+      {
+        "wave": 27,
+        "activeTicks": 33670,
+        "money": 41,
+        "durability": 13
+      },
+      {
+        "wave": 28,
+        "activeTicks": 35000,
+        "money": 337,
+        "durability": 13
+      },
+      {
+        "wave": 29,
+        "activeTicks": 36371,
+        "money": 369,
+        "durability": 13
+      },
+      {
+        "wave": 30,
+        "activeTicks": 37909,
+        "money": 193,
+        "durability": 13
+      },
+      {
+        "wave": 31,
+        "activeTicks": 39328,
+        "money": 872,
+        "durability": 6
+      },
+      {
+        "wave": 32,
+        "activeTicks": 41095,
+        "money": 2701,
+        "durability": 6
+      }
+    ],
+    "escapes": {
+      "wave-11": 2,
+      "wave-20": 1,
+      "wave-31": 3
+    },
+    "commands": [
+      {
+        "beforeTick": 0,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-1"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-1",
+          "tick": 1,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 30,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 6,
+            "z": 6
+          },
+          "requestId": "D-2"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-2",
+          "tick": 31,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 60,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 9,
+            "z": 8
+          },
+          "requestId": "D-3"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-3",
+          "tick": 61,
+          "accepted": true,
+          "entityId": 5
+        }
+      },
+      {
+        "beforeTick": 90,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3,
+          "requestId": "D-4"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-4",
+          "tick": 91,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 120,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 10,
+            "z": 6
+          },
+          "requestId": "D-5"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-5",
+          "tick": 121,
+          "accepted": true,
+          "entityId": 14
+        }
+      },
+      {
+        "beforeTick": 450,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 14,
+          "requestId": "D-6"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-6",
+          "tick": 451,
+          "accepted": true,
+          "entityId": 14
+        }
+      },
+      {
+        "beforeTick": 511,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-7"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-7",
+          "tick": 512,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 930,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 9,
+            "z": 4
+          },
+          "requestId": "D-8"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-8",
+          "tick": 931,
+          "accepted": true,
+          "entityId": 208
+        }
+      },
+      {
+        "beforeTick": 1230,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 5,
+            "z": 6
+          },
+          "requestId": "D-9"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-9",
+          "tick": 1231,
+          "accepted": true,
+          "entityId": 282
+        }
+      },
+      {
+        "beforeTick": 1255,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-10"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-10",
+          "tick": 1256,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 1740,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 282,
+          "requestId": "D-11"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-11",
+          "tick": 1741,
+          "accepted": true,
+          "entityId": 282
+        }
+      },
+      {
+        "beforeTick": 1950,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 16,
+            "z": 8
+          },
+          "requestId": "D-12"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-12",
+          "tick": 1951,
+          "accepted": true,
+          "entityId": 707
+        }
+      },
+      {
+        "beforeTick": 2099,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-13"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-13",
+          "tick": 2100,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 2340,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 12,
+            "z": 7
+          },
+          "requestId": "D-14"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-14",
+          "tick": 2341,
+          "accepted": true,
+          "entityId": 796
+        }
+      },
+      {
+        "beforeTick": 2760,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 12,
+            "z": 5
+          },
+          "requestId": "D-15"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-15",
+          "tick": 2761,
+          "accepted": true,
+          "entityId": 921
+        }
+      },
+      {
+        "beforeTick": 2857,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-16"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-16",
+          "tick": 2858,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 3210,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 796,
+          "requestId": "D-17"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-17",
+          "tick": 3211,
+          "accepted": true,
+          "entityId": 796
+        }
+      },
+      {
+        "beforeTick": 3600,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 7,
+            "z": 6
+          },
+          "requestId": "D-18"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-18",
+          "tick": 3601,
+          "accepted": true,
+          "entityId": 1320
+        }
+      },
+      {
+        "beforeTick": 3787,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-19"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-19",
+          "tick": 3788,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 4170,
+        "command": {
+          "type": "UseAbility",
+          "ability": "freeze",
+          "requestId": "D-20"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-20",
+          "tick": 4171,
+          "accepted": true,
+          "action": "freeze"
+        }
+      },
+      {
+        "beforeTick": 4380,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 19,
+            "z": 3
+          },
+          "requestId": "D-21"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-21",
+          "tick": 4381,
+          "accepted": true,
+          "entityId": 1889
+        }
+      },
+      {
+        "beforeTick": 4950,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 13,
+            "z": 7
+          },
+          "requestId": "D-22"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-22",
+          "tick": 4951,
+          "accepted": true,
+          "entityId": 2845
+        }
+      },
+      {
+        "beforeTick": 5482,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-23"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-23",
+          "tick": 5483,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 5640,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 13,
+            "z": 5
+          },
+          "requestId": "D-24"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-24",
+          "tick": 5641,
+          "accepted": true,
+          "entityId": 3500
+        }
+      },
+      {
+        "beforeTick": 6120,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 16,
+            "z": 5
+          },
+          "requestId": "D-25"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-25",
+          "tick": 6121,
+          "accepted": true,
+          "entityId": 3880
+        }
+      },
+      {
+        "beforeTick": 6300,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3880,
+          "requestId": "D-26"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-26",
+          "tick": 6301,
+          "accepted": true,
+          "entityId": 3880
+        }
+      },
+      {
+        "beforeTick": 6421,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-27"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-27",
+          "tick": 6422,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 6630,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 5,
+            "z": 3
+          },
+          "requestId": "D-28"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-28",
+          "tick": 6631,
+          "accepted": true,
+          "entityId": 4272
+        }
+      },
+      {
+        "beforeTick": 6870,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 18,
+            "z": 6
+          },
+          "requestId": "D-29"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-29",
+          "tick": 6871,
+          "accepted": true,
+          "entityId": 4524
+        }
+      },
+      {
+        "beforeTick": 7290,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 5,
+          "requestId": "D-30"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-30",
+          "tick": 7291,
+          "accepted": true,
+          "entityId": 5
+        }
+      },
+      {
+        "beforeTick": 7620,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-31"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-31",
+          "tick": 7621,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 8100,
+        "command": {
+          "type": "UseAbility",
+          "ability": "freeze",
+          "requestId": "D-32"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-32",
+          "tick": 8101,
+          "accepted": true,
+          "action": "freeze"
+        }
+      },
+      {
+        "beforeTick": 8310,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 208,
+          "requestId": "D-33"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-33",
+          "tick": 8311,
+          "accepted": true,
+          "entityId": 208
+        }
+      },
+      {
+        "beforeTick": 8880,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3,
+          "requestId": "D-34"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-34",
+          "tick": 8881,
+          "accepted": true,
+          "entityId": 3
+        }
+      },
+      {
+        "beforeTick": 8910,
+        "command": {
+          "type": "Specialize",
+          "towerId": 3,
+          "branch": "power",
+          "requestId": "D-35"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-35",
+          "tick": 8911,
+          "accepted": true,
+          "entityId": 3,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 9402,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-36"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-36",
+          "tick": 9403,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 9780,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 707,
+          "requestId": "D-37"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-37",
+          "tick": 9781,
+          "accepted": true,
+          "entityId": 707
+        }
+      },
+      {
+        "beforeTick": 9870,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-38"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-38",
+          "tick": 9871,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 10050,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 14,
+          "requestId": "D-39"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-39",
+          "tick": 10051,
+          "accepted": true,
+          "entityId": 14
+        }
+      },
+      {
+        "beforeTick": 10080,
+        "command": {
+          "type": "Specialize",
+          "towerId": 14,
+          "branch": "power",
+          "requestId": "D-40"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-40",
+          "tick": 10081,
+          "accepted": true,
+          "entityId": 14,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 10410,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1889,
+          "requestId": "D-41"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-41",
+          "tick": 10411,
+          "accepted": true,
+          "entityId": 1889
+        }
+      },
+      {
+        "beforeTick": 10615,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-42"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-42",
+          "tick": 10616,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 10980,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4272,
+          "requestId": "D-43"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-43",
+          "tick": 10981,
+          "accepted": true,
+          "entityId": 4272
+        }
+      },
+      {
+        "beforeTick": 11610,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 282,
+          "requestId": "D-44"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-44",
+          "tick": 11611,
+          "accepted": true,
+          "entityId": 282
+        }
+      },
+      {
+        "beforeTick": 11640,
+        "command": {
+          "type": "Specialize",
+          "towerId": 282,
+          "branch": "power",
+          "requestId": "D-45"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-45",
+          "tick": 11641,
+          "accepted": true,
+          "entityId": 282,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 11691,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-46"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-46",
+          "tick": 11692,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 12090,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 796,
+          "requestId": "D-47"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-47",
+          "tick": 12091,
+          "accepted": true,
+          "entityId": 796
+        }
+      },
+      {
+        "beforeTick": 12120,
+        "command": {
+          "type": "Specialize",
+          "towerId": 796,
+          "branch": "power",
+          "requestId": "D-48"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-48",
+          "tick": 12121,
+          "accepted": true,
+          "entityId": 796,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 12570,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 921,
+          "requestId": "D-49"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-49",
+          "tick": 12571,
+          "accepted": true,
+          "entityId": 921
+        }
+      },
+      {
+        "beforeTick": 12815,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-50"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-50",
+          "tick": 12816,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 12960,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-51"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-51",
+          "tick": 12961,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 13260,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1320,
+          "requestId": "D-52"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-52",
+          "tick": 13261,
+          "accepted": true,
+          "entityId": 1320
+        }
+      },
+      {
+        "beforeTick": 14040,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "railgun",
+          "cell": {
+            "x": 18,
+            "z": 9
+          },
+          "requestId": "D-53"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-53",
+          "tick": 14041,
+          "accepted": true,
+          "entityId": 10887
+        }
+      },
+      {
+        "beforeTick": 14490,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3500,
+          "requestId": "D-54"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-54",
+          "tick": 14491,
+          "accepted": true,
+          "entityId": 3500
+        }
+      },
+      {
+        "beforeTick": 14876,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-55"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-55",
+          "tick": 14877,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 15270,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3880,
+          "requestId": "D-56"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-56",
+          "tick": 15271,
+          "accepted": true,
+          "entityId": 3880
+        }
+      },
+      {
+        "beforeTick": 15300,
+        "command": {
+          "type": "Specialize",
+          "towerId": 3880,
+          "branch": "power",
+          "requestId": "D-57"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-57",
+          "tick": 15301,
+          "accepted": true,
+          "entityId": 3880,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 15870,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 2845,
+          "requestId": "D-58"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-58",
+          "tick": 15871,
+          "accepted": true,
+          "entityId": 2845
+        }
+      },
+      {
+        "beforeTick": 16134,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-59"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-59",
+          "tick": 16135,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 16380,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4524,
+          "requestId": "D-60"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-60",
+          "tick": 16381,
+          "accepted": true,
+          "entityId": 4524
+        }
+      },
+      {
+        "beforeTick": 16830,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 5,
+          "requestId": "D-61"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-61",
+          "tick": 16831,
+          "accepted": true,
+          "entityId": 5
+        }
+      },
+      {
+        "beforeTick": 16860,
+        "command": {
+          "type": "Specialize",
+          "towerId": 5,
+          "branch": "power",
+          "requestId": "D-62"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-62",
+          "tick": 16861,
+          "accepted": true,
+          "entityId": 5,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 17421,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-63"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-63",
+          "tick": 17422,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 17430,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "laser",
+          "cell": {
+            "x": 16,
+            "z": 3
+          },
+          "requestId": "D-64"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-64",
+          "tick": 17431,
+          "accepted": true,
+          "entityId": 13605
+        }
+      },
+      {
+        "beforeTick": 17910,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "laser",
+          "cell": {
+            "x": 20,
+            "z": 6
+          },
+          "requestId": "D-65"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-65",
+          "tick": 17911,
+          "accepted": true,
+          "entityId": 13971
+        }
+      },
+      {
+        "beforeTick": 18150,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 3,
+            "z": 4
+          },
+          "requestId": "D-66"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-66",
+          "tick": 18151,
+          "accepted": true,
+          "entityId": 14115
+        }
+      },
+      {
+        "beforeTick": 18480,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 14115,
+          "requestId": "D-67"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-67",
+          "tick": 18481,
+          "accepted": true,
+          "entityId": 14115
+        }
+      },
+      {
+        "beforeTick": 18649,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-68"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-68",
+          "tick": 18650,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 18810,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-69"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-69",
+          "tick": 18811,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 19380,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 2,
+            "z": 0
+          },
+          "requestId": "D-70"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-70",
+          "tick": 19381,
+          "accepted": true,
+          "entityId": 15534
+        }
+      },
+      {
+        "beforeTick": 19680,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 14115,
+          "requestId": "D-71"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-71",
+          "tick": 19681,
+          "accepted": true,
+          "entityId": 14115
+        }
+      },
+      {
+        "beforeTick": 19710,
+        "command": {
+          "type": "Specialize",
+          "towerId": 14115,
+          "branch": "power",
+          "requestId": "D-72"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-72",
+          "tick": 19711,
+          "accepted": true,
+          "entityId": 14115,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 19800,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 15534,
+          "requestId": "D-73"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-73",
+          "tick": 19801,
+          "accepted": true,
+          "entityId": 15534
+        }
+      },
+      {
+        "beforeTick": 20301,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-74"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-74",
+          "tick": 20302,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 20310,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 5,
+            "z": 8
+          },
+          "requestId": "D-75"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-75",
+          "tick": 20311,
+          "accepted": true,
+          "entityId": 17322
+        }
+      },
+      {
+        "beforeTick": 20670,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "pulse",
+          "cell": {
+            "x": 10,
+            "z": 3
+          },
+          "requestId": "D-76"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-76",
+          "tick": 20671,
+          "accepted": true,
+          "entityId": 17488
+        }
+      },
+      {
+        "beforeTick": 20880,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17488,
+          "requestId": "D-77"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-77",
+          "tick": 20881,
+          "accepted": true,
+          "entityId": 17488
+        }
+      },
+      {
+        "beforeTick": 21120,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "railgun",
+          "cell": {
+            "x": 4,
+            "z": 0
+          },
+          "requestId": "D-78"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-78",
+          "tick": 21121,
+          "accepted": true,
+          "entityId": 17988
+        }
+      },
+      {
+        "beforeTick": 21523,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-79"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-79",
+          "tick": 21524,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 21690,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17322,
+          "requestId": "D-80"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-80",
+          "tick": 21691,
+          "accepted": true,
+          "entityId": 17322
+        }
+      },
+      {
+        "beforeTick": 22080,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "laser",
+          "cell": {
+            "x": 8,
+            "z": 0
+          },
+          "requestId": "D-81"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-81",
+          "tick": 22081,
+          "accepted": true,
+          "entityId": 18602
+        }
+      },
+      {
+        "beforeTick": 22200,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "gatling",
+          "cell": {
+            "x": 9,
+            "z": 0
+          },
+          "requestId": "D-82"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-82",
+          "tick": 22201,
+          "accepted": true,
+          "entityId": 18766
+        }
+      },
+      {
+        "beforeTick": 22380,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-83"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-83",
+          "tick": 22381,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 22590,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18766,
+          "requestId": "D-84"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-84",
+          "tick": 22591,
+          "accepted": true,
+          "entityId": 18766
+        }
+      },
+      {
+        "beforeTick": 22920,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "tank",
+          "cell": {
+            "x": 10,
+            "z": 0
+          },
+          "requestId": "D-85"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-85",
+          "tick": 22921,
+          "accepted": true,
+          "entityId": 19943
+        }
+      },
+      {
+        "beforeTick": 23381,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-86"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-86",
+          "tick": 23382,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 23460,
+        "command": {
+          "type": "BuildTower",
+          "towerType": "missile",
+          "cell": {
+            "x": 14,
+            "z": 0
+          },
+          "requestId": "D-87"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-87",
+          "tick": 23461,
+          "accepted": true,
+          "entityId": 20984
+        }
+      },
+      {
+        "beforeTick": 23880,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 19943,
+          "requestId": "D-88"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-88",
+          "tick": 23881,
+          "accepted": true,
+          "entityId": 19943
+        }
+      },
+      {
+        "beforeTick": 23940,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-89"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-89",
+          "tick": 23941,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 24240,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18766,
+          "requestId": "D-90"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-90",
+          "tick": 24241,
+          "accepted": true,
+          "entityId": 18766
+        }
+      },
+      {
+        "beforeTick": 24270,
+        "command": {
+          "type": "Specialize",
+          "towerId": 18766,
+          "branch": "power",
+          "requestId": "D-91"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-91",
+          "tick": 24271,
+          "accepted": true,
+          "entityId": 18766,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 24578,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-92"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-92",
+          "tick": 24579,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 24720,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 20984,
+          "requestId": "D-93"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-93",
+          "tick": 24721,
+          "accepted": true,
+          "entityId": 20984
+        }
+      },
+      {
+        "beforeTick": 25290,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 208,
+          "requestId": "D-94"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-94",
+          "tick": 25291,
+          "accepted": true,
+          "entityId": 208
+        }
+      },
+      {
+        "beforeTick": 25320,
+        "command": {
+          "type": "Specialize",
+          "towerId": 208,
+          "branch": "power",
+          "requestId": "D-95"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-95",
+          "tick": 25321,
+          "accepted": true,
+          "entityId": 208,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 25790,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-96"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-96",
+          "tick": 25791,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 25950,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-97"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-97",
+          "tick": 25951,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 26070,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 707,
+          "requestId": "D-98"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-98",
+          "tick": 26071,
+          "accepted": true,
+          "entityId": 707
+        }
+      },
+      {
+        "beforeTick": 26100,
+        "command": {
+          "type": "Specialize",
+          "towerId": 707,
+          "branch": "power",
+          "requestId": "D-99"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-99",
+          "tick": 26101,
+          "accepted": true,
+          "entityId": 707,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 26730,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1889,
+          "requestId": "D-100"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-100",
+          "tick": 26731,
+          "accepted": true,
+          "entityId": 1889
+        }
+      },
+      {
+        "beforeTick": 26760,
+        "command": {
+          "type": "Specialize",
+          "towerId": 1889,
+          "branch": "power",
+          "requestId": "D-101"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-101",
+          "tick": 26761,
+          "accepted": true,
+          "entityId": 1889,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 26970,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4272,
+          "requestId": "D-102"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-102",
+          "tick": 26971,
+          "accepted": true,
+          "entityId": 4272
+        }
+      },
+      {
+        "beforeTick": 27000,
+        "command": {
+          "type": "Specialize",
+          "towerId": 4272,
+          "branch": "power",
+          "requestId": "D-103"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-103",
+          "tick": 27001,
+          "accepted": true,
+          "entityId": 4272,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 27144,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-104"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-104",
+          "tick": 27145,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 27360,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 15534,
+          "requestId": "D-105"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-105",
+          "tick": 27361,
+          "accepted": true,
+          "entityId": 15534
+        }
+      },
+      {
+        "beforeTick": 27390,
+        "command": {
+          "type": "Specialize",
+          "towerId": 15534,
+          "branch": "power",
+          "requestId": "D-106"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-106",
+          "tick": 27391,
+          "accepted": true,
+          "entityId": 15534,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 27780,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 10887,
+          "requestId": "D-107"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-107",
+          "tick": 27781,
+          "accepted": true,
+          "entityId": 10887
+        }
+      },
+      {
+        "beforeTick": 28110,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17988,
+          "requestId": "D-108"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-108",
+          "tick": 28111,
+          "accepted": true,
+          "entityId": 17988
+        }
+      },
+      {
+        "beforeTick": 28361,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-109"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-109",
+          "tick": 28362,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 28590,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 19943,
+          "requestId": "D-110"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-110",
+          "tick": 28591,
+          "accepted": true,
+          "entityId": 19943
+        }
+      },
+      {
+        "beforeTick": 28620,
+        "command": {
+          "type": "Specialize",
+          "towerId": 19943,
+          "branch": "power",
+          "requestId": "D-111"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-111",
+          "tick": 28621,
+          "accepted": true,
+          "entityId": 19943,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 28980,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 921,
+          "requestId": "D-112"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-112",
+          "tick": 28981,
+          "accepted": true,
+          "entityId": 921
+        }
+      },
+      {
+        "beforeTick": 29010,
+        "command": {
+          "type": "Specialize",
+          "towerId": 921,
+          "branch": "power",
+          "requestId": "D-113"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-113",
+          "tick": 29011,
+          "accepted": true,
+          "entityId": 921,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 29660,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-114"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-114",
+          "tick": 29661,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 29790,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-115"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-115",
+          "tick": 29791,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 30060,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 1320,
+          "requestId": "D-116"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-116",
+          "tick": 30061,
+          "accepted": true,
+          "entityId": 1320
+        }
+      },
+      {
+        "beforeTick": 30090,
+        "command": {
+          "type": "Specialize",
+          "towerId": 1320,
+          "branch": "power",
+          "requestId": "D-117"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-117",
+          "tick": 30091,
+          "accepted": true,
+          "entityId": 1320,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 30360,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 3500,
+          "requestId": "D-118"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-118",
+          "tick": 30361,
+          "accepted": true,
+          "entityId": 3500
+        }
+      },
+      {
+        "beforeTick": 30390,
+        "command": {
+          "type": "Specialize",
+          "towerId": 3500,
+          "branch": "power",
+          "requestId": "D-119"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-119",
+          "tick": 30391,
+          "accepted": true,
+          "entityId": 3500,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 30540,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13605,
+          "requestId": "D-120"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-120",
+          "tick": 30541,
+          "accepted": true,
+          "entityId": 13605
+        }
+      },
+      {
+        "beforeTick": 30960,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17488,
+          "requestId": "D-121"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-121",
+          "tick": 30961,
+          "accepted": true,
+          "entityId": 17488
+        }
+      },
+      {
+        "beforeTick": 30990,
+        "command": {
+          "type": "Specialize",
+          "towerId": 17488,
+          "branch": "power",
+          "requestId": "D-122"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-122",
+          "tick": 30991,
+          "accepted": true,
+          "entityId": 17488,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 31156,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-123"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-123",
+          "tick": 31157,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 31560,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13971,
+          "requestId": "D-124"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-124",
+          "tick": 31561,
+          "accepted": true,
+          "entityId": 13971
+        }
+      },
+      {
+        "beforeTick": 32274,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-125"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-125",
+          "tick": 32275,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 32280,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18602,
+          "requestId": "D-126"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-126",
+          "tick": 32281,
+          "accepted": true,
+          "entityId": 18602
+        }
+      },
+      {
+        "beforeTick": 33090,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 2845,
+          "requestId": "D-127"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-127",
+          "tick": 33091,
+          "accepted": true,
+          "entityId": 2845
+        }
+      },
+      {
+        "beforeTick": 33120,
+        "command": {
+          "type": "Specialize",
+          "towerId": 2845,
+          "branch": "power",
+          "requestId": "D-128"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-128",
+          "tick": 33121,
+          "accepted": true,
+          "entityId": 2845,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 33660,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 4524,
+          "requestId": "D-129"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-129",
+          "tick": 33661,
+          "accepted": true,
+          "entityId": 4524
+        }
+      },
+      {
+        "beforeTick": 33670,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-130"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-130",
+          "tick": 33671,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 33690,
+        "command": {
+          "type": "Specialize",
+          "towerId": 4524,
+          "branch": "power",
+          "requestId": "D-131"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-131",
+          "tick": 33691,
+          "accepted": true,
+          "entityId": 4524,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 33810,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-132"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-132",
+          "tick": 33811,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 34380,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17322,
+          "requestId": "D-133"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-133",
+          "tick": 34381,
+          "accepted": true,
+          "entityId": 17322
+        }
+      },
+      {
+        "beforeTick": 34410,
+        "command": {
+          "type": "Specialize",
+          "towerId": 17322,
+          "branch": "power",
+          "requestId": "D-134"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-134",
+          "tick": 34411,
+          "accepted": true,
+          "entityId": 17322,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 34740,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 20984,
+          "requestId": "D-135"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-135",
+          "tick": 34741,
+          "accepted": true,
+          "entityId": 20984
+        }
+      },
+      {
+        "beforeTick": 34770,
+        "command": {
+          "type": "Specialize",
+          "towerId": 20984,
+          "branch": "power",
+          "requestId": "D-136"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-136",
+          "tick": 34771,
+          "accepted": true,
+          "entityId": 20984,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 35000,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-137"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-137",
+          "tick": 35001,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 35190,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 10887,
+          "requestId": "D-138"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-138",
+          "tick": 35191,
+          "accepted": true,
+          "entityId": 10887
+        }
+      },
+      {
+        "beforeTick": 35220,
+        "command": {
+          "type": "Specialize",
+          "towerId": 10887,
+          "branch": "power",
+          "requestId": "D-139"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-139",
+          "tick": 35221,
+          "accepted": true,
+          "entityId": 10887,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 35820,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 17988,
+          "requestId": "D-140"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-140",
+          "tick": 35821,
+          "accepted": true,
+          "entityId": 17988
+        }
+      },
+      {
+        "beforeTick": 35850,
+        "command": {
+          "type": "Specialize",
+          "towerId": 17988,
+          "branch": "power",
+          "requestId": "D-141"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-141",
+          "tick": 35851,
+          "accepted": true,
+          "entityId": 17988,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 36371,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-142"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-142",
+          "tick": 36372,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 36510,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-143"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-143",
+          "tick": 36511,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 36780,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13605,
+          "requestId": "D-144"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-144",
+          "tick": 36781,
+          "accepted": true,
+          "entityId": 13605
+        }
+      },
+      {
+        "beforeTick": 36810,
+        "command": {
+          "type": "Specialize",
+          "towerId": 13605,
+          "branch": "power",
+          "requestId": "D-145"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-145",
+          "tick": 36811,
+          "accepted": true,
+          "entityId": 13605,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 37650,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 13971,
+          "requestId": "D-146"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-146",
+          "tick": 37651,
+          "accepted": true,
+          "entityId": 13971
+        }
+      },
+      {
+        "beforeTick": 37680,
+        "command": {
+          "type": "Specialize",
+          "towerId": 13971,
+          "branch": "power",
+          "requestId": "D-147"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-147",
+          "tick": 37681,
+          "accepted": true,
+          "entityId": 13971,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 37800,
+        "command": {
+          "type": "UpgradeTower",
+          "towerId": 18602,
+          "requestId": "D-148"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-148",
+          "tick": 37801,
+          "accepted": true,
+          "entityId": 18602
+        }
+      },
+      {
+        "beforeTick": 37830,
+        "command": {
+          "type": "Specialize",
+          "towerId": 18602,
+          "branch": "power",
+          "requestId": "D-149"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-149",
+          "tick": 37831,
+          "accepted": true,
+          "entityId": 18602,
+          "action": "power"
+        }
+      },
+      {
+        "beforeTick": 37909,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-150"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-150",
+          "tick": 37910,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 38280,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-151"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-151",
+          "tick": 38281,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 39328,
+        "command": {
+          "type": "StartWave",
+          "requestId": "D-152"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-152",
+          "tick": 39329,
+          "accepted": true
+        }
+      },
+      {
+        "beforeTick": 39660,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-153"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-153",
+          "tick": 39661,
+          "accepted": true,
+          "action": "surge"
+        }
+      },
+      {
+        "beforeTick": 41040,
+        "command": {
+          "type": "UseAbility",
+          "ability": "surge",
+          "requestId": "D-154"
+        }
+      },
+      {
+        "result": {
+          "requestId": "D-154",
+          "tick": 41041,
+          "accepted": true,
+          "action": "surge"
+        }
+      }
+    ],
+    "actions": {
+      "TowerBuilt": 27,
+      "TowerUpgraded": 54,
+      "ShotFired": 46599,
+      "Impact": 46599,
+      "EnemyDied": 1568,
+      "WaveEnded": 32,
+      "EnemyEscaped": 6,
+      "MatchEnded": 1
+    },
+    "builtTypes": [
+      "gatling",
+      "tank",
+      "pulse",
+      "missile",
+      "railgun",
+      "laser"
+    ],
+    "levels": [
+      2,
+      3
+    ]
+  }
+]

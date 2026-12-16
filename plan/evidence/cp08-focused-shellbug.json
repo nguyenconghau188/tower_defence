@@ -1,0 +1,19 @@
+{
+  "result": {
+    "size": [
+      2.2896180152893066,
+      2.571361577603966,
+      4.98957371711731
+    ],
+    "actions": [
+      "ATTACK",
+      "ATTACK_2",
+      "DEATH",
+      "IDLE",
+      "RUN",
+      "TAKE_DAMAGE",
+      "WALK"
+    ]
+  },
+  "errors": []
+}

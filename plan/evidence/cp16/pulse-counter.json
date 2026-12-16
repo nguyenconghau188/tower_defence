@@ -1,0 +1,747 @@
+{
+  "fixture": "30 Level-1 armored / 20 tick spacing; 1650 budget",
+  "seed": 1612,
+  "snapshot": {
+    "abilities": {
+      "freeze": 0,
+      "surge": 0
+    },
+    "intermissionTick": 0,
+    "tick": 4554,
+    "phase": "lost",
+    "money": 0,
+    "baseDurability": 0,
+    "wave": {
+      "current": 1,
+      "completed": 0,
+      "total": 1,
+      "elapsedTicks": 4542,
+      "pendingSpawns": 0,
+      "next": null
+    },
+    "towers": [
+      {
+        "id": 1,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 3,
+          "z": 4
+        },
+        "position": {
+          "x": 3.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null
+      },
+      {
+        "id": 2,
+        "towerType": "pulse",
+        "level": 3,
+        "cell": {
+          "x": 5,
+          "z": 6
+        },
+        "position": {
+          "x": 5.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 0,
+        "targetId": null,
+        "aimPoint": null
+      },
+      {
+        "id": 3,
+        "towerType": "pulse",
+        "level": 2,
+        "cell": {
+          "x": 8,
+          "z": 4
+        },
+        "position": {
+          "x": 8.5,
+          "z": 4.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 16,
+        "targetId": 19,
+        "aimPoint": {
+          "x": 9.502599341581012,
+          "z": 2.2355625112767115
+        }
+      },
+      {
+        "id": 4,
+        "towerType": "pulse",
+        "level": 2,
+        "cell": {
+          "x": 10,
+          "z": 3
+        },
+        "position": {
+          "x": 10.5,
+          "z": 3.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 13,
+        "targetId": 58,
+        "aimPoint": {
+          "x": 12.40680000000064,
+          "z": 1.5
+        }
+      },
+      {
+        "id": 5,
+        "towerType": "pulse",
+        "level": 1,
+        "cell": {
+          "x": 11,
+          "z": 6
+        },
+        "position": {
+          "x": 11.5,
+          "z": 6.5
+        },
+        "footprint": {
+          "width": 1,
+          "depth": 1
+        },
+        "state": "ready",
+        "deployProgress": 1,
+        "cooldownTicks": 6,
+        "targetId": 47,
+        "aimPoint": {
+          "x": 9.5,
+          "z": 4.998599999997882
+        }
+      }
+    ],
+    "enemies": [
+      {
+        "id": 6,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 10.270057145593572,
+          "z": 1.5005605554702748
+        },
+        "direction": {
+          "x": 0.9992993056621564,
+          "z": -0.037428568008035394
+        },
+        "pathDistance": 22.761866666667782,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4589
+          }
+        }
+      },
+      {
+        "id": 9,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 17.006400000000134,
+          "z": 10.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 38.506400000000134,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3994
+          }
+        }
+      },
+      {
+        "id": 12,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.813842862516525,
+          "z": 1.6646644684311498
+        },
+        "direction": {
+          "x": 0.7941694144610625,
+          "z": -0.6076964218543442
+        },
+        "pathDistance": 22.134700000001278,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4589
+          }
+        }
+      },
+      {
+        "id": 16,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 14.81174559986744,
+          "z": 10.333725209180756
+        },
+        "direction": {
+          "x": 0.7921565114759448,
+          "z": 0.6103180001657016
+        },
+        "pathDistance": 36.131333333333515,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4096
+          }
+        }
+      },
+      {
+        "id": 19,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.503174133253278,
+          "z": 2.2288063339661877
+        },
+        "direction": {
+          "x": 0.0889920825422653,
+          "z": -0.9960323334334035
+        },
+        "pathDistance": 21.290766666668144,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 23,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 14.5,
+          "z": 8.53790000000027
+        },
+        "direction": {
+          "x": 0,
+          "z": 1
+        },
+        "pathDistance": 34.03790000000027,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4181
+          }
+        }
+      },
+      {
+        "id": 26,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 2.86813333333172
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 20.63186666666828,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 30,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 14.5,
+          "z": 6.661233333333662
+        },
+        "direction": {
+          "x": 0,
+          "z": 1
+        },
+        "pathDistance": 32.16123333333366,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4266
+          }
+        }
+      },
+      {
+        "id": 33,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 3.5188666666649127
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 19.981133333335087,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 37,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 14.5,
+          "z": 5.010900000000383
+        },
+        "direction": {
+          "x": 0,
+          "z": 1
+        },
+        "pathDistance": 30.510900000000383,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4334
+          }
+        }
+      },
+      {
+        "id": 40,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 4.362799999998046
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 19.137200000001954,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 42,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 21.40373333333318,
+          "z": 5.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 47.90373333333318,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3586
+          }
+        }
+      },
+      {
+        "id": 44,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 14.5,
+          "z": 2.6675666666671205
+        },
+        "direction": {
+          "x": 0,
+          "z": 1
+        },
+        "pathDistance": 28.16756666666712,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4436
+          }
+        }
+      },
+      {
+        "id": 47,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 4.98996666666455
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 18.51003333333545,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 49,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 20.5,
+          "z": 6.464766666666762
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 46.03523333333324,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3671
+          }
+        }
+      },
+      {
+        "id": 51,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 13.9390327699821,
+          "z": 1.5365451323917805
+        },
+        "direction": {
+          "x": 0.9543185845102742,
+          "z": 0.29879096247762693
+        },
+        "pathDistance": 26.50906666666717,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4504
+          }
+        }
+      },
+      {
+        "id": 54,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 5.8656333333310435
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 17.634366666668956,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 56,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 20.5,
+          "z": 8.839833333333381
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 43.66016666666662,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3773
+          }
+        }
+      },
+      {
+        "id": 58,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 12.415433333333972,
+          "z": 1.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 24.915433333333972,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4589
+          }
+        }
+      },
+      {
+        "id": 61,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 6.484633333330876
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 17.015366666669124,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 63,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 20.28392704971689,
+          "z": 10.246835624853508
+        },
+        "direction": {
+          "x": 0.6835445310668864,
+          "z": -0.7299088121461135
+        },
+        "pathDistance": 42.03340000000003,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3841
+          }
+        }
+      },
+      {
+        "id": 65,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 11.756533333334108,
+          "z": 1.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 24.256533333334108,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4589
+          }
+        }
+      },
+      {
+        "id": 68,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 9.5,
+          "z": 7.1435333333307405
+        },
+        "direction": {
+          "x": 0,
+          "z": -1
+        },
+        "pathDistance": 16.35646666666926,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4592
+          }
+        }
+      },
+      {
+        "id": 70,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 18.88306666666675,
+          "z": 10.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 40.38306666666675,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 3909
+          }
+        }
+      },
+      {
+        "id": 72,
+        "routeLength": 50,
+        "enemyType": "armored",
+        "position": {
+          "x": 11.137533333334275,
+          "z": 1.5
+        },
+        "direction": {
+          "x": 1,
+          "z": 0
+        },
+        "pathDistance": 23.637533333334275,
+        "armor": 100,
+        "hp": 1000,
+        "maxHp": 1000,
+        "generation": 0,
+        "status": {
+          "slow": {
+            "factor": 0.37,
+            "expiresTick": 4589
+          }
+        }
+      }
+    ],
+    "projectiles": []
+  }
+}

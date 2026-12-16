@@ -1,0 +1,20 @@
+{
+  "version": "157.0.8103.52",
+  "result": {
+    "loaded": 4,
+    "independent": true,
+    "changed": true,
+    "frozen": true,
+    "error": "null"
+  },
+  "death": {
+    "changed": true,
+    "frozen": true,
+    "remaining": 4
+  },
+  "restart": {
+    "skeletons": 0,
+    "groups": 0
+  },
+  "errors": []
+}

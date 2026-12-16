@@ -1,0 +1,18 @@
+{
+  "browser": "157.0.8103.52",
+  "headless": true,
+  "viewport": [
+    1280,
+    800
+  ],
+  "checks": [
+    "WebGL scene initialized with full Vietnamese HUD (CP07)",
+    "actual projected canvas picking: money 300→200 and tower readout updated",
+    "start wave valid state transition to combat",
+    "paused canvas pixel-identical for 350ms with mutating actions disabled",
+    "resize and zoom without page error",
+    "five UI restarts and start wave with clean epoch disposal"
+  ],
+  "errors": [],
+  "limitations": "No visual/manual approval, animated asset, full win/loss playthrough or FPS gate measurement."
+}

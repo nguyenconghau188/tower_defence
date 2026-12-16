@@ -1,0 +1,45 @@
+import type { TankStats } from './config';
+import type { TowerType, EnemySnapshot, Boss, Branch } from './types';
+
+export const bosses = {
+  guardian:{name:'Hộ vệ Lam',hp:6400,armor:14,speed:1.04,reward:260,leak:8,trait:'Khiên giảm 45% sát thương cho đồng minh trong 3,5 ô'},
+  scorpion:{name:'Bọ cạp khổng lồ',hp:1500,armor:5,speed:.86,reward:105,leak:4,trait:'Giáp dày · chậm'},
+  queen:{name:'Ong chúa',hp:3100,armor:4,speed:1.16,reward:145,leak:5,trait:'Bay · gọi ong mỗi 5 giây'},
+  lord:{name:'Chúa tể Sao Hỏa',hp:8200,armor:24,speed:.91,reward:250,leak:8,trait:'Ba giai đoạn · tăng tốc khi mất máu'}
+} as const;
+export function bossPhase(enemy:EnemySnapshot) {
+  return enemy.boss==='lord' ? (enemy.hp<=enemy.maxHp/3 ? 3 : enemy.hp<=enemy.maxHp*2/3 ? 2 : 1) : 1;
+}
+export function promote(enemy:EnemySnapshot,boss:Boss,tick:number,healthScale=1):EnemySnapshot {
+  const b=bosses[boss];
+  const hp=Math.round(b.hp*healthScale);
+  return {...enemy,boss,born:tick,hp,maxHp:hp,armor:b.armor,slowResist:.5,bounty:b.reward,leakDamage:b.leak};
+}
+export const priorities = {first:'Đi đầu',strong:'Nhiều máu',weak:'Ít máu',air:'Trên không'} as const;
+const reachBonus = .5;
+const reachLabel = 'Tầm +'+reachBonus.toLocaleString('vi-VN')+' ô';
+export const branches:Record<TowerType,[string,string]>={
+  tank:['Xuyên 65% giáp','Nổ lan +1 ô'],
+  missile:['Sát thương +30%','Nổ lan +0,8 ô'],
+  gatling:['Sát thương +30%',reachLabel],
+  pulse:['Lạnh sâu hơn',reachLabel],
+  flame:['Cháy ×2','Góc phun rộng'],
+  railgun:['Sát thương +30%','Tia rộng ×2'],
+  laser:['Tích lực nhanh ×2',reachLabel]
+};
+export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankStats {
+  if (!branch) return stats;
+  const a=branch==='power', w=stats.weapon;
+  if(type==='tank' && a) return {...stats,armorPierce:.65};
+  if(!a && (type==='tank'||type==='missile')) return {...stats,blastRadius:stats.blastRadius+(type==='tank'?1:.8)};
+  if(w?.kind==='pulse' && a) return {...stats,weapon:{...w,slow:{...w.slow,factor:Math.max(.1,w.slow.factor-.18)}}};
+  if(w?.kind==='laser' && a) return {...stats,weapon:{...w,rampTicks:Math.ceil(w.rampTicks/2)}};
+  if(w?.kind==='cone') return {...stats,weapon:a?{...w,burn:{...w.burn,damage:w.burn.damage*2}}:{...w,halfAngle:w.halfAngle+.42}};
+  if(w?.kind==='line' && !a) return {...stats,weapon:{...w,width:w.width*2}};
+  return a?{...stats,damage:Math.round(stats.damage*130)/100}:{...stats,range:stats.range+reachBonus};
+}
+export const earlyReward=(ticks:number)=>Math.ceil(Math.max(0,300-ticks)/30)*2;
+export const abilities={
+  freeze:{label:'Đóng băng',duration:90,recharge:1050},
+  surge:{label:'Cường hóa',duration:180,recharge:1350}
+} as const;
