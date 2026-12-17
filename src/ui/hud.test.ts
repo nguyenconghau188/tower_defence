@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import type {Stage} from '../sim/stages';
+import {level8Config} from '../data/level8';
 import {level7Config} from '../data/level7';
 import {level6Config} from '../data/level6';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import {profileSave} from '../app/profiles';
 import {createProgress} from '../app/progress';
 import { mountHud } from './hud';
 import { getPhaseLabel, getRejectReasonMessage, UI_TEXTS } from './strings';
@@ -324,10 +326,18 @@ describe('CP07 Vietnamese HUD', () => {
 
     const terminalRestart = getButton('Chơi lại trận mới')!;
     terminalRestart.click();
+    const dialog = root.querySelector<HTMLDialogElement>('.match-confirm')!;
+    expect(dialog.open).toBe(true);
+    dialog.querySelector('button')!.click();
+    expect(dialog.open).toBe(false);
+    expect(controls.restart).not.toHaveBeenCalled();
+    terminalRestart.click();
+    getButton('Xác nhận')!.click();
     expect(controls.restart).toHaveBeenCalledTimes(1);
 
     const topRestart = getButton(UI_TEXTS.restart)!;
     topRestart.click();
+    getButton('Xác nhận')!.click();
     expect(controls.restart).toHaveBeenCalledTimes(2);
   });
 
@@ -458,7 +468,27 @@ describe('CP07 Vietnamese HUD', () => {
     expect(liveRoot.textContent).toContain('Tiền: 200');
 
     firstRestartBtn.click();
-    expect(game.getState().epoch).toBe(1);
+    const dialog = liveRoot.querySelector<HTMLDialogElement>('.match-confirm')!;
+    expect(dialog.open).toBe(true);
+    expect(game.getState().paused).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'p'}));
+    expect(game.getState().paused).toBe(true);
+    dialog.dispatchEvent(new Event('cancel', {cancelable: true}));
+    expect(dialog.open).toBe(false);
+    expect(game.getState()).toMatchObject({epoch: 0, paused: false, snapshot: {money: 200}});
+    game.setPaused(true);
+    game.setSpeed(2);
+    firstRestartBtn.click();
+    dialog.querySelector('button')!.click();
+    expect(game.getState()).toMatchObject({epoch: 0, paused: true, speed: 2});
+    firstRestartBtn.click();
+    dialog.querySelector<HTMLButtonElement>('.hud-btn-primary')!.click();
+    expect(game.getState()).toMatchObject({epoch: 1, paused: false, speed: 1});
+    now += 50;
+    render();
+    now += 50;
+    render();
+    expect(game.getState().snapshot.tick).toBeGreaterThan(0);
     expect(liveRoot.textContent).toContain('Tiền: 300');
 
     // Old button from epoch 0 is detached and clicking it must not restart again
@@ -913,6 +943,42 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
   });
 });
 
+it('uses the inspected tower for floating actions, including pause and deselection',()=>{
+  const tower={id:9,towerType:'gatling' as const,level:1 as const,cell:{x:5,z:3},position:{x:5.5,z:3.5},
+    footprint:{width:1,depth:1},state:'ready' as const,deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};
+  const snapshot=makeSnapshot({towers:[tower]});
+  const state=makeState({epoch:1,snapshot,inspectedTowerId:9,towerAnchor:{x:500,y:320,top:80,left:240,right:900}});
+  const {root,controls,emit}=setupHud(state,{unlocked:true,clear:vi.fn(),change:vi.fn()});
+  const actions=root.querySelector<HTMLElement>('.tower-quick')!;
+  const [upgrade,sell]=actions.querySelectorAll('button');
+  expect(actions.hidden).toBe(false);
+  upgrade.click();
+  sell.click();
+  expect(controls.upgradeTower).toHaveBeenCalledWith(9);
+  expect(controls.sellTower).toHaveBeenCalledWith(9);
+  emit({state:{...state,paused:true}});
+  expect(upgrade.disabled && sell.disabled).toBe(true);
+  emit({state:{...state,inspectedTowerId:null}});
+  expect(actions.hidden).toBe(true);
+});
+
+it('pauses before leaving a battle for profiles and resumes on cancel', () => {
+  const campaign = {profile: {name: 'Tester'}, unlocked: false, clear: vi.fn(), change: vi.fn()};
+  const snapshot = makeSnapshot({phase: 'combat', wave: {...makeSnapshot().wave, current: 1}});
+  const {root, controls} = setupHud(makeState({snapshot}), campaign);
+  const back = root.querySelector<HTMLButtonElement>('.hud-top-bar .back-profiles')!;
+  const dialog = root.querySelector<HTMLDialogElement>('.match-confirm')!;
+  back.click();
+  expect(dialog.open).toBe(true);
+  expect(dialog.textContent).toContain('Trận hiện tại sẽ không được lưu.');
+  expect(controls.setPaused).toHaveBeenLastCalledWith(true);
+  dialog.querySelector('button')!.click();
+  expect(dialog.open).toBe(false);
+  expect(controls.setPaused).toHaveBeenLastCalledWith(false);
+  expect(controls.restart).not.toHaveBeenCalled();
+  expect(campaign.change).not.toHaveBeenCalled();
+});
+
 it('selects an unlocked stage from the top left menu and dismisses it with Escape',()=>{
   const campaign={unlocked:true,clear:vi.fn(),change:vi.fn()};
   const {root,controls}=setupHud(makeState(),campaign);
@@ -924,6 +990,8 @@ it('selects an unlocked stage from the top left menu and dismisses it with Escap
   expect(menu.open).toBe(false);
   trigger.click();
   menu.querySelectorAll('button')[0].click();
+  expect(controls.restart).not.toHaveBeenCalled();
+  root.querySelector<HTMLButtonElement>('.match-confirm .hud-btn-primary')!.click();
   expect(controls.restart).toHaveBeenCalledOnce();
   trigger.click();
   menu.querySelectorAll('button')[1].click();
@@ -1165,7 +1233,17 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   relay.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:12})})});
   expect(createProgress(storage).best(7)).toBe(2);
   expect(relay.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('selene.png');
-  relay.getButton('← Màn 01 · Tiền đồn khai khoáng')!.click();
+  expect(relay.root.textContent).toContain('Đã mở Trạm băng Shackleton · 38 đợt.');
+  relay.getButton('Màn 08 · Trạm băng Shackleton →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(8);
+  const ice=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level8Config);
+  const story8=ice.root.querySelector<HTMLDialogElement>('.mission-story')!;
+  expect(story8.textContent).toContain('Ba tiếng gõ');
+  story8.querySelector('button')!.click();
+  ice.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:20})})});
+  expect(createProgress(storage).best(8)).toBe(3);
+  expect(ice.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('shackleton.png');
+  ice.getButton('← Màn 01 · Tiền đồn khai khoáng')!.click();
   expect(campaign.change).toHaveBeenCalledWith(1);
 });
 it.each([true,false])('opens the frost guide and restores pause state %s',async paused=>{
@@ -1181,4 +1259,84 @@ it.each([true,false])('opens the frost guide and restores pause state %s',async 
   await new Promise(resolve=>setTimeout(resolve,10));
   if(paused) expect(controls.setPaused).not.toHaveBeenCalled();
   else expect(controls.setPaused).toHaveBeenLastCalledWith(false);
+});
+
+it('opens stages 6–8 immediately for the current test profile from the stage menu',()=>{
+  const save=profileSave('tester',()=>sessionStorage);
+  const campaign={mapTesting:save,available:save.available,unlocked:false,clear:vi.fn(),change:vi.fn()};
+  const {root}=setupHud(makeState(),campaign,level5Config);
+  const toggle=root.querySelector<HTMLButtonElement>('.map-testing')!;
+  const lastThree=Array.from(root.querySelectorAll('.stage-list strong')).slice(5).map(el=>el.closest('button')!);
+  expect(lastThree.map(b=>b.disabled)).toEqual([true,true,true]);
+  toggle.click();
+  expect(lastThree.map(b=>b.disabled)).toEqual([false,false,false]);
+  expect(profileSave('tester',()=>sessionStorage).available(8)).toBe(true);
+  expect(profileSave('other',()=>sessionStorage).available(8)).toBe(false);
+  lastThree[2].click();
+  expect(campaign.change).toHaveBeenCalledWith(8);
+  toggle.click();
+  expect(lastThree.every(b=>b.disabled)).toBe(true);
+  expect(save.cleared.size).toBe(0);
+});
+
+it('shows both reward icons only on receipt, saves once, translates and clears the notices', () => {
+  vi.useFakeTimers();
+  const save = vi.fn();
+  const progress = createProgress(() => ({getItem: () => null, setItem: save}));
+  const state = makeState({epoch: 1, snapshot: makeSnapshot({phase: 'combat'})});
+  const {root, emit, instance} = setupHud(state, {progress, unlocked: true, clear: vi.fn(), change: vi.fn()});
+  const notices = root.querySelector('.reward-notices')!;
+  const picker = root.querySelector<HTMLSelectElement>('.hud-top-bar .language-picker')!;
+  const language = (code: string) => {
+    picker.value = code;
+    picker.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  try {
+    expect(notices.children).toHaveLength(0);
+    const events: GameUpdate['events'] = [
+      {type: 'EliteSlotsGained', amount: 2, limit: 5, id: 4, tick: 52},
+      {type: 'TowerPowerGained', towerType: 'flame', id: 5, tick: 52}
+    ];
+    emit({state, events});
+    emit({state, events});
+    expect(notices.querySelectorAll('svg')).toHaveLength(2);
+    expect(notices.textContent).toContain('+2 suất cấp 4');
+    expect(notices.textContent).toContain('Tháp phun lửa +1%');
+    expect(progress.damagePercent('flame')).toBe(1);
+    expect(save).toHaveBeenCalledTimes(1);
+    language('en');
+    expect(notices.textContent).toContain('+2 level 4 slots');
+    expect(notices.textContent).toContain('Flamethrower +1%');
+    expect(notices.textContent).toContain('Permanent damage boost');
+    language('vi');
+    expect(notices.textContent).toContain('Sát thương vĩnh viễn');
+    vi.advanceTimersByTime(4300);
+    expect(notices.children).toHaveLength(0);
+    emit({state, events: [{type: 'EliteSlotsGained', amount: 1, limit: 6, id: 6, tick: 53}]});
+    expect(notices.children).toHaveLength(1);
+    instance.dispose();
+    expect(root.querySelector('.reward-notices')).toBeNull();
+  } finally {
+    language('vi');
+    vi.useRealTimers();
+  }
+});
+
+it('uses the current limit and damage bonus for installed and newly placed towers', () => {
+  const towers = Array.from({length: 4}, (_, i) => ({
+    id: i + 1, towerType: 'gatling' as const, level: i === 3 ? 3 as const : 4 as const,
+    cell: {x: i, z: 1}, position: {x: i + .5, z: 1.5}, footprint: {width: 1, depth: 1},
+    state: 'ready' as const, deployProgress: 1, cooldownTicks: 0, targetId: null, aimPoint: null
+  }));
+  const state = makeState({epoch: 1, snapshot: makeSnapshot({towers}), inspectedTowerId: 4,
+    selectedTower: 'gatling', towerAnchor: {x: 500, y: 320, top: 80, left: 240, right: 900}});
+  const {root, emit} = setupHud(state, {unlocked: true, clear: vi.fn(), change: vi.fn()});
+  const quick = root.querySelector<HTMLButtonElement>('.tower-quick button')!;
+  expect(quick.disabled).toBe(true);
+  expect(quick.title).toContain('Hết suất cấp 4 (3/3)');
+  emit({state: {...state, snapshot: makeSnapshot({towers, rewards: {eliteLimit: 4, power: {gatling: 1}}})}});
+  expect(quick.disabled).toBe(false);
+  expect(quick.title).toContain('(3/4)');
+  expect(root.textContent).toContain('ST: 6.06');
+  expect(root.querySelector('.hud-readout-grid')!.textContent).toContain('15.76');
 });

@@ -1,17 +1,23 @@
-import {flightRadar,flightDiagram} from './flightInstruments';
+import {orbitalScene} from './orbit';
+import {flightRadar,flightDiagram,flightScale} from './flightInstruments';
 import {armory} from './armory';
-import {level1Config} from '../data/level1';
+import {configuredLevel} from '../data/balance';
+import {balanceStore} from '../app/balance';
+import {openBalance,settingsIcon} from './balance';
 import {profiles,profileSave,stages,type Profile} from '../app/profiles';
 import {languagePicker,localize} from './language';
+import type {Music} from './music';
 import './profiles.css';
 
-export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStart:(dispose:()=>void)=>void){
+export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStart:(dispose:()=>void)=>void,music?:Music){
   const screen=document.createElement('main');
   screen.className='profile-home';
   screen.innerHTML=`<div class="profile-screen">
+    ${orbitalScene}
     <div class="canopy">
       <div class="callsign">BÌNH MINH &nbsp; / &nbsp; 01</div>
       <h1>Tháp Phòng Thủ</h1>
+      ${flightScale}
       <svg class="flight-mark" viewBox="0 0 230 68" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M0 34h70l8 8h13m48 0h13l8-8h70M115 0v15m-6 20 6-6 6 6M92 60h46"/>
         <circle cx="115" cy="34" r="24" stroke-dasharray="24 13.7" transform="rotate(17 115 34)"/>
@@ -40,7 +46,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
     <div class="loading" hidden><b>Đang tải chiến trường</b><output>0%</output><progress max="100" value="0"></progress></div>
     <footer><span class="bus" aria-hidden="true">SYS <i></i></span>
       <small>Chỉ lưu trên trình duyệt này.</small><p role="alert"></p>
-      <span class="link-meter" aria-hidden="true"></span>
+      <button class="balance-open" type="button" aria-haspopup="dialog" disabled>${settingsIcon}Quản trị</button>
     </footer>
   </section></div>`;
   const app=document.getElementById('app')!;
@@ -49,9 +55,9 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
   screen.querySelector('header')!.append(languagePicker());
   const radar=screen.querySelector<HTMLButtonElement>('.scope button')!;
   radar.onclick=()=>radar.setAttribute('aria-pressed',String(radar.getAttribute('aria-pressed')!=='true'));
-  const guide=armory(level1Config);
-  screen.append(guide.dialog);
-  screen.querySelector<HTMLButtonElement>('.profile-guide')!.onclick=()=>guide.open(null,1,false);
+  let guide:ReturnType<typeof armory>|undefined;
+  const manage=screen.querySelector<HTMLButtonElement>('.balance-open')!;
+  music?.mount(screen.querySelector('.canopy')!,'profile');
   const stop=localize(screen);
   const list=screen.querySelector<HTMLElement>('.pilots')!;
   const roster=screen.querySelector<HTMLElement>('.roster')!;
@@ -64,8 +70,19 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
   function init(){
     const store=profiles(localStorage);
     let active:Profile|undefined=store.selected;
+    screen.querySelector<HTMLButtonElement>('.profile-guide')!.onclick=()=>{
+      guide?.dispose();
+      guide?.dialog.remove();
+      guide=armory(configuredLevel(1,active?balanceStore(active.id).read().values:{}));
+      screen.append(guide.dialog);
+      guide.open(null,1,false);
+    };
+    manage.onclick=()=>{
+      if(active) openBalance(screen,active,()=>{error.textContent='Đã lưu cấu hình.';});
+    };
     function select(p:Profile){
       active=p;
+      manage.disabled=false;
       Array.from(list.children).forEach((el,i)=>{
         const selected=store.all[i]===p;
         el.setAttribute('aria-pressed',String(selected));
@@ -105,7 +122,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
       if(!active||play.disabled) return;
 
       try{store.select(active);}catch{error.textContent=failed;return;}
-      play.disabled=true;
+      play.disabled=manage.disabled=true;
       error.textContent='';
       roster.hidden=true;
       loading.hidden=false;
@@ -128,8 +145,8 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
         update(100);
         await new Promise(resolve=>setTimeout(resolve,100));
         app.inert=false;
-        onStart(launch(active));
-        guide.dispose();
+        onStart(launch(active,music));
+        guide?.dispose();
         stop();
         screen.remove();
       }catch(err){
@@ -137,7 +154,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
         console.error(err);
         app.inert=true;
         error.textContent='Không tải được game. Hãy thử lại.';
-        play.disabled=false;
+        play.disabled=manage.disabled=false;
         roster.hidden=false;
         loading.hidden=true;
       }

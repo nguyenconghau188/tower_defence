@@ -8,7 +8,7 @@ import type {TowerDefinition} from '../sim/config';
 import type {Level,TowerSnapshot} from '../sim/types';
 import {towerFinish} from './towerFinish';
 import {createTowerView} from './towerView';
-import {frostSprays} from './frostSpray';
+import {previewFire} from './previewFire';
 
 export function towerPreview(canvas:HTMLCanvasElement){
   const engine=new Engine(canvas,true,{alpha:true},true);
@@ -18,14 +18,14 @@ export function towerPreview(canvas:HTMLCanvasElement){
   camera.setTarget(Vector3.Zero());
   camera.mode=Camera.ORTHOGRAPHIC_CAMERA;
   const material=towerFinish(scene);
-  const frost=frostSprays(scene);
+  const target=new Vector3(0,0,.19);
   let rig:ReturnType<typeof createTowerView>|undefined;
-  let spray:ReturnType<typeof frost.cast>|undefined;
+  let fire:ReturnType<typeof previewFire>|undefined;
   let angle=2.46,last=0;
   const resize=()=>{
     engine.resize();
     const aspect=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());
-    const half=Math.max(.86,.89/aspect);
+    const half=Math.max(.93,1.09/aspect);
     camera.orthoLeft=-half*aspect;
     camera.orthoRight=half*aspect;
     camera.orthoTop=half;
@@ -41,19 +41,16 @@ export function towerPreview(canvas:HTMLCanvasElement){
   };
   function reset(){
     rig?.dispose();
-    spray?.snow.dispose();
-    spray?.mesh.dispose();
-    spray=undefined;
+    fire?.dispose();
+    fire=undefined;
   }
   let start=0;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   engine.runRenderLoop(()=>{
     if(!rig) return;
-    rig.root.rotation.y=angle;
-    if(spray){
-      spray.mesh.rotation.y=spray.snow.rotation.y=angle;
-      spray.update(reduced.matches?.48:Math.min(1,((performance.now()-start)%1600)/1150));
-    }
+    camera.position.set(6*Math.sin(angle),4,target.z-6*Math.cos(angle));
+    camera.setTarget(target);
+    fire?.update(performance.now()-start,reduced.matches);
     scene.render();
   });
   function show(def:TowerDefinition,level:Level){
@@ -61,19 +58,14 @@ export function towerPreview(canvas:HTMLCanvasElement){
     const tower:TowerSnapshot={id:1,level,towerType:def.type,position:{x:0,z:0},cell:{x:0,z:0},
       footprint:def.footprint,state:'ready',deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};
     rig=createTowerView(scene,tower,material,material);
-    rig.update(tower,0);
-    rig.root.position.y=def.type==='tank'?-.23:-.34;
-    if(def.type==='pulse'){
-      spray=frost.cast(1,0,0,angle,1.15);
-      spray.mesh.position.y=spray.snow.position.y=-.34;
-      start=performance.now();
-    }
+    fire=previewFire(scene,rig,tower,material);
+    start=performance.now();
     resize();
   }
   return {show,dispose(){
     observer.disconnect();
     engine.stopRenderLoop();
     canvas.onpointerdown=canvas.onpointermove=null;
-    reset();frost.dispose();scene.dispose();engine.dispose();
+    reset();scene.dispose();engine.dispose();
   }};
 }

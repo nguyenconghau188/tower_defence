@@ -64,7 +64,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       towerTypeName: undefined,
       name: 'Xe tăng hạng nặng',
       unlockWave: 1,
-      role: 'Pháo nổ lan diện rộng (2×2 ô), cần 5 giây triển khai.',
+      role: 'Pháo nổ lan diện rộng (2×2 ô), cần 3 giây triển khai.',
       counterNote: 'Dọn nhóm quái đi sát nhau.',
     },
     {

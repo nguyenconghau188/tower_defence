@@ -1,4 +1,5 @@
 import type { Progress } from '../app/progress';
+import { defaultStars } from '../sim/rules';
 import type { GameConfig } from '../sim/config';
 import { decorateTower } from './icons';
 import { getTowerName } from './strings';
@@ -7,11 +8,12 @@ import './upgrades.css';
 export const stars=(n:number)=>'★'.repeat(n)+'☆'.repeat(3-n);
 
 export function upgrades(progress:Progress,config:GameConfig,refresh:()=>void){
+  const amount = config.rules?.stars.damagePercent ?? defaultStars.damagePercent;
   const dialog=document.createElement('dialog');
   dialog.className='upgrade-shop';
   dialog.setAttribute('aria-label','Nâng cấp vũ khí');
   dialog.innerHTML=`<header><strong>Nâng cấp vũ khí</strong><b aria-live="polite"></b></header>
-    <p>Mỗi điểm cộng 5% sát thương gốc ở mọi cấp trụ.</p>
+    <p>Mỗi điểm cộng ${amount}% sát thương gốc ở mọi cấp trụ.</p>
     <section></section><p>Thắng lại màn cũ để kiếm thêm điểm.</p>
     <small></small><button class="hud-btn hud-btn-primary">Xong</button>`;
   const balance=dialog.querySelector('b')!;
@@ -29,20 +31,20 @@ export function upgrades(progress:Progress,config:GameConfig,refresh:()=>void){
     const name=button.querySelector('strong')!;
     const bonus=document.createElement('b');
     const action=document.createElement('span');
-    action.textContent='+5%';
+    action.textContent='+'+amount+'%';
     button.replaceChildren(button.querySelector('svg')!,name,bonus,action);
     button.onclick=()=>{
-      if(!progress.upgrade(tower.type)) return;
+      if(!progress.upgrade(tower.type,amount)) return;
       draw();
       refresh();
       if(!progress.points) done.focus();
     };
     dialog.querySelector('section')!.append(button);
     return ()=>{
-      const percent=progress.rank(tower.type)*5;
+      const percent=Number(progress.damagePercent(tower.type).toFixed(6));
       bonus.textContent='+'+percent+'%';
       button.disabled=!progress.points;
-      button.setAttribute('aria-label',getTowerName(tower.type)+' +'+percent+'% → +'+(percent+5)+'%');
+      button.setAttribute('aria-label',getTowerName(tower.type)+' +'+percent+'% → +'+Number((percent+amount).toFixed(6))+'%');
     };
   });
   function draw(){

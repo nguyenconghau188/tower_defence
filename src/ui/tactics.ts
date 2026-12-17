@@ -1,6 +1,7 @@
 import {convoyLeg} from '../sim/convoy';
 import { defaultPriority, matchups } from '../sim/matchups';
 import {effectiveRange} from '../sim/canyon';
+import { matchStats } from '../sim/rewards';
 import { abilities, bosses, bossPhase, branches, priorities, specialize } from '../sim/tactics';
 import type { GameConfig } from '../sim/config';
 import type { GameControls, GameReadModel } from '../app/game';
@@ -28,7 +29,9 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     priority.append(option);
   }
   const total=node('span','damage-total');
-  row.append(total,priority);
+  const lockedLane=node('span','locked-lane');
+  const arrows={up:'↑',right:'→',down:'↓',left:'←'};
+  row.append(total,priority,lockedLane);
   const delta=node('div','upgrade-delta');
   const choices=node('div','branch-options');
   const pick=node('div','branch-title','Chọn một nhánh miễn phí · Không thể đổi');
@@ -71,15 +74,17 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
       const levels=config.towers.find(t=>t.type===type)?.levels;
       const base=levels?.[tower.level-1]?.stats, next=tower.level===3?undefined:levels?.[tower.level]?.stats;
       label(total,'Tổng ST '+Math.round(tower.damageDealt??0).toLocaleString('vi-VN'));
-      priority.hidden=false;
+      priority.hidden=type==='railgun';
+      lockedLane.hidden=!tower.rail;
+      if(tower.rail) label(lockedLane,arrows[tower.rail.direction]+' · '+(tower.rail.lane==='left'?'Làn trái':'Làn phải'));
       priority.disabled=locked;
       priority.options[3].hidden=!matchups[type].air;
       const order=tower.priority??defaultPriority(type);
       if(priority.value!==order) priority.value=order;
       if(base){
-        const cur=specialize(base,type,tower.branch);
+        const cur=specialize(matchStats(base,type,s),type,tower.branch);
         const change=(v:number,n?:number)=>String(+v.toFixed(2))+(n===undefined?'':'→'+Number(n.toFixed(2)));
-        label(delta,'ST '+change(cur.damage,next?.damage)+' · Tầm '+change(effectiveRange(cur.range,s),next && effectiveRange(next.range,s))+
+        label(delta,'ST '+change(cur.damage,next && matchStats(next,type,s).damage)+' · Tầm '+change(effectiveRange(cur.range,s),next && effectiveRange(next.range,s))+
           ' · Hồi '+change(+(cur.cooldownTicks/30).toFixed(2),next?+(next.cooldownTicks/30).toFixed(2):undefined)+'s'
           +(tower.branch?' · '+branches[type][tower.branch==='power'?0:1]:''));
       }
@@ -111,10 +116,11 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
       warning.push('Trọng lực yếu sau '+Math.ceil((gravity-(s.phase==='combat'?s.wave.elapsedTicks:0))/30)+'s · Quái mặt đất +25% tốc độ');
     }
     const storm=wave?config.waves[wave-1]?.stormTick:undefined;
-    if(s.stormTicks) warning.push('Bão cát · Tầm −20% · '+Math.ceil(s.stormTicks/30)+'s');
+    const stormName=config.stage===8?'Bão băng':'Bão cát';
+    if(s.stormTicks) warning.push(stormName+' · Tầm −20% · '+Math.ceil(s.stormTicks/30)+'s');
     else if(storm!==undefined && (s.phase!=='combat'||s.wave.elapsedTicks<=storm)){
       const left=Math.ceil((storm-(s.phase==='combat'?s.wave.elapsedTicks:0))/30);
-      warning.push('Bão cát sau '+left+'s'+(s.phase==='combat'?'':' giao chiến')+' · Tầm −20% trong 10s');
+      warning.push(stormName+' sau '+left+'s'+(s.phase==='combat'?'':' giao chiến')+' · Tầm −20% trong 10s');
     }
     if(entries.some(e=>e.enemyType==='burrower') && (s.phase!=='combat'||s.enemies.some(e=>e.buried)))
       warning.push('Bọ đào hang · Canh điểm trồi lên');

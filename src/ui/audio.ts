@@ -1,3 +1,5 @@
+import warning from './music/warning.wav';
+import type {Music} from './music';
 import type { GameReadModel, GameUpdate } from '../app/game';
 import { synthesize, type SoundCue } from './sounds';
 
@@ -8,7 +10,7 @@ const interval: Partial<Record<SoundCue,number>> = {
 const storageKey='outpost.audio.v1';
 const validVolume=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 
-export function createGameAudio() {
+export function createGameAudio(music?:Music) {
   let context:AudioContext | undefined, output:GainNode | undefined;
   let volume=62, muted=false, blocked=false;
   const buffers=new Map<SoundCue,AudioBuffer>();
@@ -76,6 +78,15 @@ export function createGameAudio() {
 
   function mount(parent:HTMLElement, initial:GameReadModel) {
     let previous=initial;
+    // Each restart or map change mounts a fresh HUD. Count actual sightings, not wave previews.
+    let spotted=false;
+    const radio=new Audio(warning);
+    radio.onplaying=()=>music?.setRadioActive(true);
+    radio.onpause=radio.onended=()=>music?.setRadioActive(false);
+    function silenceRadio(){
+      radio.pause();
+      music?.setRadioActive(false);
+    }
     const group=document.createElement('div');
     group.className='audio-controls';
     const button=document.createElement('button');
@@ -86,11 +97,12 @@ export function createGameAudio() {
     range.min='0';
     range.max='100';
     range.setAttribute('aria-label','Âm lượng');
+    music?.mount(group,'battle');
     group.append(button,range);
     parent.prepend(group);
     function refresh() {
       const enabled=!muted && context?.state==='running';
-      const label=!window.AudioContext?'Trình duyệt không hỗ trợ âm thanh':enabled?'Tắt âm thanh':'Bật âm thanh';
+      const label=!window.AudioContext?'Trình duyệt không hỗ trợ âm thanh':enabled?'Tắt hiệu ứng âm thanh':'Bật hiệu ứng âm thanh';
       button.disabled=range.disabled=!window.AudioContext;
       button.title=label;
       button.setAttribute('aria-label',label);
@@ -101,7 +113,8 @@ export function createGameAudio() {
     }
     function save() {
       try { localStorage.setItem(storageKey,JSON.stringify({volume,muted})); } catch { /* session only */ }
-      if(muted) stop();
+      radio.volume=volume/100;
+      if(muted) {stop();silenceRadio();}
       else activate();
       level();
       refresh();
@@ -138,7 +151,7 @@ export function createGameAudio() {
     const gate=(event:Event)=>{ unlock(event); watch(); };
     const visibility=()=>{
       blocked=document.hidden || previous.paused;
-      if(blocked) stop();
+      if(blocked) {stop();silenceRadio();}
       level();
     };
     document.addEventListener('pointerdown',gate,true);
@@ -154,8 +167,15 @@ export function createGameAudio() {
         const old=previous;
         previous=state;
         if(old.paused!==state.paused) visibility();
-        if(blocked || muted || !context) return;
         const snap=state.snapshot;
+        if(!spotted && snap.enemies.length){
+          spotted=true;
+          if(!blocked && !muted){
+            radio.volume=volume/100;
+            void radio.play().catch(()=>music?.setRadioActive(false));
+          }
+        }
+        if(blocked || muted || !context) return;
         if(old.selectedTower!==state.selectedTower || state.speed!==old.speed || old.autoWave!==state.autoWave) play('select');
         if(state.waveSeconds!==old.waveSeconds && state.waveSeconds!==undefined && state.waveSeconds<=3) play('warning');
         if(snap.phase==='combat' && old.snapshot.phase!=='combat') play('start');
@@ -186,6 +206,8 @@ export function createGameAudio() {
         document.removeEventListener('keydown',gate,true);
         document.removeEventListener('visibilitychange',visibility);
         watched?.removeEventListener('statechange',stateChanged);
+        radio.onplaying=radio.onpause=radio.onended=null;
+        silenceRadio();
         group.remove();
         stop();
       }

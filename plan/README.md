@@ -1,6 +1,6 @@
 # Kế hoạch hiện hành · Tower Defence
 
-Cập nhật ngày 16/12/2026. Chiến dịch 7 màn đã chơi được. Kế hoạch này thay thế phạm vi M1/M2 của tháng 11. [Khởi chạy](../README.md) · [Bàn giao Codex](../AGENTS.md) · [Backlog](backlog.md).
+Cập nhật ngày 17/12/2026. Chiến dịch 8 màn đã chơi được. Kế hoạch này thay thế phạm vi M1/M2 của tháng 11. [Khởi chạy](../README.md) · [Bàn giao Codex](../AGENTS.md) · [Backlog](backlog.md).
 
 ## Mục tiêu trải nghiệm
 
@@ -19,14 +19,17 @@ Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ m
 | [05 · Đoàn xe Mặt Trăng](../src/data/level5.ts) | 32 | 540 | Hộ tống xe cuối qua 3 chặng, đổi hang ở đợt 12 và 23. Bán trụ lúc nghỉ hoàn 100% | Thợ săn Nguyệt thực |
 | [06 · Nhà kính Trăng non](../src/data/level6.ts) | 34 | 580 | Giữ nhà kính ở tâm đường xoắn ốc. Đặt trụ giữa hai vòng và canh ong bay tắt từ bên phải ở đợt 3 trở đi. Trọng lực yếu ở đợt 4, 8, 12, 16, 20, 24, 28, 32 và 34 | Mẫu Hậu Phobos và Ong chúa |
 | [07 · Đài tiếp sóng Selene](../src/data/level7.ts) | 36 | 620 | Canh vòng vàng nơi Bọ đào hang trồi lên, phòng không và phá khiên bảo vệ quái thường | Hộ vệ Lam và Thợ săn Nguyệt thực |
+| [08 · Trạm băng Shackleton](../src/data/level8.ts) | 38 | 660 | Giữ trạm bơm cấp nước cho nhà kính. Hai đường gặp nhau ở nút vàng. Bão băng giảm 20% tầm bắn trong 10 giây | Hộ vệ Lam và Ong chúa |
 
 ## Vòng chơi đã chốt
 
 - **Giới thiệu vũ khí** nằm ngay dưới PLAY và trong khung xây dựng. Xem được cả 7 trụ qua 4 cấp trước khi tạo hồ sơ.
+- **Quản trị** mở từ hồ sơ đang chọn. Chỉnh thưởng, sao, tháp, quái, boss và tăng trưởng theo màn và đợt, xem trước và nhập hoặc xuất JSON. Các con số chiến dịch trong tài liệu là mặc định. Xem [quy tắc theo hồ sơ](implementation-contracts.md#cấu-hình-theo-hồ-sơ).
 - Chọn hoặc tạo hồ sơ → PLAY → thanh tải khoảng 2 giây → intro → xây dựng → chiến đấu → kết quả. Màn sau mở khi thắng màn trước. Chơi lại để kiếm thêm sao.
 - Mặc định VN, hỗ trợ EN. Góc trên trái có menu màn. Khung xây, đợt và nâng trụ cùng bên trái. Điều khiển trận và ba kỹ năng ở dưới. Chọn trụ hiện vòng xanh và tầm bắn.
-- Cấp 1–4 mất lần lượt 5, 10, 15, 20 giây. Hiển thị % trên trụ. Cấp 4 miễn phí, tối đa 5 suất đang dùng trên bản đồ. Nâng xong mới chọn nhánh.
-- Mỗi điểm vĩnh viễn cộng 5% sát thương gốc. Giáp tất cả boss đã tăng 20%, riêng boss ở đợt cuối giảm 30% tốc độ. Giữ các hệ số này khi chỉnh màn mới, tránh nhân hai lần.
+- Cấp 1–4 mất lần lượt 3, 8, 13, 18 giây. Hiển thị % trên trụ. Cấp 4 miễn phí, khởi đầu 3 suất mỗi trận. Nếu hạ hết boss trước đợt cuối, có 60% cơ hội nhận thêm suất ít nhất một lần. Mỗi lần thêm 1–2 suất, tối đa 8. Nâng xong mới chọn nhánh.
+- Mỗi lần hạ quái có 0,02% cơ hội nhận vĩnh viễn +1% sát thương gốc cho một loại trụ ngẫu nhiên, tối đa 2 lần mỗi trận. Có trận không rơi. Chỉ hiện thông báo kèm biểu tượng khi nhận thưởng.
+- Mỗi điểm vĩnh viễn cộng 5% sát thương gốc. Boss đợt cuối và Ong chúa ở mọi đợt giảm 20% giáp so với bảng gốc. Ong chúa ở đợt cuối chỉ giảm một lần. Boss đợt cuối giảm 30% tốc độ.
 - Đóng băng, Cường hóa và Hạt nhân có thời gian hồi riêng. Hạt nhân chọn tâm, bán kính 3 ô. Chi tiết ở [quy tắc kỹ thuật](implementation-contracts.md).
 
 ## Tiếp tục dự án

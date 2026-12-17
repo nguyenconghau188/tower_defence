@@ -2,7 +2,7 @@ import {createProgress} from './progress';
 
 import {stages,type Stage} from '../sim/stages';
 export {stages};
-const flags={1:'tower-defence.unlocked.2',2:'tower-defence.cleared.2',3:'tower-defence.cleared.3',4:'tower-defence.cleared.4',5:'tower-defence.cleared.5',6:'tower-defence.cleared.6',7:'tower-defence.cleared.7'};
+const flags={1:'tower-defence.unlocked.2',2:'tower-defence.cleared.2',3:'tower-defence.cleared.3',4:'tower-defence.cleared.4',5:'tower-defence.cleared.5',6:'tower-defence.cleared.6',7:'tower-defence.cleared.7',8:'tower-defence.cleared.8'};
 const prefix='tower-defence.profile.';
 const last=prefix+'selected';
 export type Profile={id:string;name:string};
@@ -41,8 +41,24 @@ export function profileSave(id:string,storage=()=>localStorage){
   for(const n of stages){
     try{if(progress.best(n)||storage().getItem(scope+flags[n])==='1') cleared.add(n);}catch{/* session only */}
   }
-  return {progress,cleared,clear(stage:Stage){
-    cleared.add(stage);
-    try{storage().setItem(scope+flags[stage],'1');}catch{/* session only */}
-  }};
+  // Local testing grants access without recording victories or awarding stars.
+  const testKey=scope+'tower-defence.test-maps';
+  let testMaps=false;
+  if(import.meta.env.DEV){
+    try{testMaps=storage().getItem(testKey)==='1';}catch{/* session only */}
+  }
+  return {progress,cleared,
+    get testMaps(){return testMaps;},
+    available(stage:Stage){return stage===1 || testMaps || cleared.has(stages[stage-2]);},
+    setTestMaps(enabled:boolean){
+      if(!import.meta.env.DEV) return;
+      testMaps=enabled;
+      if(enabled) storage().setItem(testKey,'1');
+      else storage().removeItem(testKey);
+    },
+    clear(stage:Stage){
+      cleared.add(stage);
+      try{storage().setItem(scope+flags[stage],'1');}catch{/* session only */}
+    }
+  };
 }

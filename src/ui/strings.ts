@@ -64,7 +64,7 @@ export function getEnemyName(type: EnemyType): string {
 
 export const TOWER_ROLES: Readonly<Record<TowerType, string>> = Object.freeze({
   gatling: 'Bắn nhanh cả trên không và mặt đất. Tự ưu tiên Bọ chớp.',
-  tank: 'Pháo nổ lan diện rộng (2×2), triển khai 5s.',
+  tank: 'Pháo nổ lan diện rộng (2×2), triển khai 3s.',
   missile: 'Ưu tiên quái bay, bắn được mục tiêu mặt đất, xuyên 90% giáp.',
   pulse: 'Phun tuyết hình quạt 75°, làm chậm quái mặt đất.',
   railgun: 'Tia điện từ xuyên thẳng hàng dài, xuyên 95% giáp.',
@@ -72,8 +72,13 @@ export const TOWER_ROLES: Readonly<Record<TowerType, string>> = Object.freeze({
   laser: 'Giữ tia tăng sát thương. Làm chậm quái bay, gây ×2 sát thương lên boss bay.',
 });
 
-export function getTowerRole(type: TowerType): string {
-  return TOWER_ROLES[type] ?? '';
+export function getTowerRole(type: TowerType, stats?: TankStats): string {
+  const text = TOWER_ROLES[type] ?? '';
+  if (!stats) return text;
+  if (type === 'tank') return text.replace('3s',Number((stats.deployTicks / 30).toFixed(2)) + 's');
+  if (type === 'missile' || type === 'railgun')
+    return text.replace(/\d+%/,Number(((stats.armorPierce ?? 0) * 100).toFixed(4)) + '%');
+  return text;
 }
 
 export function formatTowerStatsSummary(def: TowerDefinition, stats: TankStats, cost: number): string {

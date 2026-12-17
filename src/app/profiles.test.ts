@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import {afterEach,it,expect,vi} from 'vitest';
-import {profiles,profileSave} from './profiles';
+import {profiles,profileSave,stages} from './profiles';
 import {showProfiles} from '../ui/profiles';
 
 afterEach(()=>{
@@ -67,7 +67,7 @@ it('waits for Play and two seconds before launching the chosen commander',async(
   await vi.advanceTimersByTimeAsync(990);
   expect(launch).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(50);
-  expect(launch).toHaveBeenCalledWith(expect.objectContaining({name:'Orion'}));
+  expect(launch).toHaveBeenCalledWith(expect.objectContaining({name:'Orion'}),undefined);
   expect(document.querySelector('main')).toBeNull();
 });
 
@@ -95,4 +95,49 @@ it('unlocks the relay from a saved greenhouse victory and keeps its stars separa
   save.progress.win(7,16,20);
   expect(profileSave('legacy').progress.best(7)).toBe(2);
   expect(profileSave('other').cleared.has(7)).toBe(false);
+});
+
+it('restores Selene saves and records Shackleton separately for each commander',()=>{
+  localStorage.setItem('tower-defence.upgrades.v1',JSON.stringify({best:{7:2},points:8}));
+  const save=profileSave('legacy');
+  expect(save.cleared.has(7)).toBe(true);
+  expect(save.progress.best(8)).toBe(0);
+  save.clear(8);
+  expect(profileSave('legacy').cleared.has(8)).toBe(true);
+  save.progress.win(8,20,20);
+  const restored=profileSave('legacy');
+  expect(restored.progress.best(7)).toBe(2);
+  expect(restored.progress.best(8)).toBe(3);
+  expect(restored.progress.points).toBe(11);
+  expect(profileSave('other').cleared.has(8)).toBe(false);
+});
+
+it('opens test maps for one commander without changing campaign results',()=>{
+  const save=profileSave('pilot');
+  save.clear(1);
+  save.progress.win(1,10,10);
+  save.progress.upgrade('tank');
+  save.setTestMaps(true);
+  const loaded=profileSave('pilot');
+  expect(stages.every(loaded.available)).toBe(true);
+  expect(profileSave('legacy').available(8)).toBe(false);
+  expect(profileSave('other').available(8)).toBe(false);
+  expect([...loaded.cleared]).toEqual([1]);
+  expect(loaded.progress.points).toBe(2);
+  expect(loaded.progress.rank('tank')).toBe(1);
+  expect(loaded.progress.best(8)).toBe(0);
+  loaded.setTestMaps(false);
+  expect(profileSave('pilot').available(2)).toBe(true);
+  expect(profileSave('pilot').available(3)).toBe(false);
+});
+
+it('saves tower drops immediately and keeps legacy and other profiles separate', () => {
+  localStorage.setItem('tower-defence.upgrades.v1', JSON.stringify({points: 9, ranks: {laser: 2}}));
+  const progress = profileSave('first').progress;
+  progress.gainPower('laser');
+  expect(profileSave('first').progress.damagePercent('laser')).toBe(1);
+  expect(profileSave('second').progress.damagePercent('laser')).toBe(0);
+  const legacy = profileSave('legacy').progress;
+  expect(legacy.damagePercent('laser')).toBe(10);
+  expect(legacy.points).toBe(9);
 });

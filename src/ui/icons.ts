@@ -1,7 +1,7 @@
 import type { TowerDefinition } from '../sim/config';
 import { getTowerName } from './strings';
 
-const symbols = {
+export const symbols = {
   gatling: ['#ffd46c','M5 18h14M7 18v-4l6-6 4 4-6 6M13 8l5-5m-3 7 5-5m-3 7 5-5M4 21h16'],
   tank: ['#67ffe0','M4 14h16l2 3-2 3H4l-2-3zM6 14l2-5h7l2 5M14 9l7-5M6 17h1m4 0h2m4 0h1'],
   pulse: ['#93efff','M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17L21 7M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4'],

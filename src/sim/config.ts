@@ -1,8 +1,10 @@
 import type {Stage} from './stages';
+import type {BattleRules} from './rules';
 import type { Cell, EnemyType, Level, TowerType, VecXZ } from './types';
 
 export interface Footprint { readonly width: number; readonly depth: number }
 export interface TankStats {
+  readonly damageBonusPercent?: number;
   readonly matchup?:TowerType;
   readonly damage: number; readonly range: number; readonly cooldownTicks: number;
   readonly shellSpeed: number; readonly blastRadius: number; readonly deployTicks: number;
@@ -33,6 +35,7 @@ export interface EnemyDefinition {
 export interface SpawnDefinition { readonly secondary?:boolean; readonly lane?:number; readonly boss?:import('./types').Boss; readonly atTick: number; readonly enemyType: EnemyType }
 export interface GameConfig {
   readonly stage?:Stage;
+  readonly rules?: BattleRules;
   readonly id: string;
   readonly grid: Readonly<{ origin: VecXZ; width: number; depth: number;
     pathCells: readonly Cell[]; blockedCells: readonly Cell[] }>;
@@ -44,7 +47,7 @@ export interface GameConfig {
   readonly bendRadius?:number;
   readonly towers: readonly TowerDefinition[];
   readonly enemies: readonly EnemyDefinition[];
-  readonly waves: readonly Readonly<{ spawns: readonly SpawnDefinition[]; stormTick?:number; gravityTick?:number; healthScale?:number; bossHealthScale?:number; speedScale?:number }>[];
+  readonly waves: readonly Readonly<{ spawns: readonly SpawnDefinition[]; stormTick?:number; gravityTick?:number; healthScale?:number; bossHealthScale?:number; speedScale?:number; armorScale?:number }>[];
   readonly startingMoney: number; readonly baseDurability: number;
 }
 
@@ -253,6 +256,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
   waves.forEach((entry, i) => {
     const f = `config.waves[${i}]`, w = object(entry, f);
     if(w.gravityTick!==undefined) number(w.gravityTick,f+'.gravityTick',0,true);
+    if(w.armorScale!==undefined) number(w.armorScale,f+'.armorScale',0);
     if(w.stormTick!==undefined) number(w.stormTick,f+'.stormTick',0,true);
     for(const key of ['healthScale','bossHealthScale','speedScale']) if(w[key]!==undefined) positive(w[key],f+'.'+key);
     let previous = -1;

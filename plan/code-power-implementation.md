@@ -7,6 +7,7 @@
 | Mục tiêu | Mã nguồn chính | Kiểm tra liên quan |
 | --- | --- | --- |
 | Vào game, tải sau PLAY | [main](../src/main.ts), [hồ sơ](../src/ui/profiles.ts), [launch](../src/launch.ts) | URL gốc, hồ sơ mới và bản lưu cũ, tải xong mới khởi tạo trận |
+| Quản trị hồ sơ | [trang chỉnh](../src/ui/balance.ts), [lưu JSON](../src/app/balance.ts), [thông số và tăng trưởng](../src/data/balance.ts), [luật trận](../src/sim/rules.ts) | [Test dữ liệu](../src/app/balance.test.ts), [test trang](../src/ui/balance.test.ts), xuất và nhập cùng ID, PLAY, chơi lại |
 | Sao và nâng vĩnh viễn | [profiles](../src/app/profiles.ts), [progress](../src/app/progress.ts), [shop](../src/ui/upgrades.ts) | Thắng lại, đổi hồ sơ, tải lại, giữ điểm và tên riêng |
 | Nhịp trận và input | [game](../src/app/game.ts), [clock](../src/sim/clock.ts), [input](../src/view/input.ts) | 1×/2×, tạm dừng, tự động, chuyển tab, Esc |
 | Xây, bán, nâng cấp | [commands](../src/sim/commands.ts), [simulation](../src/sim/simulation.ts), [towers](../src/sim/towers.ts) | Giá bán, khoá bắn, mốc tick cuối, giới hạn cả trụ đang nâng |
@@ -20,7 +21,7 @@
 Khởi động Vite theo [README](../README.md). Các đường dẫn dưới đây tính từ địa chỉ Vite hiển thị.
 
 - `/` dùng luồng thật. Không truyền màn thì chọn màn cao nhất hồ sơ đã mở. `/?level=2` yêu cầu màn 2 sau PLAY nếu hồ sơ đủ điều kiện.
-- `/?level=7&boss=1` là trận thử ở chế độ dev. Bỏ qua hồ sơ, mở trụ sớm, thay tiền và đợt, không ghi chiến thắng chiến dịch. Dùng để kiểm tra hình ảnh và input. Muốn kiểm tra hệ số tốc độ đợt cuối, chạy đúng đợt cuối của chiến dịch.
+- `/?level=8&boss=1` là trận thử ở chế độ dev với các đợt 14, 19 và 38 của Shackleton. Bỏ qua hồ sơ, mở trụ sớm, thay tiền và đợt, không ghi chiến thắng chiến dịch. Dùng để kiểm tra hình ảnh và input. Muốn kiểm tra hệ số tốc độ đợt cuối, chạy đúng đợt cuối của chiến dịch.
 - `/?cp16=1` là luồng kiểm tra dev cũ có thể dùng bản lưu legacy. Dùng trình duyệt thử riêng nếu cần. Tránh dùng để kiểm tra cách ly hồ sơ.
 - `/src/bench/towers.html` là kho mô hình ba cấp cơ sở. Ở màn hình hồ sơ hoặc trong trận, mở **Giới thiệu vũ khí** để kiểm tra cấp 4 và bản dịch.
 

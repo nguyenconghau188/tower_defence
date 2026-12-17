@@ -7,8 +7,9 @@ import {level4Config} from './level4';
 import {level5Config} from './level5';
 import {level6Config} from './level6';
 import {level7Config} from './level7';
+import {level8Config} from './level8';
 
 export const levels={
   1:level1Config,2:level2Config,3:level3Config,
-  4:level4Config,5:level5Config,6:level6Config,7:level7Config
+  4:level4Config,5:level5Config,6:level6Config,7:level7Config,8:level8Config
 } satisfies Record<Stage,GameConfig>;

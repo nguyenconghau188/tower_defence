@@ -55,7 +55,7 @@ body {
 }
 
 
-:root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(356px, 31vw, 414px); --bar: 68px; }
+:root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(285px, 24.8vw, 331px); --bar: 68px; }
 #app {
   background:linear-gradient(#08121f80,#08121fb0),url('./ui/mars.png') center/cover #08121f;
 }

@@ -87,6 +87,20 @@ describe('app clock/event/lifecycle integration', () => {
     expect(new Set(events.map(e => e.id)).size).toBe(events.length);
     expect(s.game.getState().snapshot.phase).toBe('intermission'); s.game.dispose();
   });
+  it('reschedules the render loop after an interrupted frame on restart', () => {
+    const s = setup();
+    s.game.subscribe(() => { throw new Error('interrupted frame'); });
+    expect(() => s.frame(16)).toThrow('interrupted frame');
+    const frame = vi.mocked(s.engine.runRenderLoop).mock.calls[0][0];
+    s.game.restart();
+    expect(s.engine.stopRenderLoop).toHaveBeenCalledWith(frame);
+    expect(s.engine.runRenderLoop).toHaveBeenCalledTimes(2);
+    expect(s.engine.runRenderLoop).toHaveBeenLastCalledWith(frame);
+    s.frame(0);
+    s.frame(100);
+    expect(s.game.getState().snapshot.tick).toBeGreaterThan(0);
+    s.game.dispose();
+  });
   it('restarts five times without scene/listener duplication, invalidates old HUD intents/subscriptions and disposes once', () => {
     const s = setup(); const add = vi.spyOn(s.canvas, 'addEventListener'); const remove = vi.spyOn(s.canvas, 'removeEventListener');
     const old = s.controls[0]; const staleListener = vi.fn(); s.game.subscribe(staleListener);

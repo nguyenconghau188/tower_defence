@@ -17,7 +17,10 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   const actions: Record<string, number> = {};
   const builtTypes = new Set<string>(), levels = new Set<number>();
   const send = (intent: Command extends infer C ? C extends Command ? Omit<C, 'requestId'> : never : never) => {
-    const command = { ...intent, requestId: `${name}-${++serial}` } as Command;
+    // Pick a fixed lane before building, just as the player does in the HUD.
+    const rail=intent.type==='BuildTower' && intent.towerType==='railgun'
+      ? {direction:intent.cell.z>=8?'down':'up',lane:'left'} as const : undefined;
+    const command = { ...intent, ...(rail?{rail}:{}), requestId: `${name}-${++serial}` } as Command;
     commands.push({ beforeTick: sim.snapshot().tick, command }); sim.dispatch(command);
   };
   const {width,depth} = config.grid;
@@ -29,12 +32,17 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   for (const [x,z] of [[6,5],[7,6],[11,4],[12,2],[12,6],[15,7],[17,8],[18,8],[16,5],[18,5],[10,5],[5,3],[11,2],[8,2],[15,2],[19,7],[13,6],[15,5],[13,8],[15,9],[19,6],[21,7]])
     cells.push({x,z});
   const placement=(type:TowerType)=>{
+    if(type==='railgun' && config.stage===1) return [{x:9,z:0},{x:4,z:9},{x:14,z:11},...cells,...allCells];
+    if(type==='railgun' && config.stage===8) return [{x:16,z:8},{x:21,z:11},...cells,...allCells];
     const nearBends=type==='railgun' ? [{x:6,z:7},{x:8,z:3},{x:13,z:3}]
       : type==='flame' ? [{x:5,z:7},{x:8,z:7},{x:10,z:2}] : [];
     if(config.stage===5) return [...cells,...allCells];
-    if(config.stage===7 || config.stage===6 || config.stage===4 || config.stage===2) return [...cells,...allCells];
+    if(config.stage===8 || config.stage===7 || config.stage===6 || config.stage===4 || config.stage===2) return [...cells,...allCells];
     return [...nearBends,...cells,...allCells];
   };
+  if(config.stage===8){
+    cells.splice(0,cells.length,...[[9,6],[11,5],[11,7],[9,5],[9,7],[12,5],[12,7],[14,6],[14,7],[15,6],[15,5],[15,7],[17,6],[17,5],[18,6],[18,5],[20,6],[20,7],[20,8],[18,8],[17,8],[15,8],[14,8],[14,9],[15,9],[20,4],[18,4],[17,4],[15,4],[11,6]].map(([x,z])=>({x,z})));
+  }
   if(config.stage===7){
     cells.splice(0,cells.length,...[[8,6],[10,6],[8,7],[10,5],[7,6],[8,5],[6,6],[10,7],[12,6],[13,5],[15,6],[13,7],[15,7],[13,6],[15,5],[16,6],[17,6],[17,5],[19,5],[19,7],[16,4],[17,4],[19,6],[20,6],[12,5],[7,7],[6,7],[5,7]].map(([x,z])=>({x,z})));
   }
@@ -51,7 +59,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     cells.splice(0,cells.length,...[[6,6],[10,6],[5,6],[9,8],[9,4],[12,7],[12,5],[7,6],[10,8],[10,4],[13,7],[13,5],[14,8],[16,8],[16,5],[18,6],[17,9],[18,9],[19,8],[20,4],[16,3],[19,3],[20,6],[3,8],[3,4],[5,8],[5,3],[10,9],[10,3]].map(([x,z])=>({x,z})));
   }
   let relocated=0;
-  while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < 100000) {
+  while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < (config.stage===8?150000:100000)) {
     const s = sim.snapshot();
     if(config.stage===5 && s.phase!=='combat'){
       const leg=convoyLeg(s.wave.next??1);
@@ -77,7 +85,9 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     }else if(s.phase!=='combat'&&!s.towers.some(t=>t.state==='deploying')){
       const reserve=config.stage===1 && types.includes('missile') && (s.wave.next===5 || s.wave.next===6) && !s.towers.some(t=>t.towerType==='missile');
       const site=reserve && placement('missile').find(c=>queryBuild(config,s,'missile',c).verdict.accepted);
-      const up=s.towers.find(t=>queryUpgrade(config,s,t.id).verdict.accepted);
+      // At Shackleton reserve the remaining specializations for the shared road.
+      const up=s.towers.find(t=>(config.stage!==8 || t.level!==3 || t.id===s.towers[0].id || t.towerType==='missile') &&
+        queryUpgrade(config,s,t.id).verdict.accepted);
       if(site) send({type:'BuildTower',towerType:'missile',cell:site});
       else if(up && !reserve) send({type:'UpgradeTower',towerId:up.id});
       else send({type:'StartWave',manual:true});
@@ -85,13 +95,14 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     if (s.phase === 'combat' && s.tick % 30 === 0) {
       if(types.length>1 && (s.abilities?.nuclear??0)<=s.tick){
         const target=s.enemies.find(e=>e.boss) ??
-          (config.stage===1 && s.wave.current<=7 ? s.enemies.find(e=>e.enemyType==='armored' && e.pathDistance>7):undefined) ?? (config.waves[s.wave.current-1].spawns.some(e=>e.boss)?undefined:s.enemies.find(e=>e.enemyType!=='flash' &&
+          ((config.stage===1 || config.stage===3) && s.wave.current<=7 ? s.enemies.find(e=>e.enemyType==='armored' && e.pathDistance>7):undefined) ?? (config.waves[s.wave.current-1].spawns.some(e=>e.boss)?undefined:s.enemies.find(e=>e.enemyType!=='flash' &&
           s.enemies.filter(o=>Math.hypot(e.position.x-o.position.x,e.position.z-o.position.z)<2.6).length>=6));
         if(target) send({type:'UseAbility',ability:'nuclear',cell:{
           x:Math.floor(target.position.x-config.grid.origin.x),z:Math.floor(target.position.z-config.grid.origin.z)
         }});
       }
-      const offset=config.stage===5?convoy.entries[convoyLeg(s.wave.current)]:0;
+      // Trigger surge when the two Shackleton lanes merge at tile 22.
+      const offset=config.stage===5?convoy.entries[convoyLeg(s.wave.current)]:config.stage===8?18:config.stage===1?2:0;
       // Concentrate damage when a boss or armoured column is in range.
       if (types.length>1 && (s.abilities?.surge ?? 0) <= s.tick &&
           s.enemies.some(e => (e.boss || e.enemyType==='armored') && e.pathDistance-offset > 4 && e.pathDistance-offset < 16)) {
@@ -128,7 +139,8 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
         const upgrade = s.towers.find(t => t.level<3 && s.towers.filter(v=>v.state==='ready').length>4 && queryUpgrade(config, s, t.id).verdict.accepted);
         if (upgrade) send({ type: 'UpgradeTower', towerId: upgrade.id });
         else if (s.towers.length < (s.wave.current >= 16 ? 27 : available.length===1 && config.stage!==1?3:15)) {
-          const type = available.includes('missile') && (config.stage===1 ? s.towers.length % 3 === 0 : s.wave.current>=6 && s.towers.length % 4 !== 3)
+          const type = config.stage===8 && available.includes('laser') && s.towers.length%4===2 ? 'laser'
+            : available.includes('missile') && (config.stage===1 ? s.towers.length % 3 === 0 : s.wave.current>=6 && s.towers.length % 4 !== 3)
             ? 'missile' : available[s.towers.length % available.length];
           for (const cell of placement(type)) {
             if (`${cell.x},${cell.z}` !== retiredCell && queryBuild(config, s, type, cell).verdict.accepted) { send({ type: 'BuildTower', towerType: type, cell }); break; }

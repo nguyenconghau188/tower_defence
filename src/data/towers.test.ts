@@ -28,7 +28,7 @@ it('limits base range, both level gains and the optional reach bonus',()=>{
       expect(level.stats.range).toBeCloseTo((original[tower.type]*.9+.2*(level.level-1))*(['railgun','laser'].includes(tower.type)?.7:1), 5);
     }
     const stats=tower.levels[2].stats;
-    const bonus=tower.type==='laser' ? .35 : ['gatling','pulse'].includes(tower.type) ? .5 : 0;
+    const bonus=tower.type==='railgun' ? 1 : tower.type==='laser' ? .35 : ['gatling','pulse'].includes(tower.type) ? .5 : 0;
     expect(specialize(stats,tower.type,'reach').range).toBeCloseTo(stats.range+bonus);
     expect(specialize(stats,tower.type,'power').range).toBe(stats.range);
   }

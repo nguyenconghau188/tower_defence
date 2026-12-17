@@ -13,7 +13,8 @@ import { advanceShell, advanceHomingMissile, missileSnapshot, shellSnapshot } fr
 import { fireWeapon } from './weapons';
 import type { WeaponAttack } from './weapons';
 import { detonateMissile } from './weapons/missile';
-import { selectTarget } from './targeting';
+import {defaultRail,headings,inRailLane,railTrack} from './rail';
+import { lineTargets, selectTarget } from './targeting';
 import { advanceTower } from './towers';
 import type { TowerTiming } from './towers';
 import { moveEnemy, spawnEnemy, splitEnemy } from './enemies';
@@ -21,6 +22,8 @@ import { advanceLaserLock } from './weapons/laser';
 import type { LaserLock } from './weapons/laser';
 import { cellToWorld, queryBuild } from './grid';
 import { querySell, queryUpgrade } from './commands';
+import { createMatchRewards, matchStats, rewardRandom } from './rewards';
+import { defaultCombat } from './rules';
 import { createPath, flightPath } from './path';
 import { dueSpawns, isWaveComplete } from './waves';
 import { detachedReadonly } from './types';
@@ -33,16 +36,20 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
     throw new Error('seed: expected uint32');
   }
   const data = detachedReadonly(config);
-  // The prototype has no random decisions.
+  const combat = data.rules?.combat ?? defaultCombat;
+  const bossStats = data.rules?.bosses ?? bosses;
+  const rewards = data.stage ? createMatchRewards(data, rewardRandom(seed)) : undefined;
   const damage = new Map<number,number>();
   function record(id:number|undefined, before:number, after:number) {
     if(id!==undefined && before>after) damage.set(id,(damage.get(id)??0)+before-Math.max(0,after));
   }
+  const hasStorm=data.stage===2 || data.waves.some(w=>w.stormTick!==undefined);
   const hasGravity=data.stage===3 || data.waves.some(w=>w.gravityTick!==undefined);
   const hasGuardian=data.waves.some(w=>w.spawns.some(e=>e.boss==='guardian'));
   const state = {
+    ...(rewards ? {rewards:rewards.state} : {}),
     ...(data.stage===5?{convoyRear:convoy.start}:{}),
-    ...(data.stage===2?{stormTicks:0}:{}),
+    ...(hasStorm?{stormTicks:0}:{}),
     ...(hasGravity?{gravityTicks:0}:{}),
     strikeCenter:undefined as SimSnapshot["strikeCenter"],
     abilities:{freeze:0,surge:0,nuclear:0},intermissionTick:0,
@@ -88,6 +95,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
     state.money = awardBounty(state.money, bounty);
     emit({ type: 'EnemyDied', enemyId: enemy.id, enemyType: enemy.enemyType,
       position: enemy.position, bounty });
+    rewards?.onKill(!!enemy.boss && state.wave.current < state.wave.total, emit);
     const child = activeEnemies.find(candidate => candidate.type === definition.splitOnDeath?.enemyType);
     return child ? splitEnemy(enemy, definition, child, () => entityId++,roadFor(enemy)) : [];
   }
@@ -114,6 +122,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             if(command.branch!=='power'&&command.branch!=='reach') return reject('UNKNOWN_TYPE');
             state.towers[i]={...t,branch:command.branch};
           } else {
+            if(t.rail) return reject('LOCKED');
             if(!Object.hasOwn(priorities,command.priority)) return reject('UNKNOWN_TYPE');
             if(command.priority==='air' && !matchups[t.towerType].air) return reject('LOCKED');
             state.towers[i]={...t,priority:command.priority};
@@ -137,6 +146,8 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           return {requestId:command.requestId,tick:state.tick,accepted:true,action:key};
         }
         if (command.type === 'BuildTower') {
+          const rail=command.towerType==='railgun' ? command.rail??defaultRail : undefined;
+          if(rail && (!Object.hasOwn(headings,rail.direction) || !['left','right'].includes(rail.lane))) return reject('UNKNOWN_TYPE');
           const preview = queryBuild(data, snapshot(), command.towerType, command.cell);
           if (!preview.verdict.accepted) return reject(preview.verdict.reason);
           const definition = data.towers.find(tower => tower.type === command.towerType)!;
@@ -146,7 +157,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             z: data.grid.origin.z + command.cell.z + definition.footprint.depth / 2 };
            state.money = spendMoney(state.money, preview.cost);
            towerTiming.set(id, { builtTick: state.tick, nextFireTick: state.tick });
-          state.towers.push({ id, towerType: command.towerType, level: 1, cell: { ...command.cell },
+          state.towers.push({ id, ...(rail?{rail}:{}), towerType: command.towerType, level: 1, cell: { ...command.cell },
             position, footprint: { ...definition.footprint }, state: stats.deployTicks === 0 ? 'ready' : 'deploying',
             deployProgress: stats.deployTicks === 0 ? 1 : 0, cooldownTicks: 0, targetId: null, aimPoint: null });
           cachedSnapshot = undefined;
@@ -191,8 +202,9 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           state.money+=bonus;
           state.phase = 'combat';
           state.wave.current = state.wave.next;
-          const {healthScale=1,speedScale=1}=data.waves[state.wave.current-1];
+          const {healthScale=1,speedScale=1,armorScale=1}=data.waves[state.wave.current-1];
           activeEnemies=data.enemies.map(def=>({...def,
+            ...(def.armor && armorScale!==1 ? {armor:def.armor*armorScale} : {}),
             maxHp:healthScale===1?def.maxHp:Math.max(1,Math.round(def.maxHp*healthScale)),speed:def.speed*speedScale}));
           state.wave.next = state.wave.current < state.wave.total ? state.wave.current + 1 : null;
           state.wave.elapsedTicks = 0;
@@ -208,12 +220,13 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         return reject('UNSUPPORTED_COMMAND');
       });
       if (state.phase === 'combat') {
-        const {spawns,healthScale,bossHealthScale=healthScale,speedScale=1,stormTick,gravityTick} = data.waves[state.wave.current - 1];
+        const finalWave=state.wave.current===state.wave.total;
+        const {spawns,healthScale,bossHealthScale=healthScale,speedScale=1,armorScale=1,stormTick,gravityTick} = data.waves[state.wave.current - 1];
         if(hasGravity){
           const age=state.wave.elapsedTicks-(gravityTick??Infinity);
           state.gravityTicks=age<0 ? 0 : Math.max(0,300-age);
         }
-        if(data.stage===2){
+        if(hasStorm){
           const age=state.wave.elapsedTicks-(stormTick??Infinity);
           state.stormTicks=age<0 ? 0 : Math.max(0,stormDuration-age);
         }
@@ -229,7 +242,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             const distance=convoy.entries[convoyLeg(state.wave.current)];
             Object.assign(spawned,path.sample(distance,entry.lane),{pathDistance:distance});
           }
-          state.enemies.push(entry.boss?promote(spawned,entry.boss,state.tick,bossHealthScale):spawned);
+          state.enemies.push(entry.boss?promote(spawned,entry.boss,state.tick,bossHealthScale,finalWave,data.rules,armorScale):spawned);
         }
         // Resolve once before movement, using normal bounty and split handling.
         const strike=state.abilities.nuclear===state.tick+abilities.nuclear.recharge && state.strikeCenter;
@@ -250,7 +263,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           const phase=bossPhase(updated);
           const flying=enemy.enemyType==='wasp';
           const pace=enemy.lane || (flying && air!==path) ? 1+((Math.imul(enemy.id,2654435761)>>>0)/4294967296-.5)*.28 : 1;
-          const speed=updated.boss?bosses[updated.boss].speed*speedScale*(state.wave.current===state.wave.total ? .7 : 1)*(1+.3*(phase-1)):definition.speed*pace;
+          const speed=updated.boss?bossStats[updated.boss].speed*speedScale*(finalWave ? combat.finalSpeed/100 : 1)*(1+combat.phaseSpeed/100*(phase-1)):definition.speed*pace;
           const age=state.tick-(enemy.born??state.tick);
           const road=roadFor(enemy);
           if(enemy.boss==='matriarch' && age>0 && age%180===0){
@@ -268,7 +281,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
               survivors.push({...spawnEnemy(definition,entityId++,air),...air.sample(distance),pathDistance:distance,bounty:2});
             }
           }
-          const moving=phase===2?{...updated,armor:46}:phase===3?{...updated,armor:8}:updated;
+          const moving=phase===2?{...updated,armor:combat.phaseTwoArmor*armorScale}:phase===3?{...updated,armor:combat.phaseThreeArmor*armorScale}:updated;
           const nimble=enemy.enemyType==='flash';
           const merging=!nimble && !flying && road.laneSpread(enemy.pathDistance)<1;
           const moved = moveEnemy(moving,frozen && !nimble?0:speed*movementFactor(updated,state.tick)*(state.gravityTicks && !flying?1.25:1),flying?air:road,merging?nextSlot:undefined);
@@ -289,7 +302,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         state.towers = state.towers.map(tower => {
           const definition=data.towers.find(d=>d.type===tower.towerType)!;
           const next=definition.levels.find(l=>l.level===(tower.upgradingTo??tower.level))!;
-          const baseStats=next.stats;
+          const baseStats=matchStats(next.stats,tower.towerType,state);
           const normal=specialize(baseStats,tower.towerType,tower.branch);
           const surge=state.abilities.surge-state.tick>abilities.surge.recharge-abilities.surge.duration;
           const stats=surge||state.stormTicks ? {...normal,damage:normal.damage*(surge?1.5:1),
@@ -300,8 +313,13 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             updated={...updated,level:next.level,upgradingTo:undefined};
             emit({type:'TowerUpgraded',towerId:tower.id,towerType:tower.towerType,level:next.level,cost:next.cost});
           }
-          const target = state.phase === 'combat' && updated.state === 'ready'
-            ? selectTarget(state.enemies, updated.position, stats.range, tower.towerType,tower.priority) : null;
+          const track=tower.rail && railTrack(tower.position,tower.rail,stats.range);
+          const origin=track?.origin??tower.position;
+          const candidates=track ? state.enemies.filter(e=>inRailLane(e,track)) : state.enemies;
+          const target = state.phase !== 'combat' || updated.state !== 'ready' ? null
+            : track && stats.weapon?.kind==='line'
+              ? lineTargets(candidates,origin,track.heading,stats.range,stats.weapon.width,1)[0]??null
+              : selectTarget(state.enemies, updated.position, stats.range, tower.towerType,tower.priority);
           let laserMultiplier = 1;
           if (stats.weapon?.kind === 'laser') {
             const advanced = advanceLaserLock(laserLocks.get(tower.id) ?? { targetId: null, ticks: 0 },
@@ -310,14 +328,14 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             laserMultiplier = advanced.multiplier;
           }
           if (!target) return updated;
-          updated = { ...updated, targetId: target.id, aimPoint: { ...target.position } };
+          updated = { ...updated, targetId: target.id, aimPoint: track?.end??{ ...target.position } };
           if (state.tick >= timing.nextFireTick) {
             const attackId = entityId++;
-            const attack = fireWeapon(attackId, tower.id, tower.position, target, state.enemies, data.stage ? {...stats,matchup:tower.towerType} : stats, state.tick, laserMultiplier);
+            const attack = fireWeapon(attackId, tower.id, origin, target, candidates, data.stage ? {...stats,matchup:tower.towerType} : stats, state.tick, laserMultiplier,track?.end);
             timing.nextFireTick = state.tick + stats.cooldownTicks;
             updated = { ...updated, cooldownTicks: stats.cooldownTicks };
             emit({ type: 'ShotFired', ...(target.enemyType === 'wasp' ? {airborne:true} : {}), towerId: tower.id, projectileId: attackId,
-              from: tower.position, impactPoint: attack.kind === 'instant' ? attack.point : attack.projectile.impactPoint });
+              from: origin, impactPoint: attack.kind === 'instant' ? attack.point : attack.projectile.impactPoint });
             if (attack.kind !== 'instant') projectiles.push(attack);
             else {
               const hits = new Map(attack.hits.map(enemy => [enemy.id, enemy]));

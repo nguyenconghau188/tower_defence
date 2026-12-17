@@ -27,7 +27,7 @@ export function towerComparison(config:GameConfig){
     const cost=document.createElement('small');
     cost.textContent=levels[0].cost+' tiền · Đợt '+unlockWave;
     name.append(cost);
-    row.insertCell().textContent=getTowerRole(type);
+    row.insertCell().textContent=getTowerRole(type,levels[0].stats);
     for(const types of [r.strong,r.weak]){
       const cell=row.insertCell();
       for(const kind of types){

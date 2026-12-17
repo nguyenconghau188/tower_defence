@@ -199,6 +199,7 @@ export function createOutpostTower(tower:TowerSnapshot, root:TransformNode, modu
   if(type!=='tank') {
     const base=new Plates();
     footing(base,towerTrim(level).paint,level);
+    if(tower.rail) base.drum(0,.596,0,1.27,.115,steel,0,1,12);
     base.mount('foundation-'+id,root,surface);
   }
   for(let tier=type==='tank'?2:1;tier<=Math.min(3,level);tier++) {

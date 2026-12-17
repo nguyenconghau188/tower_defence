@@ -1,30 +1,41 @@
 import type { GameConfig } from '../sim/config';
 import type { TowerType } from '../sim/types';
 import { allTowers } from '../data/towers';
+import { addDamagePercent } from '../sim/rewards';
+import { defaultStars } from '../sim/rules';
 
 import {stages,type Stage} from '../sim/stages';
 const key = 'tower-defence.upgrades.v1';
 
-export function victoryStars(hp:number, max:number) {
-  return hp >= max ? 3 : hp * 2 >= max ? 2 : 1;
+export function victoryStars(hp:number, max:number, rules = defaultStars) {
+  return hp * 100 >= max * rules.threeStarHealth ? 3 : hp * 100 >= max * rules.twoStarHealth ? 2 : 1;
 }
 
 export function createProgress(storage:()=>Pick<Storage,'getItem'|'setItem'> = ()=>localStorage) {
   let points = 0, saved = true, localBonusClaimed = false;
-  const best = {1:0,2:0,3:0,4:0,5:0,6:0,7:0};
+  const best = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0};
   const ranks:Partial<Record<TowerType,number>> = {};
+  const drops: Partial<Record<TowerType, number>> = {};
+  const starPower: Partial<Record<TowerType, number>> = {};
+  const percent = (n: unknown, fallback = 0) => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : fallback;
   const rank = (type:TowerType)=>ranks[type] ?? 0;
+  const damagePercent = (type: TowerType) => (starPower[type] ?? 0) + (drops[type] ?? 0);
   const count = (n:unknown)=>typeof n==='number' && Number.isSafeInteger(n) && n>=0 ? n : 0;
   try {
     const data = JSON.parse(storage().getItem(key) ?? '{}');
     points = count(data?.points);
     localBonusClaimed = data?.localBonusClaimed === true;
     for(const stage of stages) best[stage] = Math.min(3,count(data?.best?.[stage]));
-    for(const {type} of allTowers) ranks[type] = count(data?.ranks?.[type]);
+    for(const {type} of allTowers) {
+      ranks[type] = count(data?.ranks?.[type]);
+      // Older saves recorded one percent per drop and five percent per rank.
+      drops[type] = percent(data?.drops?.[type]);
+      starPower[type] = percent(data?.starPower?.[type], rank(type) * 5);
+    }
   } catch { saved=false; }
   function save(){
     try {
-      storage().setItem(key,JSON.stringify({points,best,ranks,localBonusClaimed}));
+      storage().setItem(key,JSON.stringify({points,best,ranks,drops,starPower,localBonusClaimed}));
       saved=true;
     } catch { saved=false; }
   }
@@ -39,29 +50,33 @@ export function createProgress(storage:()=>Pick<Storage,'getItem'|'setItem'> = (
     get saved(){return saved;},
     best:(stage:Stage)=>best[stage],
     rank,
-    win(stage:Stage,hp:number,max:number){
-      const stars=victoryStars(hp,max);
-      points+=stars;
+    damagePercent,
+    gainPower(type: TowerType, amount = 1) {
+      drops[type] = (drops[type] ?? 0) + amount;
+      save();
+    },
+    win(stage:Stage,hp:number,max:number,rules = defaultStars){
+      const stars=victoryStars(hp,max,rules);
+      points+=stars*rules.pointsPerStar;
       best[stage]=Math.max(best[stage],stars);
       save();
       return stars;
     },
-    upgrade(type:TowerType){
+    upgrade(type:TowerType, amount = defaultStars.damagePercent){
       if(!points) return false;
       ranks[type]=rank(type)+1;
+      starPower[type] = (starPower[type] ?? 0) + amount;
       points--;
       save();
       return true;
     },
     apply(base:GameConfig):GameConfig {
       return {...base,towers:base.towers.map(tower=>{
-        const factor=1+rank(tower.type)*.05;
-        if(factor===1) return tower;
-        return {...tower,levels:tower.levels.map(level=>{
-          const {stats}=level, {weapon}=stats;
-          return {...level,stats:{...stats,damage:stats.damage*factor,
-            ...(weapon?.kind==='cone' ? {weapon:{...weapon,burn:{...weapon.burn,damage:weapon.burn.damage*factor}}} : {})}};
-        })};
+        const bonus = damagePercent(tower.type);
+        if(!bonus) return tower;
+        return {...tower,levels:tower.levels.map(level=>({
+          ...level, stats:addDamagePercent(level.stats, bonus)
+        }))};
       })};
     }
   };

@@ -1,4 +1,6 @@
 import {levels} from './data/campaign';
+import {configuredLevel} from './data/balance';
+import {balanceStore} from './app/balance';
 import {stages,type Stage} from './sim/stages';
 import {profileSave,type Profile} from './app/profiles';
 import {languagePicker,localize} from './ui/language';
@@ -9,18 +11,31 @@ import { mountHud } from './ui/hud';
 import { Engine } from '@babylonjs/core/Engines/engine';
 import { Vector3, Matrix } from '@babylonjs/core/Maths/math.vector';
 
-export function launch(profile:Profile){
+import type {Music} from './ui/music';
+
+export function launch(profile:Profile,music?:Music){
 // Local encounter preview. The regular campaign keeps its own budget and unlocks.
 const preview = import.meta.env.DEV && new URLSearchParams(location.search).get('boss')==='1';
 const params=new URLSearchParams(location.search);
 const save=profileSave(profile.id);
-const {progress,cleared}=save;
+const tuning=balanceStore(profile.id);
+const {progress,cleared,available}=save;
+if(import.meta.env.DEV && !preview && !params.has('cp16')){
+  const maps=params.get('testMaps');
+  if(maps==='1' || maps==='0'){
+    save.setTestMaps(maps==='1');
+    const url=new URL(location.href);
+    url.searchParams.delete('testMaps');
+    history.replaceState(null,'',url);
+  }
+}
 const requested=stages.find(n=>String(n)===params.get('level'))
   ?? [...stages].reverse().find(available)!;
-function available(stage:Stage){
-  return stage===1 || cleared.has(stages[stage-2]);
-}
-const bossPreview = requested===7 ? {
+const bossPreview = requested===8 ? {
+  ...levels[8],startingMoney:3600,
+  towers:levels[8].towers.map(t=>({...t,unlockWave:1})),
+  waves:[levels[8].waves[13],levels[8].waves[18],levels[8].waves.at(-1)!]
+} : requested===7 ? {
   ...levels[7],startingMoney:3600,
   towers:levels[7].towers.map(t=>({...t,unlockWave:1})),
   waves:[levels[7].waves[17],levels[7].waves[23],levels[7].waves.at(-1)!]
@@ -59,12 +74,14 @@ const bossPreview = requested===7 ? {
 };
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const hudRoot = document.getElementById('hud-root')!;
-const audio = createGameAudio();
+const audio = createGameAudio(music);
 let game: Game | undefined;
 function start(stage:Stage){
-  let match=preview ? bossPreview : progress.apply(levels[stage]);
+  const prepare = () => progress.apply(configuredLevel(stage, tuning.read().values));
+  let match=preview ? bossPreview : prepare();
   const campaign=preview?undefined:{
     progress,profile,
+    mapTesting:import.meta.env.DEV && !params.has("cp16") ? save : undefined,
     get unlocked(){return available(2);},
     get completed(){return cleared.has(stage);},
     available,
@@ -86,7 +103,7 @@ function start(stage:Stage){
       canvas,
       hudRoot,
       config: match,
-      restartConfig: preview ? undefined : ()=>match=progress.apply(levels[stage]),
+      restartConfig: preview ? undefined : ()=>match=prepare(),
       mountHud: (root, controls, initial, subscribe) => mountHud(root, controls, initial, subscribe, match, audio,campaign),
     });
     // Development-only inspection boundary: actual app/config/clock, never a replacement simulation.

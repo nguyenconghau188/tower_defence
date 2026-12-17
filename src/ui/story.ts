@@ -78,6 +78,17 @@ export const stories = {
     image:new URL('./selene.png',import.meta.url).href,
     alt:'Hai người đứng bên chảo ăng-ten Selene hướng về Trái Đất',
     ending:'Đèn báo nhảy lên 86. Vài giây sau, loa trực ban vang lên ba tiếng gõ, rồi tiếng con gái Mai cười. “Mẹ nhớ mật hiệu của hai mẹ con mình chứ?” Mai gõ lại ba lần.'
+  },
+  8:{
+    place:'Trạm băng Shackleton',
+    pages:[
+      ['Ba tiếng gõ','“Mẹ tưới cây bằng gì ở trên đó?” Mai chưa kịp trả lời thì máy bơm im bặt. Từ đài Selene, cô nhìn thấy đèn báo đỏ chạy dọc đường ống đến tận miệng hố Shackleton.'],
+      ['Hai dòng băng','Đàn quái men theo hai dòng băng, gặp nhau ở van vàng trước trạm bơm. Mỗi lần mũi khoan chạm đá, bụi băng lại cuộn lên che mắt cảm biến.']
+    ],
+    goal:'Giữ trạm bơm. Đặt trụ sát nút vàng để chặn cả hai đường. Bão băng giảm 20% tầm bắn trong 10 giây.',
+    image:new URL('./shackleton.png',import.meta.url).href,
+    alt:'Hai nhà du hành bên đường ống dẫn nước từ trạm băng đến nhà kính',
+    ending:'Ba tiếng gõ vang trong đường ống. Máy bơm chạy lại. Mai quay cận cảnh giọt nước đọng trên lá cà chua rồi gửi về nhà. “Bằng nước từ một nơi chưa từng thấy Mặt Trời, con ạ.”'
   }
 } as const;
 
@@ -97,7 +108,7 @@ export function createStory(stage:keyof typeof stories, waves:number, pause:(val
   let index=0, resume=false, replay=false, completed=false;
   const draw=()=>{
     const sky=dialog.querySelector<HTMLElement>('.mission-sky')!;
-    const image=index===2?data.image:stage===6?new URL('./haven.png',import.meta.url).href:stage>=5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
+    const image=index===2?data.image:stage===8?stories[7].image:stage===6?new URL('./haven.png',import.meta.url).href:stage>=5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
     sky.style.backgroundImage=image?'url("'+image+'")':'';
     sky.classList.toggle('ending-sky',index===2);
     const page=data.pages[index] ?? ['Sau trận chiến',data.ending];

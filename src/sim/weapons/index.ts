@@ -17,7 +17,7 @@ export type WeaponAttack =
 /** Pure dispatch: simulation owns IDs, cooldown, events, merge and death settlement.
  * Continuous laser lock state is owned by simulation. */
 export function fireWeapon(id: number, towerId: number, origin: VecXZ, target: EnemySnapshot,
-  enemies: readonly EnemySnapshot[], stats: TankStats, tick: number, laserMultiplier = 1): WeaponAttack {
+  enemies: readonly EnemySnapshot[], stats: TankStats, tick: number, laserMultiplier = 1, lineEnd:VecXZ=target.position): WeaponAttack {
   switch (stats.weapon?.kind) {
     case undefined: case 'shell':
       return { kind: 'shell', projectile: fireTank(id, towerId, origin, target.position, stats) };
@@ -29,7 +29,7 @@ export function fireWeapon(id: number, towerId: number, origin: VecXZ, target: E
       return { kind: 'instant', hits: firePulse(enemies, origin, target.position, stats, stats.weapon.slow, tick),
         point: target.position, radius: stats.range };
     case 'line':
-      return { kind: 'instant', hits: fireRailgun(enemies, origin, target, stats, tick), point: target.position, radius: 0 };
+      return { kind: 'instant', hits: fireRailgun(enemies, origin, lineEnd, stats, tick), point: lineEnd, radius: 0 };
     case 'cone':
       return { kind: 'instant', hits: fireFlame(enemies, origin, target, stats, tick), point: origin, radius: stats.range };
     case 'laser':

@@ -135,7 +135,7 @@ export const level1Config: GameConfig = detachedReadonly({
   towers: applyTowerUnlocks(allTowers, LEVEL1_INTRODUCTIONS).map(tower=>{
     // Rank four unlocks specialization only. Keep rank three's base stats and resale value.
     const final={...tower.levels[2],level:4 as const,cost:0};
-    return {...tower,levels:[...tower.levels,final].map(l=>({...l,stats:{...l.stats,deployTicks:l.level*150}}))};
+    return {...tower,levels:[...tower.levels,final].map(l=>({...l,stats:{...l.stats,deployTicks:(l.level*5-2)*30}}))};
   }),
   enemies: allEnemies.map(enemy => enemy.type === 'armored'
     ? { ...enemy, armor: 100, maxHp: 1000 }

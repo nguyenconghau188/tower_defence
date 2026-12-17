@@ -1,10 +1,11 @@
+import {defaultRail,type RailSetting} from '../sim/rail';
 import {campaignWaveCount,stages,type Stage} from '../sim/stages';
 import {armory} from './armory';
 import type {Progress} from '../app/progress';
 import {stars,upgrades} from './upgrades';
 import {SIM_DT} from '../sim/clock';
 import {createStory, stories} from './story';
-import {languagePicker,localize,translate} from './language';
+import {languagePicker,localize} from './language';
 import {effectiveRange} from '../sim/canyon';
 import { towerComparison,counterHint } from './comparison';
 import { isCampaign } from '../sim/config';
@@ -19,7 +20,9 @@ import {
   LEVEL1_INTRODUCTIONS,
 } from '../data/introductions';
 import { prototypeConfig } from '../data/prototype';
-import { eliteCount, eliteLimit, querySell, queryUpgrade } from '../sim/commands';
+import { eliteCount, querySell, queryUpgrade } from '../sim/commands';
+import { eliteLimit, matchStats } from '../sim/rewards';
+import { rewardNotices } from './rewards';
 import type { GameConfig } from '../sim/config';
 import type { CommandResult, EntityId, SimEvent, TowerSnapshot, TowerType } from '../sim/types';
 import type { GameControls, GameReadModel, GameUpdate } from '../app/game';
@@ -48,10 +51,10 @@ export function mountHud(
   subscribe: (listener: (update: GameUpdate) => void) => () => void,
   config: GameConfig = prototypeConfig,
   audio?: ReturnType<typeof createGameAudio>,
-  campaign?:{profile?:{name:string};progress?:Progress;unlocked:boolean;completed?:boolean;available?(stage:Stage):boolean;clear():void;change(next:Stage):void},
+  campaign?:{mapTesting?:{readonly testMaps:boolean;setTestMaps(enabled:boolean):void};profile?:{name:string};progress?:Progress;unlocked:boolean;completed?:boolean;available?(stage:Stage):boolean;clear():void;change(next:Stage):void},
 ): HudInstance {
   const tactics=controls.tactics?tacticalTools(config,controls):null;
-  const schedule=config.stage && config.stage>=2?{
+  const introductions=config.stage && config.stage>=2?{
     towers:LEVEL1_INTRODUCTIONS.towers,
     enemies:[...LEVEL1_INTRODUCTIONS.enemies,{
       enemyType:'burrower' as const,name:'Bọ đào hang',introducedAtWave:5,
@@ -61,11 +64,23 @@ export function mountHud(
       ...(config.stage===4 && e.enemyType==='splitter'?{name:'Bọ mẹ',trait:'Khi chết tách thành 4 bọ con.',counterNote:'Dùng lửa ở khúc cua.'}:{}),
       introducedAtWave:config.waves.findIndex(w=>w.spawns.some(s=>s.enemyType===e.enemyType))+1})),
   }:LEVEL1_INTRODUCTIONS;
+  const schedule = config.rules ? {
+    towers:introductions.towers.map(t=>{
+      const tower=config.towers.find(d=>d.type===t.towerType);
+      return tower ? {...t,unlockWave:tower.unlockWave,role:getTowerRole(t.towerType,tower.levels[0].stats)} : t;
+    }),
+    enemies:introductions.enemies.map(e=>{
+      const def=config.enemies.find(d=>d.type===e.enemyType);
+      if (def?.splitOnDeath) return {...e,trait:'Khi chết tách thành '+def.splitOnDeath.count+' bọ con.'};
+      if (def?.type==='electricResistant') return {...e,trait:'Kháng làm chậm · '+Number(((def.slowResist ?? 0)*100).toFixed(4))+'%'};
+      return e;
+    })
+  } : introductions;
   const hudUid = ++hudIdCounter;
   let disposed = false;
   let selectedExistingTowerId: EntityId | null = initial.inspectedTowerId ?? null;
   let lastInspectedTowerId: EntityId | null = initial.inspectedTowerId ?? null;
-  let lastCommandMessage = config.stage===7?'Đặt Gatling cạnh vòng vàng để đón Bọ đào hang khi chúng trồi lên.':config.stage===6?'Đặt trụ giữa hai vòng đường. Giữ Gatling bên phải để chặn ong từ đợt 3.':config.stage===5?'Xây trụ giữa hang đỏ và xe cuối.':config.stage===4?'Giữ lõi xanh ở giữa tàu. Chặn cả hai cửa đỏ.':config.stage===3?'Phobos · Canh các đợt trọng lực yếu để đóng băng đàn quái.':config.stage===2?'Hẻm núi Lam · Hai hang quái · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
+  let lastCommandMessage = config.stage===8?'Đặt Gatling cạnh nút vàng để chặn cả hai đường.':config.stage===7?'Đặt Gatling cạnh vòng vàng để đón Bọ đào hang khi chúng trồi lên.':config.stage===6?'Đặt trụ giữa hai vòng đường. Giữ Gatling bên phải để chặn ong từ đợt 3.':config.stage===5?'Xây trụ giữa hang đỏ và xe cuối.':config.stage===4?'Giữ lõi xanh ở giữa tàu. Chặn cả hai cửa đỏ.':config.stage===3?'Phobos · Canh các đợt trọng lực yếu để đóng băng đàn quái.':config.stage===2?'Hẻm núi Lam · Hai hang quái · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
   let lastCommandType: 'info' | 'success' | 'error' = 'info';
   let lastHoverKey: string | null = null;
   let commandFeedbackSticky = false;
@@ -125,7 +140,7 @@ export function mountHud(
   waveLabel.className = 'hud-stat-label';
   waveLabel.textContent = `${UI_TEXTS.waveLabel}: `;
   const waveVal = document.createElement('span');
-  waveVal.className = 'hud-stat-value';
+  waveVal.className = 'hud-stat-value hud-stat-wave';
   waveStat.append(waveLabel, waveVal);
 
   const phaseBadge = document.createElement('span');
@@ -166,7 +181,45 @@ export function mountHud(
   restartBtn.type = 'button';
   restartBtn.className = 'hud-btn hud-btn-danger';
   restartBtn.textContent = UI_TEXTS.restart;
-  restartBtn.onclick = () => controls.restart();
+  const confirmDialog = document.createElement('dialog');
+  confirmDialog.className = 'hud-panel match-confirm';
+  confirmDialog.setAttribute('aria-labelledby', `confirm-title-${hudUid}`);
+  confirmDialog.innerHTML = `
+    <h2 id="confirm-title-${hudUid}"></h2>
+    <div>
+      <button type="button" class="hud-btn" autofocus>Hủy</button>
+      <button type="button" class="hud-btn hud-btn-primary">Xác nhận</button>
+    </div>`;
+  const [cancelAction, acceptAction] = confirmDialog.querySelectorAll('button');
+  let resumeAfterCancel = false;
+  const confirmTitle = confirmDialog.querySelector('h2')!;
+  let pendingAction: (() => void) | undefined;
+  function confirmRestart() {
+    confirmAction('Chơi lại màn này từ đầu?', () => controls.restart());
+  }
+  function confirmAction(message: string, action: () => void) {
+    if (disposed || confirmDialog.open) return;
+    confirmTitle.textContent = message;
+    pendingAction = action;
+    resumeAfterCancel = !currentState.paused && !terminalOpen;
+    if (resumeAfterCancel) controls.setPaused(true);
+    confirmDialog.showModal();
+  }
+  function finishConfirmation(accepted: boolean) {
+    if (disposed || !confirmDialog.open) return;
+    confirmDialog.close();
+    const action = pendingAction;
+    pendingAction = undefined;
+    if (accepted) action?.();
+    else if (resumeAfterCancel) controls.setPaused(false);
+  }
+  cancelAction.onclick = () => finishConfirmation(false);
+  acceptAction.onclick = () => finishConfirmation(true);
+  confirmDialog.oncancel = event => {
+    event.preventDefault();
+    finishConfirmation(false);
+  };
+  restartBtn.onclick = confirmRestart;
 
   pauseBtn.title = 'Tạm dừng / Tiếp tục (P)';
   pauseBtn.setAttribute('aria-keyshortcuts', 'P');
@@ -221,8 +274,26 @@ export function mountHud(
   const spend=document.createElement('button');
   spend.className='hud-btn';
   const criteria=document.createElement('small');
-  criteria.textContent=config.stage===5?'★ Về đích · ★★ Còn ít nhất 50% · ★★★ Đoàn xe nguyên vẹn':'★ Thắng trận · ★★ Còn ít nhất 50% · ★★★ Căn cứ nguyên vẹn';
+  const starRules=config.rules?.stars;
+  criteria.textContent=starRules ? '★ Thắng trận · ★★ ≥ '+starRules.twoStarHealth+'% · ★★★ ≥ '+starRules.threeStarHealth+'%' : config.stage===5?'★ Về đích · ★★ Còn ít nhất 50% · ★★★ Đoàn xe nguyên vẹn':'★ Thắng trận · ★★ Còn ít nhất 50% · ★★★ Căn cứ nguyên vẹn';
   reward.append(rating,spend,criteria);
+  function returnToProfiles() {
+    const {snapshot} = currentState;
+    const leave = () => location.assign(location.pathname);
+    if (!terminalOpen && (snapshot.wave.current || snapshot.towers.length)) {
+      confirmAction('Về màn hình chọn hồ sơ? Trận hiện tại sẽ không được lưu.', leave);
+    } else leave();
+  }
+  function profileButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hud-btn back-profiles';
+    button.title = 'Về màn hình chọn hồ sơ';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Hồ sơ</span>';
+    button.onclick = returnToProfiles;
+    return button;
+  }
   if (campaign) {
     const menu = document.createElement('details');
     menu.className = 'stage-menu';
@@ -234,6 +305,23 @@ export function mountHud(
     list.className = 'stage-list hud-panel';
     menu.append(trigger, list);
     statsGroup.prepend(menu);
+    const testing=campaign.mapTesting;
+    if(import.meta.env.DEV && testing){
+      const toggle=document.createElement('button');
+      toggle.type='button';
+      toggle.className='map-testing';
+      const renderToggle=()=>{
+        toggle.textContent=testing.testMaps?'Đã mở 8/8 màn · Tắt test':'Mở cả 8 màn để test';
+        toggle.setAttribute('aria-pressed',String(testing.testMaps));
+      };
+      toggle.onclick=()=>{
+        testing.setTestMaps(!testing.testMaps);
+        renderToggle();
+        refreshStages();
+      };
+      renderToggle();
+      list.append(toggle);
+    }
     const options = stages.map(stage => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -249,13 +337,13 @@ export function mountHud(
         menu.open = false;
         trigger.focus();
         if (stage === config.stage) {
-          const snap = currentState.snapshot;
-          if ((!snap.wave.current && !snap.towers.length) || window.confirm(translate('Chơi lại màn này từ đầu?'))) controls.restart();
+          confirmRestart();
           return;
         }
         const snap = currentState.snapshot;
-        if ((snap.wave.current || snap.towers.length) && !window.confirm(translate('Đổi màn và bỏ trận đang chơi?'))) return;
-        campaign.change(stage);
+        if (snap.wave.current || snap.towers.length) {
+          confirmAction('Đổi màn và bỏ trận đang chơi?', () => campaign.change(stage));
+        } else campaign.change(stage);
       };
       list.append(button);
       return {stage, button, status,record};
@@ -296,11 +384,12 @@ export function mountHud(
       name.translate=false;
       name.textContent=campaign.profile.name;
       switcher.append(name);
-      switcher.onclick=()=>{
-        const {snapshot}=currentState;
-        if((snapshot.wave.current||snapshot.towers.length)&&!window.confirm(translate('Đổi hồ sơ và bỏ trận đang chơi?'))) return;
-        location.assign(location.pathname);
+      switcher.onclick = () => {
+        menu.open = false;
+        trigger.focus();
+        returnToProfiles();
       };
+      statsGroup.prepend(profileButton());
       list.append(switcher);
     }
     list.append(languagePicker());
@@ -355,7 +444,7 @@ export function mountHud(
       btn.type = 'button';
       btn.className = 'hud-btn hud-tower-build-btn';
       btn.dataset.towerType = towerDef.type;
-      btn.title = getTowerRole(towerDef.type)+(config.stage?' '+counterHint(towerDef.type):'');
+      btn.title = getTowerRole(towerDef.type,towerDef.levels[0].stats)+(config.stage?' '+counterHint(towerDef.type):'');
       decorateTower(btn, towerDef, towerBuildButtons.size + 1);
       btn.onclick = () => {
         if (currentState.paused) return;
@@ -383,7 +472,22 @@ export function mountHud(
   tankStatsSummary.className = 'hud-stats-note';
   tankStatsSummary.textContent = UI_TEXTS.tankStatsSummary;
 
-  buildPanel.append(buildTitle, buildRow);
+  const railPicker=document.createElement('div');
+  railPicker.className='rail-picker';
+  railPicker.innerHTML=`<strong>Pháo mới · Khóa hướng và làn khi xây</strong>
+    <div><span>Hướng</span><button data-direction="up" aria-label="Lên">↑</button><button data-direction="right" aria-label="Phải">→</button><button data-direction="down" aria-label="Xuống">↓</button><button data-direction="left" aria-label="Trái">←</button></div>
+    <div><span>Theo nòng</span><button data-lane="left">Làn trái</button><button data-lane="right">Làn phải</button></div>`;
+  const railButtons=railPicker.querySelectorAll('button');
+  for(const button of railButtons){
+    button.type='button';
+    button.className='hud-btn';
+    button.onclick=()=>{
+      const setting=currentState.rail??defaultRail;
+      const {direction,lane}=button.dataset as Partial<RailSetting>;
+      controls.setRail?.({direction:direction??setting.direction,lane:lane??setting.lane});
+    };
+  }
+  buildPanel.append(buildTitle, buildRow,railPicker);
   const buildInfo = document.createElement('details');
   buildInfo.className = 'build-info';
   const infoTitle = document.createElement('summary');
@@ -462,6 +566,17 @@ export function mountHud(
   sellBtn.className = 'hud-btn hud-btn-danger';
 
   readoutActions.append(upgradeBtn, sellBtn);
+  const quickActions=document.createElement('div');
+  quickActions.className='tower-quick';
+  quickActions.hidden=true;
+  const quickUpgrade=document.createElement('button'),quickSell=document.createElement('button');
+  quickUpgrade.type=quickSell.type='button';
+  quickUpgrade.className='hud-btn hud-btn-primary';
+  quickSell.className='hud-btn hud-btn-danger';
+  quickUpgrade.onclick=()=>upgradeBtn.click();
+  quickSell.onclick=()=>sellBtn.click();
+  quickActions.append(quickUpgrade,quickSell);
+  container.append(quickActions);
 
   const readoutPrompt = document.createElement('p');
   readoutPrompt.className = 'hud-readout-muted';
@@ -573,7 +688,7 @@ export function mountHud(
   buildScroll.append(instructionsPanel);
   const legend = document.createElement('div');
   legend.className = 'map-legend';
-  legend.innerHTML = config.stage===7?'<span>Hang quái</span><span>Đài tiếp sóng</span><span>Đá Mặt Trăng</span>':config.stage===6?'<span>Hang quái</span><span>Nhà kính</span><span>Đá Mặt Trăng</span>':config.stage===5?'<span>Hang đang mở</span><span>Đoàn xe</span><span>Đá Mặt Trăng</span>':config.stage===4?'<span>Cửa khoang</span><span>Lõi tàu</span><span>Thùng hàng</span>':'<span>Hang quái</span><span>Căn cứ</span><span>Núi đá</span>';
+  legend.innerHTML = config.stage===8?'<span>Hang quái</span><span>Trạm bơm</span><span>Đá Mặt Trăng</span>':config.stage===7?'<span>Hang quái</span><span>Đài tiếp sóng</span><span>Đá Mặt Trăng</span>':config.stage===6?'<span>Hang quái</span><span>Nhà kính</span><span>Đá Mặt Trăng</span>':config.stage===5?'<span>Hang đang mở</span><span>Đoàn xe</span><span>Đá Mặt Trăng</span>':config.stage===4?'<span>Cửa khoang</span><span>Lõi tàu</span><span>Thùng hàng</span>':'<span>Hang quái</span><span>Căn cứ</span><span>Núi đá</span>';
   if(config.flight){
     const marker=document.createElement('span');
     marker.className='flight-key';
@@ -585,10 +700,14 @@ export function mountHud(
   shortcuts.textContent = '1–7  Chọn tháp   ·   Esc  Hủy   ·   N  Gọi đợt   ·   P  Tạm dừng   ·   M  Bản đồ rộng';
   instructionsList.after(shortcuts);
   if(tactics) {
+    const r = config.rules?.rewards;
     for(const tip of [
       config.stage===5?'Đổi hang ở đợt 12 và 23. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
       'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
-      'Xây và nâng cấp mất 5/10/15/20 giây. Tối đa 5 trụ cấp 4 miễn phí. Nâng xong chọn một nhánh.',
+      r ? `Suất cấp 4 ban đầu · ${r.initialSlots}/${r.maxSlots}. Hạ hết boss trước đợt cuối · ${r.slotChance}% cơ hội nhận thêm ${r.smallAward}–${r.largeAward} suất mỗi lần trúng.` :
+      'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất cấp 4 miễn phí. Hạ hết boss trước đợt cuối có 60% cơ hội nhận thêm suất trong trận. Mỗi lần thêm 1–2 suất, tối đa 8. Nâng xong chọn một nhánh.',
+      r ? `Cơ hội mỗi lần hạ · ${r.powerChance}% · Sát thương vĩnh viễn +${r.powerPercent}% · Số lần tối đa mỗi trận · ${r.maxPowerDrops}.` :
+      'Mỗi lần hạ quái có 0,02% cơ hội tăng vĩnh viễn 1% sát thương cho một loại trụ ngẫu nhiên, tối đa 2 lần mỗi trận.',
       'Vạch xanh xám biểu thị mức giáp cố định. Vạch máu ngắn dần khi quái bị thương.'
     ]){
       const item=document.createElement('li'); item.textContent=tip; instructionsList.append(item);
@@ -604,7 +723,7 @@ export function mountHud(
     guide.append(gallery);
   }
   const shortcut = (e: KeyboardEvent) => {
-    if (disposed || terminalOpen || catalog?.dialog.open || shop?.dialog.open || story?.dialog.open || comparison?.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.isComposing) return;
+    if (disposed || confirmDialog.open || terminalOpen || catalog?.dialog.open || shop?.dialog.open || story?.dialog.open || comparison?.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.isComposing) return;
     if ((e.target as HTMLElement | null)?.matches?.('input, textarea, select, [contenteditable]')) return;
     const key = e.key.toLowerCase();
     if(key==='escape' && currentState.aiming){controls.aimStrike?.(false);e.preventDefault();return;}
@@ -619,7 +738,8 @@ export function mountHud(
 
   bottomGrid.append(tacticalColumn, feedbackBox, legend);
   bottomGrid.append(controlsGroup);
-  container.append(topBar, bottomGrid);
+  const notices = rewardNotices(progress);
+  container.append(topBar, bottomGrid, notices.region);
 
   // Terminal Overlay (won / lost)
   const terminalOverlay = document.createElement('div');
@@ -646,7 +766,7 @@ export function mountHud(
   terminalRestartBtn.type = 'button';
   terminalRestartBtn.className = 'hud-btn hud-btn-primary';
   terminalRestartBtn.textContent = 'Chơi lại trận mới';
-  terminalRestartBtn.onclick = () => controls.restart();
+  terminalRestartBtn.onclick = confirmRestart;
 
   const sceneImage=document.createElement('img');
   sceneImage.className='ending-image';
@@ -678,13 +798,15 @@ export function mountHud(
     travel.textContent=destination===1?'← Màn 01 · Tiền đồn khai khoáng':'Màn 0'+destination+' · '+stories[destination].place+' →';
     travel.onclick=()=>campaign.change(destination);
     actions.append(travel);
+    if (campaign.profile) actions.append(profileButton());
   }
   terminalOverlay.append(terminalCard);
-  container.append(terminalOverlay);
+  container.append(terminalOverlay, confirmDialog);
 
   // Stop canvas pointer leakage on interactive panels
   const stopProp = (e: Event) => e.stopPropagation();
   const interactivePanels = [
+    quickActions,
     topBar,
     buildPanel,
     readoutPanel,
@@ -800,7 +922,7 @@ export function mountHud(
   const onDocumentKeyDown = (e: KeyboardEvent) => {
     if (disposed || !terminalOpen || !container.isConnected) return;
 
-    if(shop?.dialog.open) return;
+    if (confirmDialog.open || shop?.dialog.open) return;
     if (e.key === 'Tab') {
       const focusables = getModalFocusables();
       if (focusables.length === 0) return;
@@ -828,7 +950,7 @@ export function mountHud(
   };
 
   const onDocumentFocusIn = (e: FocusEvent) => {
-    if (disposed || !terminalOpen || !container.isConnected) return;
+    if (disposed || confirmDialog.open || !terminalOpen || !container.isConnected) return;
     const target = e.target;
     if (target instanceof Node && !terminalOverlay.contains(target)) {
       const focusables = getModalFocusables();
@@ -896,6 +1018,9 @@ export function mountHud(
 
     tactics?.render(currentState,activeTower);
     readoutDetails.hidden = !activeTower;
+    const anchor=currentState.towerAnchor;
+    quickActions.hidden=!anchor || !activeTower || activeTower.id!==currentState.inspectedTowerId ||
+      currentState.aiming===true || ['won','lost'].includes(currentState.snapshot.phase);
     if (activeTower) {
       towerName.textContent = getTowerName(activeTower.towerType)+' #'+activeTower.id;
       towerLevel.textContent = 'Cấp '+activeTower.level;
@@ -905,7 +1030,7 @@ export function mountHud(
 
       const towerConfig = config.towers.find(t => t.type === activeTower!.towerType);
       const levelConfig = towerConfig?.levels.find(l => l.level === activeTower!.level);
-      const stats = levelConfig && specialize(levelConfig.stats,activeTower.towerType,activeTower.branch);
+      const stats = levelConfig && specialize(matchStats(levelConfig.stats,activeTower.towerType,currentState.snapshot),activeTower.towerType,activeTower.branch);
 
       const deployText = activeTower.state === 'deploying'
         ? `${UI_TEXTS.deployingStatus} (${Math.floor(activeTower.deployProgress * 100)}%)`
@@ -931,15 +1056,17 @@ export function mountHud(
       const snap = currentState.snapshot;
       const isTerminal = snap.phase === 'won' || snap.phase === 'lost';
       const up = queryUpgrade(config, snap, activeTower.id);
+      const nextSeconds=up.nextLevel && towerConfig
+        ? towerConfig.levels[up.nextLevel-1].stats.deployTicks/30 : 0;
       if(config.stage && activeTower.state==='deploying'){
         upgradeBtn.textContent='Cấp '+(activeTower.upgradingTo??1)+' · '+Math.floor(activeTower.deployProgress*100)+'%';
         upgradeBtn.disabled=true;
       }else if(up.nextLevel===4){
-        const count=eliteCount(snap);
-        upgradeBtn.textContent=count>=eliteLimit?'Đủ 5 trụ cấp 4':'Cấp 4 miễn phí · 20s ('+count+'/'+eliteLimit+')';
+        const count=eliteCount(snap), limit=eliteLimit(snap);
+        upgradeBtn.textContent=(count>=limit?'Hết suất cấp 4':'Cấp 4 miễn phí · '+nextSeconds+'s')+' ('+count+'/'+limit+')';
         upgradeBtn.disabled=currentState.paused||isTerminal||!up.verdict.accepted;
       }else if (up.nextLevel !== null) {
-        upgradeBtn.textContent = UI_TEXTS.upgradeLabel(up.nextLevel, up.cost)+(config.stage?' · '+up.nextLevel*5+'s':'');
+        upgradeBtn.textContent = UI_TEXTS.upgradeLabel(up.nextLevel, up.cost)+(config.stage?' · '+nextSeconds+'s':'');
         upgradeBtn.disabled = currentState.paused || isTerminal || !up.verdict.accepted;
       } else {
         upgradeBtn.textContent = UI_TEXTS.maxLevelReached;
@@ -957,6 +1084,19 @@ export function mountHud(
         if (currentState.paused) return;
         controls.sellTower(activeTower!.id);
       };
+      if(anchor && !quickActions.hidden){
+        quickUpgrade.disabled=upgradeBtn.disabled;
+        quickSell.disabled=sellBtn.disabled;
+        quickUpgrade.textContent=activeTower.state==='deploying'?Math.floor(activeTower.deployProgress*100)+'%':
+          up.nextLevel===4 ? (eliteCount(snap)>=eliteLimit(snap)?'Hết suất cấp 4':'Cấp 4 miễn phí') :
+          up.nextLevel===null?UI_TEXTS.maxLevelReached:'Nâng cấp · '+up.cost;
+        quickSell.textContent='Bán · +'+sell.refund;
+        quickUpgrade.title=upgradeBtn.textContent;
+        quickSell.title=sellBtn.textContent;
+        const x=Math.max(anchor.left+120,Math.min(anchor.right-120,anchor.x));
+        quickActions.style.left=Math.round(x)+'px';
+        quickActions.style.top=Math.round(anchor.y-anchor.top<90?anchor.y+26:anchor.y-84)+'px';
+      }
     } else {
       readoutPrompt.classList.remove('hud-hidden');
       readoutContent.classList.add('hud-hidden');
@@ -1014,10 +1154,18 @@ export function mountHud(
         const selDef = config.towers.find(t => t.type === state.selectedTower);
         if (selDef) {
           const l1 = selDef.levels[0];
-          tankStatsSummary.textContent = `${getTowerName(selDef.type)}: ${getTowerRole(selDef.type)} ${config.stage?counterHint(selDef.type):''} ${formatTowerStatsSummary(selDef, {...l1.stats,range:effectiveRange(l1.stats.range,snap)}, l1.cost)}`;
+          tankStatsSummary.textContent = `${getTowerName(selDef.type)}: ${getTowerRole(selDef.type,l1.stats)} ${config.stage?counterHint(selDef.type):''} ${formatTowerStatsSummary(selDef, {...matchStats(l1.stats,selDef.type,snap),range:effectiveRange(l1.stats.range,snap)}, l1.cost)}`;
         }
       } else {
         tankStatsSummary.textContent = 'Chọn một loại tháp để xem thông số và đặt lên bản đồ.';
+      }
+    }
+    railPicker.hidden=state.selectedTower!=='railgun' || isTerminal || !!state.aiming;
+    if(!railPicker.hidden){
+      const setting=state.rail??defaultRail;
+      for(const button of railButtons){
+        button.disabled=state.paused;
+        button.setAttribute('aria-pressed',String(button.dataset.direction===setting.direction || button.dataset.lane===setting.lane));
       }
     }
     cancelBuildBtn.disabled = state.paused || isTerminal || state.selectedTower === null;
@@ -1228,9 +1376,9 @@ export function mountHud(
       terminalTitle.className = 'hud-terminal-title won';
       if (!terminalOpen) {
         if(progress && config.stage){
-          const earned=progress.win(config.stage,snap.baseDurability,config.baseDurability);
+          const earned=progress.win(config.stage,snap.baseDurability,config.baseDurability,starRules);
           reward.hidden=false;
-          rating.textContent=stars(earned)+'  +'+earned+' điểm';
+          rating.textContent=stars(earned)+'  +'+(earned*(starRules?.pointsPerStar ?? 1))+' điểm';
           if(!progress.saved) criteria.textContent='Không lưu được trên trình duyệt này.';
         }
         campaign?.clear();
@@ -1259,6 +1407,7 @@ export function mountHud(
   // Match-scoped subscription
   const unsubscribe = subscribe(update => {
     if (disposed) return;
+    notices.receive(update.events);
     render(update.state, update.results, update.events);
     sound?.update(update);
   });
@@ -1270,7 +1419,9 @@ export function mountHud(
       stopLanguage();
       if (disposed) return;
       disposed = true;
+      if (confirmDialog.open) confirmDialog.close();
       unsubscribe();
+      notices.dispose();
       catalog?.dispose();
       sound?.dispose();
       removeStageListeners();

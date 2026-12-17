@@ -41,7 +41,8 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     box(origin.x+width+.04,-.41,origin.z+i+.5,.14,.38,.72,'#3d5269');
   }
   // Neighbouring peaks share the same saddle at each blocked edge.
-  const canyon=config.stage===2, station=config.stage===3;
+  const canyon=config.stage===2, station=config.stage===3, ice=config.stage===8;
+  const moonRock=station || config.stage===6 || config.stage===7 || ice;
   const lunar:Record<string,string>={
     '#64342e':'#252135','#48272b':'#191b30','#753b2e':'#3a354d','#884332':'#423d55',
     '#b7613b':'#68627d','#813926':'#444361','#984628':'#505172','#bd6845':'#807e9b',
@@ -52,7 +53,8 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     '#b7613b':'#416989','#813926':'#37436a','#984628':'#43567c','#bd6845':'#567fa1',
     '#e5915b':'#7ab4c8','#ce7746':'#4b91ac'
   };
-  const structures=config.stage===6?[...greenhouseBeds,waspNest]:[];
+  const structures=config.stage===6?[...greenhouseBeds,waspNest]:
+    ice?blockedCells.filter(c=>c.x>=12 && c.x<=15 && c.z>=12):[];
   const ridges=blockedCells.filter(cell=>!structures.some(b=>b.x===cell.x && b.z===cell.z));
   const deposits=new Set(ridges.map(c=>c.x+','+c.z));
   const ridge=new Mesh('martian-ridges',scene);
@@ -62,14 +64,14 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     const index=positions.length/3;
     positions.push(...a,...b,...c);
     indices.push(index,index+1,index+2);
-    const tint=Color3.FromHexString(station || config.stage===6 || config.stage===7 ? lunar[hex]??hex : canyon ? basalt[hex]??hex : hex);
+    const tint=Color3.FromHexString(moonRock ? lunar[hex]??hex : canyon ? basalt[hex]??hex : hex);
     for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b,1);
   }
   ridges.forEach((cell,i)=>{
     const {x,z}=cellToWorld(config.grid,cell);
     const neighbours=(dx:number,dz:number)=>deposits.has((cell.x+dx)+','+(cell.z+dz));
     const high=.59+.57*(.5+.5*Math.sin(i*4.3+1.5));
-    if(canyon && i%4===1){
+    if((canyon || ice) && i%4===1){
       for(const side of [-1,0,1]){
         const u=x+side*.21, h=side===0?.76:.42;
         const crystal=spire(u,high*.79,z,.22,h,.17,'#28b8e3');
@@ -157,7 +159,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       const d=(.135+.035*Math.cos(seed))*(1-i*.27);
       const ox=x+i*.098,oz=z+Math.sin(seed+i)*.07;
       spire(ox-.02,-.017,oz,d*1.45,.004,d*1.45,'#56281e').scaling.z=.67;
-      spire(ox,-.012,oz,d,d*.66,d*.57,station || config.stage===6 || config.stage===7 ? '#77738b' : i===0?'#843d29':'#bc6541').rotation.y=seed+i;
+      spire(ox,-.012,oz,d,d*.66,d*.57,moonRock ? '#77738b' : i===0?'#843d29':'#bc6541').rotation.y=seed+i;
     }
   }
   const path=config.path;
@@ -217,7 +219,19 @@ export function createOutpost(scene: Scene, config: GameConfig) {
     spire(x+.34,.97,z,.01,.52,.6,'#0bc3e8');
     spire(x+.34,1.37,z,.6,.28,.01,'#c0ffff');
   }
-  if(config.stage===7){
+  if(ice){
+    // Three insulated tanks and a common header occupy the 4x2 pump foundation.
+    box(14,.12,13,4,.24,2,'#21354c');
+    box(14,.48,12.22,3.64,.17,.17,'#57eaff');
+    for(const x of [12.8,14,15.2]){
+      spire(x,.87,13.14,1.04,1.28,1.04,'#b5d3e1');
+      for(const y of [.35,.83,1.42]) spire(x,y,13.14,1.1,.14,1.1,'#284761');
+      spire(x,.84,13.14,1.12,.068,1.12,'#51edff');
+      spire(x,1.58,13.14,1.06,.19,.64,'#e4f5ff');
+      spire(x,1.73,13.14,.32,.16,.32,'#ffb352');
+      box(x,.48,12.48,.16,.16,.56,'#87a4ba');
+    }
+  } else if(config.stage===7){
     // Dish, receiver and antenna mast on three blocked ridges.
     for(const [x,z] of [[2,2.5],[21.5,2.5],[19.5,12.5]]){
       spire(x,1,z,.92,.32,.71,'#233c55');

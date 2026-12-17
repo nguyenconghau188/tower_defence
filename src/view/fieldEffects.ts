@@ -113,14 +113,16 @@ export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<t
       ctx.save();
       ctx.globalAlpha=Math.min(1,s.stormTicks/18,(301-s.stormTicks)/18);
       const haze=ctx.createLinearGradient(0,0,0,h);
-      haze.addColorStop(0,'#f0983600');haze.addColorStop(.2,'#f098362d');
-      haze.addColorStop(.8,'#f098362d');haze.addColorStop(1,'#f0983600');
+      const ice=config.stage===8;
+      const tint=ice?'#86dfff':'#f09836';
+      haze.addColorStop(0,tint+'00');haze.addColorStop(.2,tint+'2d');
+      haze.addColorStop(.8,tint+'2d');haze.addColorStop(1,tint+'00');
       ctx.fillStyle=haze;
       ctx.fillRect(0,0,w,h);
       for(let i=0;i<145;i++){
         const x=((time*(4+i%7)+i*183.31)%(w+200))-100;
         const y=(i*127.73+time*.85)%h;
-        ctx.strokeStyle=i%2?'#ffca7540':'#cc803d38';
+        ctx.strokeStyle=ice?(i%2?'#d8ffff73':'#91ccff54'):i%2?'#ffca7540':'#cc803d38';
         ctx.lineWidth=1+i%3;
         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+10+8*(i%9),y+6);ctx.stroke();
       }

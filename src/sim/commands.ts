@@ -1,4 +1,5 @@
 import type { GameConfig } from './config';
+import { eliteLimit } from './rewards';
 import type { EntityId, Level, RejectReason, SimSnapshot } from './types';
 
 type Verdict = Readonly<{ accepted: true } | { accepted: false; reason: RejectReason }>;
@@ -10,7 +11,6 @@ export interface UpgradePreview {
 export interface SellPreview { readonly refund: number; readonly verdict: Verdict }
 
 /** Pure readouts share validation with commit; a later FIFO command can change the verdict. */
-export const eliteLimit=5;
 export const eliteCount=(s:SimSnapshot)=>s.towers.filter(t=>t.level===4 || t.upgradingTo===4).length;
 
 export function queryUpgrade(config: GameConfig, snapshot: SimSnapshot, towerId: EntityId): UpgradePreview {
@@ -19,7 +19,7 @@ export function queryUpgrade(config: GameConfig, snapshot: SimSnapshot, towerId:
   const reason = snapshot.phase === 'won' || snapshot.phase === 'lost' ? 'INVALID_PHASE'
     : !tower ? 'NOT_FOUND' : !next ? 'MAX_LEVEL'
       : config.stage && tower.state==='deploying' ? 'LOCKED'
-      : next.level===4 && eliteCount(snapshot)>=eliteLimit ? 'LOCKED'
+      : next.level===4 && eliteCount(snapshot)>=eliteLimit(snapshot) ? 'LOCKED'
       : snapshot.money < next.cost ? 'INSUFFICIENT_FUNDS' : null;
   return { cost: next?.cost ?? 0, nextLevel: next?.level ?? null,
     verdict: reason ? { accepted: false, reason } : { accepted: true } };

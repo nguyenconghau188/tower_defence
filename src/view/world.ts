@@ -1,3 +1,4 @@
+import {railTrack,type RailSetting} from '../sim/rail';
 import {rocketExhaust} from './exhaust';
 import {Space} from '@babylonjs/core/Maths/math.axis';
 import {towerFinish} from './towerFinish';
@@ -8,7 +9,7 @@ import { isCampaign } from '../sim/config';
 import { groundLight } from './groundLight';
 import { specialize } from '../sim/tactics';
 import { coverWithDust } from './mars';
-import { Plates } from './plates';
+import {createRocket} from './rocket';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { createOutpost } from './outpost';
 import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
@@ -43,18 +44,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
   let rocket: Mesh | undefined;
   function launchRocket(id: number) {
     if (!rocket) {
-      const p = new Plates(), forward = Math.PI / 2;
-      p.drum(0,0,0,.155,.41,'#eefaff',forward);
-      p.drum(0,0,.28,.16,.16,'#ff303d',forward,.08);
-      p.drum(0,0,.12,.164,.044,'#ff3e37',forward);
-      p.drum(0,0,-.205,.18,.115,'#223652',forward,.8);
-      for (const side of [-1,1]) {
-        p.plate(side*.097,0,-.17,.14,.047,.18,'#ff3838',forward,.24);
-        p.plate(0,side*.097,-.17,.045,.18,.14,'#ff3838',forward,.24);
-      }
-      p.drum(0,0,-.415,.129,.34,'#ff651a',-forward,.04);
-      p.drum(0,0,-.30,.148,.13,'#fff7bb',-forward,.58);
-      rocket = p.mount('rocket-template',null,missileMaterial);
+      rocket = createRocket('rocket-template',missileMaterial);
       rocket.isVisible = false;
     }
     const mesh = rocket.clone('rocket-'+id,null,true);
@@ -105,7 +95,15 @@ export function createWorld(scene: Scene, config: GameConfig) {
     const base=config.towers.find(t=>t.type===tower.towerType)?.levels[tower.level-1]?.stats;
     return base && effectiveRange(specialize(base,tower.towerType,tower.branch).range,weather);
   };
-  let selectedRange:Mesh|undefined;
+  let selectedRange:Mesh|undefined,selectedStrip:Mesh|undefined;
+  function strip(mesh:Mesh,position:{x:number;z:number},setting:RailSetting,range:number,width:number){
+    const {heading,origin,end}=railTrack(position,setting,range);
+    mesh.position.set((origin.x+end.x)/2,.09,(origin.z+end.z)/2);
+    mesh.scaling.set(width,.025,range);
+    mesh.rotation.y=Math.atan2(heading.x,heading.z);
+    mesh.isPickable=false;
+    mesh.visibility=.44;
+  }
   const weaponEffects = createWeaponEffects(scene, id => tanks.get(id)?.tips(),
     rangeFor);
   const enemies = new Map<number, Mesh>(), shells = new Map<number, Mesh>();
@@ -119,8 +117,8 @@ export function createWorld(scene: Scene, config: GameConfig) {
   };
   let previewKey = '';
   return { tanks, enemies, shells, exhaust, effects: weaponEffects.effects, weaponEffects, creatures,
-    preview(preview: BuildPreview | null, range = 0) {
-      const key = preview ? JSON.stringify([preview.cells, preview.verdict.accepted, range]) : '';
+    preview(preview: BuildPreview | null, range = 0, rail?:RailSetting) {
+      const key = preview ? JSON.stringify([preview.cells, preview.verdict.accepted, range, rail]) : '';
       if (key === previewKey) return;
       previewKey = key;
       for (const mesh of previews) mesh.dispose(); previews.length = 0;
@@ -128,11 +126,19 @@ export function createWorld(scene: Scene, config: GameConfig) {
       if (range && preview.verdict.accepted && preview.cells.length) {
         const first = cellToWorld(config.grid, preview.cells[0]);
         const last = cellToWorld(config.grid, preview.cells[preview.cells.length - 1]);
-        const ring = CreateTorus('range', { diameter: 2 * range, thickness: .052, tessellation: 64 }, scene);
-        ring.position.set((first.x + last.x) / 2, .065, (first.z + last.z) / 2);
-        ring.material = rangeMaterial;
-        ring.isPickable = false;
-        previews.push(ring);
+        const weapon=rail && config.towers.find(t=>t.type==='railgun')?.levels[0].stats.weapon;
+        if(rail && weapon?.kind==='line'){
+          const lane=CreateBox('rail-preview',{},scene);
+          strip(lane,first,rail,range,weapon.width);
+          lane.material=selectedMaterial;
+          previews.push(lane);
+        }else{
+          const ring = CreateTorus('range', { diameter: 2 * range, thickness: .052, tessellation: 64 }, scene);
+          ring.position.set((first.x + last.x) / 2, .065, (first.z + last.z) / 2);
+          ring.material = rangeMaterial;
+          ring.isPickable = false;
+          previews.push(ring);
+        }
       }
       for (const cell of preview.cells) {
         const mesh = CreateBox('placement-preview', { width: 0.94, depth: 0.94, height: 0.06 }, scene);
@@ -172,17 +178,25 @@ export function createWorld(scene: Scene, config: GameConfig) {
         selection.position.y=.092;
         selection.scaling.setAll(selected.root.scaling.x*(selected.towerType==='tank'?2.38:1.52));
         selection.visibility=.89+.11*Math.cos(time*.13);
-        const radius=rangeFor(current.towers.find(t=>t.id===inspectedId)!)??0;
+        const tower=current.towers.find(t=>t.id===inspectedId)!;
+        const radius=rangeFor(tower)??0;
+        const weapon=tower.rail && config.towers.find(t=>t.type==='railgun')?.levels[tower.level-1].stats.weapon;
+        if(tower.rail && weapon?.kind==='line'){
+          selectedStrip??=CreateBox('rail-lane',{},scene);
+          selectedStrip.material=selectedMaterial;
+          strip(selectedStrip,tower.position,tower.rail,radius,weapon.width);
+        }
+        selectedStrip?.setEnabled(!!tower.rail && !previews.length);
         if(!selectedRange){
           selectedRange=CreateTorus('selected-range',{diameter:1,thickness:.004,tessellation:96},scene);
           selectedRange.isPickable=false;
           selectedRange.material=selectedMaterial;
           selectedRange.visibility=.48;
         }
-        selectedRange.setEnabled(!previews.length && radius>0);
+        selectedRange.setEnabled(!tower.rail && !previews.length && radius>0);
         selectedRange.position.copyFrom(selection.position);
         selectedRange.scaling.setAll(radius*2);
-      } else { selection?.setEnabled(false); selectedRange?.setEnabled(false); }
+      } else { selection?.setEnabled(false); selectedStrip?.setEnabled(false); selectedRange?.setEnabled(false); }
       for (const id of shellStarts.keys()) {
         if (!current.projectiles.some(p => p.id === id)) shellStarts.delete(id);
       }
@@ -259,7 +273,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
       ship?.dispose();
       light?.dispose();
       terrain.diffuseTexture?.dispose();
-      selectedRange?.dispose(); selection?.dispose(); selectedMaterial.dispose();
+      selectedRange?.dispose(); selectedStrip?.dispose(); selection?.dispose(); selectedMaterial.dispose();
       rocket?.dispose();
       shellStarts.clear();
       creatures.dispose();

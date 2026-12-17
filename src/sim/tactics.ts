@@ -1,4 +1,5 @@
 import type { TankStats } from './config';
+import { defaultCombat, type BattleRules } from './rules';
 import type { TowerType, EnemySnapshot, Boss, Branch } from './types';
 
 export const bosses = {
@@ -13,10 +14,16 @@ export const bosses = {
 export function bossPhase(enemy:EnemySnapshot) {
   return (enemy.boss==='lord'||enemy.boss==='hunter') ? (enemy.hp<=enemy.maxHp/3 ? 3 : enemy.hp<=enemy.maxHp*2/3 ? 2 : 1) : 1;
 }
-export function promote(enemy:EnemySnapshot,boss:Boss,tick:number,healthScale=1):EnemySnapshot {
-  const b=bosses[boss];
-  const hp=Math.round(b.hp*healthScale);
-  return {...enemy,boss,born:tick,hp,maxHp:hp,armor:b.armor,slowResist:.5,bounty:b.reward,leakDamage:b.leak};
+export function bossArmor(boss:Boss,finalWave:boolean,rules?:BattleRules,armorScale=1) {
+  const b=rules?.bosses[boss] ?? bosses[boss];
+  // The queen also appears in finales. Apply the reduction only once.
+  return armorScale*(finalWave || boss==='queen' ? Math.round(b.armor*(rules?.combat ?? defaultCombat).finalArmor)/100 : b.armor);
+}
+export function promote(enemy:EnemySnapshot,boss:Boss,tick:number,healthScale=1,finalWave=false,rules?:BattleRules,armorScale=1):EnemySnapshot {
+  const b=rules?.bosses[boss] ?? bosses[boss];
+  const hp=Math.max(1,Math.round(b.hp*healthScale));
+  const armor=bossArmor(boss,finalWave,rules,armorScale);
+  return {...enemy,boss,born:tick,hp,maxHp:hp,armor,slowResist:.5,bounty:b.reward,leakDamage:b.leak};
 }
 export const priorities = {first:'Đi đầu',strong:'Nhiều máu',weak:'Ít máu',air:'Trên không'} as const;
 const reachBonus = .5;
@@ -28,7 +35,7 @@ export const branches:Record<TowerType,[string,string]>={
   gatling:['Sát thương +30%',reachLabel],
   pulse:['Lạnh sâu hơn',reachLabel],
   flame:['Cháy ×2','Góc phun rộng'],
-  railgun:['Sát thương +30%','Tia rộng ×2'],
+  railgun:['Sát thương +30%','Tầm +1 ô'],
   laser:['Tích lực nhanh ×2','Tầm +'+laserReach.toLocaleString('vi-VN')+' ô']
 };
 export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankStats {
@@ -39,7 +46,7 @@ export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankSt
   if(w?.kind==='pulse' && a) return {...stats,weapon:{...w,slow:{...w.slow,factor:Math.max(.1,w.slow.factor-.162)}}};
   if(w?.kind==='laser' && a) return {...stats,weapon:{...w,rampTicks:Math.ceil(w.rampTicks/2)}};
   if(w?.kind==='cone') return {...stats,weapon:a?{...w,burn:{...w.burn,damage:w.burn.damage*2}}:{...w,halfAngle:w.halfAngle+.42}};
-  if(w?.kind==='line' && !a) return {...stats,weapon:{...w,width:w.width*2}};
+  if(w?.kind==='line' && !a) return {...stats,range:stats.range+1};
   return a?{...stats,damage:Math.round(stats.damage*130)/100}:{...stats,range:stats.range+(type==='laser'?laserReach:reachBonus)};
 }
 export const earlyReward=(ticks:number)=>Math.ceil(Math.max(0,300-ticks)/30)*2;

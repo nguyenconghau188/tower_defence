@@ -36,7 +36,7 @@ test('matriarch releases two runners at her position after 6 seconds',()=>{
   expect(sim.snapshot().enemies).toHaveLength(1);
   const mother=sim.snapshot().enemies[0];
   expect(mother.pathDistance).toBeCloseTo(.94*.7*6);
-  expect(mother.armor).toBeCloseTo(16*1.2);
+  expect(mother.armor).toBeCloseTo(16*1.2*.8);
   sim.step();
   const runners=sim.snapshot().enemies.filter(e=>e.enemyType==='runner');
   expect(runners).toHaveLength(2);

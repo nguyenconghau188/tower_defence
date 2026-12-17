@@ -13,7 +13,7 @@ const advice:Record<TowerType,string>={
   missile:'Đặt sát nơi đường bay cắt đường bộ để trụ có thể bảo vệ cả hai tuyến.',
   pulse:'Đặt ở đầu khúc cua, ngay trước cụm trụ gây sát thương. Bọ chớp miễn làm chậm.',
   flame:'Đặt sát mép đường, cạnh trụ băng để đàn quái ở trong lửa lâu hơn.',
-  railgun:'Đặt ở cuối đường thẳng để tia xuyên qua nhiều quái cùng hàng.',
+  railgun:'Chọn hướng và làn trái hoặc phải theo nòng trước khi xây. Pháo chỉ bắn thẳng trên làn đã khóa.',
   laser:'Đặt sát đường bay. Giữ ưu tiên trên không để khóa Ong chúa trước đàn ong con.'
 };
 
@@ -61,7 +61,7 @@ export function armory(config:GameConfig,pause?:(value:boolean)=>void){
     levels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===level)));
     dialog.querySelector('h3')!.textContent=getTowerName(type);
     dialog.querySelector('.armory-meta')!.textContent='Đợt '+unlockWave+' · '+current.levels[0].cost+' tiền · Tầm '+Number(stats.range.toFixed(2))+' ô';
-    dialog.querySelector('article p')!.textContent=getTowerRole(type);
+    dialog.querySelector('article p')!.textContent=getTowerRole(type,stats);
     dialog.querySelectorAll('dd').forEach((el,i)=>{
       el.textContent=(i===0?rule.strong:rule.weak).map(getEnemyName).join(', ');
     });
