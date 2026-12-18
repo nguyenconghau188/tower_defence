@@ -106,11 +106,6 @@
   transform-box:fill-box;transform-origin:center;
   animation-name:scope-ping;
 }
-@media(prefers-reduced-motion:reduce) {
-  .flight-radar {--scan-time:5s}
-  .scope-sweep {opacity:.8}
-  .echo-ring {display:none}
-}
 @keyframes scope-rotate {to {transform:rotate(360deg)}}
 @keyframes scope-flash {
   0%,100% {opacity:.15}
@@ -311,7 +306,3 @@
 }
 @keyframes charge-system {0%,36% {transform:scaleX(0)} 43%,100% {transform:scaleX(1)}}
 .bus i {animation:panel-beacon 2.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce) {
-  .orbital-scene,.ship-systems,.instrument-scan {display:none}
-  .profile-screen h2:before,.profile-screen h2:after,.scope-fighter,.scope-grid,.bus i {animation:none}
-}

@@ -63,7 +63,10 @@ export function createGatlingView(
   // 1. Reverse-joint mech legs anchored on root (stationary base, 1 merged mesh)
   const legParts: Mesh[] = [
     cyl('landing-pad', .94, .055, 8, 0, -.636, 0, GOLIATH.dark),
-    cyl('deck', .81, .05, 8, 0, -.591, 0, GOLIATH.steelMid),
+    cyl('deck-bezel', .88, .03, 12, 0, -.602, 0, GOLIATH.joint),
+    cyl('deck-ring', .84, .023, 12, 0, -.581, 0, GOLIATH.cyan),
+    cyl('deck', .81, .04, 12, 0, -.559, 0, GOLIATH.gunmetal),
+    cyl('bearing', .51, .031, 12, 0, -.534, 0, GOLIATH.joint),
     ...[-1,1].map(s => box('ankle-guard',.205,.144,.24,s*.226,-.512,.048,trim.paint,.18)),
     box('pelvis', 0.28, 0.10, 0.24, 0, -0.06, 0, GOLIATH.dark),
   ];
@@ -75,6 +78,10 @@ export function createGatlingView(
       box('toe-inner', 0.055, 0.045, 0.16, lx - sx * 0.045, -0.625, 0.14, GOLIATH.steelMid),
       box('toe-outer', 0.055, 0.045, 0.16, lx + sx * 0.045, -0.625, 0.14, GOLIATH.steelMid),
       box('ankle-red', 0.14, 0.065, 0.14, lx, -0.57, 0.02, trim.shade),
+      box('toe-cap', .175,.076,.135,lx,-.49,.187,GOLIATH.steelMid,.34),
+      box('toe-lamp', .114,.022,.026,lx,-.493,.255,GOLIATH.cyan),
+      cyl('piston', .053,.29,8,lx+sx*.068,-.402,-.049,GOLIATH.steelMid,-.58),
+      cyl('knee-pin', .084,.018,8,lx+sx*.086,-.31,-.14,GOLIATH.steelLight,0,0,Math.PI/2),
       // Lower shin angled backward to knee joint
       box('shin', 0.105, 0.30, 0.115, lx, -0.43, -0.06, GOLIATH.gunmetal, -0.58),
       box('shin-plate', 0.08, 0.22, 0.04, lx, -0.42, -0.01, GOLIATH.steelLight, -0.58),
@@ -92,7 +99,9 @@ export function createGatlingView(
   // 2. Torso cockpit pod + antennas on modules (rotates with aimPoint, 1 merged mesh)
   merge(`gatling-torso-${id}-L${level}`, [
     box('canopy',.256,.14,.34,0,.206,.052,GOLIATH.steelLight,.26),
-    box('visor',.258,.066,.108,0,.155,.233,GOLIATH.cyan,.26),
+    box('visor-rim',.289,.108,.119,0,.151,.226,GOLIATH.glass,.26),
+    box('visor',.233,.054,.039,0,.146,.285,GOLIATH.cyan,.26),
+    ...[-1,1].map(s=>box('antenna-beacon',.029,.045,.029,s*.124,.463,-.247,trim.lamp)),
     box('crest',.073,.033,.262,0,.285,.033,trim.paint,.26),
     box('torso-core', 0.36, 0.22, 0.42, 0, 0.06, -0.02, GOLIATH.gunmetal),
     box('torso-shell', 0.30, 0.09, 0.34, 0, 0.17, -0.04, GOLIATH.steelMid),
@@ -113,7 +122,10 @@ export function createGatlingView(
     armParts.push(
       box('shoulder-mount', 0.18, 0.14, 0.26, ax, 0.08, -0.02, GOLIATH.gunmetal),
       box('pauldron',.24,.16,.382,ax,.112,-.022,GOLIATH.steelLight,-.23,0,-sx*.17),
-      box('chevron',.121,.038,.106,ax+sx*.03,.263,.058,GOLIATH.dark,-.35),
+      cyl('shoulder-joint',.204,.074,12,sx*.418,.089,-.029,GOLIATH.gunmetal,0,0,Math.PI/2),
+      cyl('shoulder-bearing',.148,.081,12,sx*.423,.089,-.029,GOLIATH.steelMid,0,0,Math.PI/2),
+      cyl('shoulder-pin',.076,.09,8,sx*.426,.089,-.029,trim.paint,0,0,Math.PI/2),
+      ...[-.05,0,.05].map(z=>box('vent',.087,.024,.023,ax-sx*.024,.21+z*.24,z+.052,GOLIATH.gunmetal,-.23)),
       box('shoulder-red', 0.085, 0.15, 0.31, ax + sx * 0.076, 0.156, 0.02, trim.paint, -0.35, 0, -sx * 0.15),
       // Three cyan side sensor dots
       ...[-0.05, 0, 0.05].map(dz =>
@@ -125,10 +137,24 @@ export function createGatlingView(
   for (const x of layout.xs) {
     armParts.push(
       box('arm-panel',.18,.15,.26,x,0,.18,GOLIATH.gunmetal),
-      cyl('central-tube',.126,.38,10,x,0,.45,GOLIATH.dark,Math.PI/2),
+      cyl('central-tube',.074,.38,10,x,0,.45,GOLIATH.dark,Math.PI/2),
+      ...Array.from({length:6},(_,i)=>{
+        const a=i*Math.PI/3;
+        return cyl('rotary-barrel',.035,.32,6,x+.056*Math.cos(a),.056*Math.sin(a),.475,GOLIATH.joint,Math.PI/2);
+      }),
       cyl('silver-band',.165,.077,10,x,0,.326,GOLIATH.steelLight,Math.PI/2),
       cyl('red-rim',.17,.094,10,x,0,layout.z-.05,trim.paint,Math.PI/2),
-      cyl('dark-inset',.102,.016,10,x,0,layout.z-.006,GOLIATH.glass,Math.PI/2),
+      cyl('dark-inset',.143,.016,12,x,0,layout.z-.006,GOLIATH.glass,Math.PI/2),
+      ...Array.from({length:6},(_,i)=>{
+        const a=i*Math.PI/3;
+        return cyl('bore',.031,.012,6,x+.046*Math.cos(a),.046*Math.sin(a),layout.z+.004,GOLIATH.steelMid,Math.PI/2);
+      }),
+    );
+    if(level===4) armParts.push(
+      box('wing',.084,.295,.24,x*1.33,.34,-.088,GOLIATH.gunmetal,-.47,0,-x*.74),
+      box('wing-tip',.095,.078,.235,x*1.44,.481,-.151,trim.paint,-.47,0,-x*.74),
+      cyl('drive',.195,.108,12,x,0,.396,trim.shade,Math.PI/2),
+      cyl('drive-light',.202,.031,12,x,0,.413,trim.lamp,Math.PI/2),
     );
     if(level>=2) armParts.push(cyl('cooling-ring',.154,.052,10,x,0,.46,GOLIATH.steelMid,Math.PI/2));
   }

@@ -47,10 +47,10 @@
 | Trụ băng | pulse | 4 | 110 | Làm chậm quái mặt đất trong góc 75° |
 | Tên lửa | missile | 6 | 130 | Ưu tiên trên không, khắc chế giáp |
 | Phun lửa | flame | 10 | 100 | Thiêu đốt bầy quái và quái tái sinh |
-| Điện từ | railgun | 13 | 160 | Chọn một trong 4 hướng và một làn trái/phải khi xây. Bắn thẳng, xuyên 95% giáp |
+| Tháp điện | railgun | 13 | 160 | Đánh đồng thời tối đa 10 mục tiêu mặt đất quanh trụ, xuyên 95% giáp |
 | Laser | laser | 16 | 180 | Tăng sát thương khi giữ tia. Ưu tiên boss bay rồi đến ong thường khi chọn trên không |
 
-Pháo điện từ giữ nguyên hướng và làn qua mọi lần nâng cấp. Hai làn lệch 0,33 ô so với tâm, tính theo hướng nòng. Nhánh cấp 4 chọn tăng 30% sát thương hoặc tăng tầm 1 ô. Xem [quy tắc chọn làn](../src/sim/rail.ts).
+Tháp điện giữ ID cũ để tương thích hồ sơ. Tầm cấp 1–4 lần lượt là 2, 2,14, 2,28 và 2,28 ô. Nhánh cấp 4 chọn tăng 30% sát thương hoặc tăng tầm 1 ô.
 
 [Lịch mở](../src/data/introductions.ts) và [khắc chế](../src/sim/matchups.ts) dùng chung cho thông tin hiển thị và chiến đấu. Hệ số mạnh ×1,35 và yếu ×0,75. Gatling, tên lửa và laser bắn quái bay. Laser làm chậm ong 40% trong 30 tick, làm mới khi bắn trúng. Ong chúa chịu sát thương laser ×2 trước giáp và giảm tốc 20% trong 15 tick sau kháng. Bọ chớp chỉ nhận sát thương từ Gatling, miễn làm chậm, đóng băng và Hạt nhân.
 
@@ -61,7 +61,7 @@ Pháo điện từ giữ nguyên hướng và làn qua mọi lần nâng cấp. 
 | 3 | 13 | 390 | Trả 2,2 lần giá xây, làm tròn |
 | 4 | 18 | 540 | Miễn phí, giữ chỉ số cấp 3 và mở một lựa chọn nhánh |
 
-- [Kiểm tra lệnh](../src/sim/commands.ts) tính số suất bằng số trụ cấp 4 cộng trụ đang lên cấp 4. Bắt đầu với 3 suất và chặn vượt giới hạn hiện tại kể cả khi gửi nhiều lệnh trong cùng tick. Bán trụ giải phóng suất.
+- [Kiểm tra lệnh](../src/sim/commands.ts) tính số suất bằng số trụ cấp 4 cộng trụ đang lên cấp 4. Bắt đầu với 3 suất và chặn vượt giới hạn hiện tại kể cả khi gửi nhiều lệnh trong cùng tick. Bán trụ giải phóng suất. Thanh trên hiển thị suất trống / tổng số và tổng số suất nhận thêm từ đầu trận.
 - Trừ tiền khi nhận lệnh hợp lệ. Trong thời gian xây hoặc nâng, `state='deploying'`, trụ không chọn mục tiêu hay bắn, không nhận lệnh nâng tiếp. Giữ cấp hiện tại trong `level`, lưu cấp đang nâng ở `upgradingTo`. Thanh trên trụ dùng `deployProgress`. Đạn đã bay tiếp tục hành trình.
 - Hoàn thành nâng mới phát `TowerUpgraded`. Ở cấp 4, dấu ★ + nhắc chọn nhánh. Chọn một lần cho từng trụ. Các nhánh nằm trong [tactics](../src/sim/tactics.ts). Giá bán dùng refund của cấp đã trả tiền, kể cả khi đang nâng. Màn 05 ngoài giao tranh hoàn toàn bộ chi phí.
 - Phân biệt các quy tắc trên với cấu hình prototype và bộ test giao dịch 3 cấp.
@@ -82,9 +82,10 @@ Chỉ dùng trong giao tranh. Hạt nhân tính khoảng cách từ tâm đến 
 ## Phần thưởng trong trận
 
 - [Mô phỏng](../src/sim/simulation.ts) xét thưởng đúng một lần khi hạ mỗi quái, gồm cả quái con, quái triệu hồi và boss. Quái lọt không cho thưởng. [Bộ sinh số ngẫu nhiên](../src/sim/rewards.ts) dùng seed mới khi vào trận hoặc chơi lại, cho phép truyền seed cố định để kiểm thử.
-- Gọi `n` là số boss được xếp trước đợt cuối, tính riêng từng boss kể cả khi cùng đợt. Mỗi lần hạ một boss trong số đó, xác suất nhận thêm suất cấp 4 là `1 − 0,4^(1/n)`. Hạ hết có 60% khả năng trúng ít nhất một lần. Boss lọt làm giảm cơ hội, không phân bổ lại xác suất. Không có boss hợp lệ thì không xét thưởng suất.
+- Đợt 6 và 12 mỗi đợt cộng 1 suất cấp 4 khi hạ quái đầu tiên, hoặc khi hoàn thành đợt nếu không hạ quái. Đợt 12 bù đủ 5 suất nếu số suất khởi đầu thấp hơn mặc định. Luôn tôn trọng giới hạn trong Quản trị. Hai mốc này độc lập với thưởng ngẫu nhiên từ boss.
+- Gọi `n` là số boss được xếp trước đợt cuối, tính riêng từng boss kể cả khi cùng đợt. Mỗi lần hạ một boss trong số đó, xác suất nhận thêm suất cấp 4 là `1 − 0,4^(1/n)`. Hạ hết có 60% khả năng trúng ít nhất một lần. Boss lọt làm giảm cơ hội, không phân bổ lại xác suất. Không có boss hợp lệ thì chỉ nhận suất theo mốc.
 - Mỗi lần trúng, xác suất nhận 1 suất là 2/3 và nhận 2 suất là 1/3. Có thể trúng nhiều lần. Mỗi trận bắt đầu với 3 suất, tối đa 8. Nếu đã có 7 và trúng 2 thì chỉ cộng và báo 1. Đã đủ 8 thì không báo thêm. Các boss ở đợt cuối đều bị loại khỏi lượt xét suất.
-- Mỗi lần hạ quái có 0,02% cơ hội nhận thưởng sát thương, xét riêng với thưởng suất. Một lần trúng cộng 1% sát thương gốc cho mọi trụ thuộc một trong 7 loại được chọn ngẫu nhiên với xác suất ngang nhau, kể cả loại chưa mở. Tối đa 2 lần mỗi trận, có thể trùng loại, có thể không nhận lần nào. Hiệu lực từ phát bắn kế tiếp và lưu ngay theo hồ sơ, kể cả khi thua hoặc chơi lại. Bản thử boss không ghi hồ sơ.
+- Xác suất nhận ít nhất một mảnh sát thương trong trận là 75%. Chia đợt thành K khoảng theo số lần tối đa. Mỗi khoảng chọn ngẫu nhiên một đợt, xét ở lần hạ đầu tiên từ đợt đó với xác suất 1 − (1 − p)^(1/K). Với K = 2, mỗi nửa trận có 50% cơ hội. K = 0 tắt thưởng. Quái lọt không kích hoạt thưởng và trận kết thúc sớm có thể chưa xét đủ lượt. Một lần trúng cộng 1% sát thương gốc cho mọi trụ thuộc một trong 7 loại được chọn ngẫu nhiên với xác suất ngang nhau, kể cả loại chưa mở. Tối đa 2 lần mỗi trận, có thể trùng loại, có thể không nhận lần nào. Hiệu lực từ phát bắn kế tiếp và lưu ngay theo hồ sơ, kể cả khi thua hoặc chơi lại. Bản thử boss không ghi hồ sơ.
 - [Thông báo](../src/ui/rewards.ts) hiện ở góc trên bên phải trong 4,2 giây khi nhận thưởng. Nếu nhận cả hai phần thưởng cùng lúc thì hiển thị riêng từng phần.
 
 ## Hồ sơ và sao

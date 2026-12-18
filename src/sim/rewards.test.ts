@@ -9,17 +9,22 @@ import { stages } from './stages';
 import type { GameConfig } from './config';
 import type { RewardEvent } from './types';
 
-test('each kill rolls 0.02% for any tower, with at most two power drops in a match', () => {
-  const rolls = [0.0002, 0.000199, 0.9999, 0, 0.9999, 0, 0];
-  const rewards = createMatchRewards(battle, () => rolls.shift()!);
-  const events: RewardEvent[] = [];
-  const kill = () => rewards.onKill(false, event => events.push(event));
-  kill();
-  expect(events).toHaveLength(0);
-  kill(); kill(); kill();
-  expect(events).toEqual(Array(2).fill({ type: 'TowerPowerGained', towerType: 'laser', amount: 1 }));
-  expect(rewards.state).toEqual({ eliteLimit: 3, power: { laser: 2 } });
-  expect(createMatchRewards(battle, () => 0).state).toEqual({ eliteLimit: 3, power: {} });
+test.each(stages)('stage %i has a 75% chance of a shard per battle regardless of enemy count',stage=>{
+  const config=levels[stage];
+  const outcomes:number[]=[];
+  for(const first of [.49999,.5]) for(const second of [.49999,.5]){
+    const rolls=[.25,first,...(first<.5?[.999]:[]),.75,second,...(second<.5?[.999]:[])];
+    const rewards=createMatchRewards(config,()=>rolls.shift()!);
+    const events:RewardEvent[]=[];
+    for(let wave=1;wave<=config.waves.length;wave++){
+      for(let kill=0;kill<100;kill++) rewards.onKill(false,event=>events.push(event),wave);
+      if(wave===config.waves.length/2) expect(events).toHaveLength(first<.5?1:0);
+    }
+    expect(rolls).toHaveLength(0);
+    expect(events).toEqual(Array(events.length).fill({type:'TowerPowerGained',towerType:'laser',amount:1}));
+    outcomes.push(events.length);
+  }
+  expect(outcomes).toEqual([2,1,1,0]);
 });
 
 const battle: GameConfig = {
@@ -98,10 +103,10 @@ const bossBattle: GameConfig = {
 test('each eligible boss rolls independently, and a two-slot reward has one third of the winning range', () => {
   const config = {...bossBattle, waves: [{spawns: [boss, boss, boss]}, {spawns: [boss]}]};
   const chance = slotChancePerBoss(config.waves);
-  const rolls = [0.5, chance, 0.5, chance - 1e-6, 2 / 3 - 1e-6, 0.5, 0, 2 / 3];
+  const rolls = [0.5, chance, chance - 1e-6, 2 / 3 - 1e-6, 0, 2 / 3];
   const rewards = createMatchRewards(config, () => rolls.shift()!);
   const events: RewardEvent[] = [];
-  for (let i = 0; i < 3; i++) rewards.onKill(true, e => events.push(e));
+  for (let i = 0; i < 3; i++) rewards.onKill(true, e => events.push(e),1);
   expect(events).toEqual([
     {type: 'EliteSlotsGained', amount: 1, limit: 4},
     {type: 'EliteSlotsGained', amount: 2, limit: 6}
@@ -116,7 +121,11 @@ test('a single kill can award permanent damage and extra capacity together', () 
   sim.dispatch({type: 'StartWave', requestId: 'go'});
   sim.step();
   expect(sim.snapshot().rewards).toEqual({eliteLimit: 4, power: {gatling: 1}});
-  expect(sim.drainEvents().map(e => e.type)).toEqual(expect.arrayContaining(['TowerPowerGained', 'EliteSlotsGained']));
+  const events=sim.drainEvents();
+  const kill=events.find(e=>e.type==='EnemyDied')!;
+  const drops=events.filter(e=>e.type==='TowerPowerGained'||e.type==='EliteSlotsGained');
+  expect(drops).toHaveLength(2);
+  for(const drop of drops) expect(drop.drop).toEqual(kill.position);
 });
 
 test('neither boss in the final wave grants slots, even if the species appeared earlier', () => {
@@ -141,4 +150,35 @@ test('a mid-stage boss that escapes grants neither slots nor power', () => {
   for (let i = 0; i < 500 && sim.snapshot().phase !== 'intermission'; i++) sim.step();
   expect(sim.drainEvents().map(e => e.type)).toContain('EnemyEscaped');
   expect(sim.snapshot().rewards).toEqual({eliteLimit: 3, power: {}});
+});
+
+test.each(stages)('stage %i guarantees two slots without a single lucky roll',stage=>{
+  const rewards=createMatchRewards(levels[stage],()=>.999999);
+  const events:RewardEvent[]=[];
+  const emit=(event:RewardEvent)=>events.push(event);
+  for(let wave=1;wave<=levels[stage].waves.length;wave++){
+    rewards.onKill(true,emit,wave);
+    rewards.awardMilestone(wave,emit);
+    rewards.awardMilestone(wave,emit);
+    expect(rewards.state.eliteLimit).toBe(wave<6?3:wave<12?4:5);
+  }
+  expect(events).toEqual([{type:'EliteSlotsGained',amount:1,limit:4},{type:'EliteSlotsGained',amount:1,limit:5}]);
+});
+
+test('the first kill pays the milestone, or wave completion if all enemies escape',()=>{
+  for(const build of [true,false]){
+    const sim=createSimulation({...battle,baseDurability:100,
+      enemies:battle.enemies.map(e=>({...e,speed:build?1:1000})),
+      waves:Array.from({length:12},()=>({spawns:[{enemyType:'swarm' as const,atTick:0}]}))},1);
+    if(build) sim.dispatch({type:'BuildTower',requestId:'build',towerType:'gatling',cell:{x:1,z:2}});
+    for(let wave=1;wave<=12;wave++){
+      sim.dispatch({type:'StartWave',requestId:'w'+wave});
+      sim.step();
+      for(let tick=0;tick<20 && sim.snapshot().phase==='combat';tick++) sim.step();
+      expect(sim.snapshot().wave.completed).toBe(wave);
+      const events=sim.drainEvents();
+      expect(events.some(e=>e.type==='EliteSlotsGained')).toBe(wave===6||wave===12);
+    }
+    expect(sim.snapshot().rewards?.eliteLimit).toBe(5);
+  }
 });

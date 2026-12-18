@@ -2,11 +2,11 @@ import { defaultPriority, matchups } from './matchups';
 import type { EnemySnapshot, TowerType, Priority, VecXZ } from './types';
 
 /** Inclusive XZ range; greatest progress first, then lowest numeric entity ID. */
-export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ, range: number, tower?: TowerType, priority:Priority=defaultPriority(tower)): EnemySnapshot | null {
+export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ, range: number, tower?: TowerType, priority:Priority=defaultPriority(tower), excluded?:ReadonlySet<number>): EnemySnapshot | null {
   const progress=(e:EnemySnapshot)=>e.pathDistance/(e.routeLength??1);
   let best: EnemySnapshot | null = null;
   for (const enemy of enemies) {
-    if (enemy.buried || enemy.hp <= 0 || Math.hypot(enemy.position.x - position.x, enemy.position.z - position.z) > range) continue;
+    if (excluded?.has(enemy.id) || enemy.buried || enemy.hp <= 0 || Math.hypot(enemy.position.x - position.x, enemy.position.z - position.z) > range) continue;
     if(enemy.enemyType==='flash' && tower!=='gatling') continue;
     if(tower==='gatling' && best && (enemy.enemyType==='flash') !== (best.enemyType==='flash')){
       if(enemy.enemyType==='flash') best=enemy;
@@ -66,4 +66,16 @@ export function coneTargets(enemies: readonly EnemySnapshot[], origin: VecXZ, he
     return distance <= range && (distance === 0 ||
       (dx * heading.x + dz * heading.z) / (distance * length) >= Math.cos(halfAngle));
   });
+}
+
+export function electricTargets(first:EnemySnapshot, enemies:readonly EnemySnapshot[], origin:VecXZ, range:number, priority?:Priority){
+  const targets=[first];
+  const seen=new Set([first.id]);
+  while(targets.length<10){
+    const next=selectTarget(enemies,origin,range,'railgun',priority,seen);
+    if(!next) break;
+    targets.push(next);
+    seen.add(next.id);
+  }
+  return targets;
 }

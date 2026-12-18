@@ -1,4 +1,4 @@
-import {towerFinish} from '../view/towerFinish';
+import {studioShadow,towerFinish} from '../view/towerFinish';
 import {languagePicker,localize} from '../ui/language';
 import { Engine } from '@babylonjs/core/Engines/engine';
 import { Scene } from '@babylonjs/core/scene';
@@ -25,18 +25,24 @@ light.intensity=1.15;
 const camera=new FreeCamera('viewer',new Vector3(0,16,-20),scene);
 camera.setTarget(Vector3.Zero());
 camera.mode=Camera.ORTHOGRAPHIC_CAMERA;
-camera.orthoTop=3.5; camera.orthoBottom=-3.5;
+camera.orthoTop=4; camera.orthoBottom=-4;
 camera.orthoLeft=-7; camera.orthoRight=7;
 const surface=towerFinish(scene);
+const shadow=studioShadow(scene);
+shadow.isVisible=false;
 const rigs: ReturnType<typeof createTowerView>['root'][]=[];
-for(const [i,def] of allTowers.entries()) for(const level of [1,2,3] as const) {
+for(const [i,def] of allTowers.entries()) for(const level of [1,2,3,4] as const) {
   const scale=def.type==='tank' ? 1.18 : 1.48;
-  const position={x:2*(i-3),z:((2-level)*7/3-.49)*Math.hypot(16,20)/16};
-  const snapshot:TowerSnapshot={id:i*3+level,level,towerType:def.type,position,cell:{x:0,z:0},
+  const position={x:2*(i-3),z:((2.5-level)*2-.39)*Math.hypot(16,20)/16};
+  const snapshot:TowerSnapshot={id:i*4+level,level,towerType:def.type,position,cell:{x:0,z:0},
     footprint:def.footprint,state:'ready',deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};
   const rig=createTowerView(scene,snapshot,surface,surface);
   rig.root.scaling.scaleInPlace(scale);
   rig.update(snapshot,0);
+  const contact=shadow.clone('contact-'+snapshot.id);
+  contact.isVisible=true;
+  contact.position.set(position.x,-.012,position.z);
+  contact.scaling.setAll(def.type==='tank'?1.27:1.07);
   rigs.push(rig.root);
 }
 const draw=(angle:number)=>{

@@ -36,19 +36,40 @@ export function createMatchRewards({towers, waves, rules}: GameConfig, random: (
   const reward = rules?.rewards ?? defaultRewards;
   const slotChance = slotChancePerBoss(waves, reward.slotChance / 100);
   const state: MatchRewards = { eliteLimit: reward.initialSlots, power: {} };
-  let drops = 0;
-  function onKill(midBoss: boolean, emit: (event: RewardEvent) => void) {
-    if (drops < reward.maxPowerDrops && towers.length && random() < reward.powerChance / 100) {
-      const type = towers[Math.floor(random() * towers.length)].type;
-      state.power[type] = (state.power[type] ?? 0) + reward.powerPercent;
-      drops++;
-      emit({ type: 'TowerPowerGained', towerType: type, amount: reward.powerPercent });
+  // One opportunity per section of the battle. The probability of missing
+  // every opportunity is exactly 1 - powerChance/100, regardless of kill count.
+  const attempts=reward.maxPowerDrops;
+  const chance=attempts ? 1-(1-reward.powerChance/100)**(1/attempts) : 0;
+  function rollWave(index:number){
+    if(index>=attempts) return Infinity;
+    const start=Math.floor(index*waves.length/attempts);
+    const length=Math.floor((index+1)*waves.length/attempts)-start;
+    return 1+start+(length>1?Math.floor(random()*length):0);
+  }
+  let attempt=0;
+  let nextWave=rollWave(0);
+  // Independent of the boss lottery. The wave-end call also covers a wave with no kills.
+  let lastMilestone = 0;
+  function awardMilestone(wave:number, emit:(event:RewardEvent)=>void) {
+    if ((wave!==6 && wave!==12) || wave<=lastMilestone) return;
+    lastMilestone=wave;
+    const amount=wave===12 ? Math.max(1,5-state.eliteLimit) : 1;
+    grantEliteSlots(state,amount,emit,reward.maxSlots);
+  }
+  function onKill(midBoss: boolean, emit: (event: RewardEvent) => void, wave:number) {
+    if (wave>=nextWave && towers.length) {
+      if (random()<chance) {
+        const type = towers[Math.floor(random() * towers.length)].type;
+        state.power[type] = (state.power[type] ?? 0) + reward.powerPercent;
+        emit({ type: 'TowerPowerGained', towerType: type, amount: reward.powerPercent });
+      }
+      nextWave=rollWave(++attempt);
     }
     if (midBoss && state.eliteLimit < reward.maxSlots && random() < slotChance) {
       grantEliteSlots(state, random() < (100 - reward.doubleChance) / 100 ? reward.smallAward : reward.largeAward, emit, reward.maxSlots);
     }
   }
-  return { state, onKill };
+  return { state, onKill, awardMilestone };
 }
 
 export const eliteLimit = (snapshot: SimSnapshot) => snapshot.rewards?.eliteLimit ?? initialEliteLimit;

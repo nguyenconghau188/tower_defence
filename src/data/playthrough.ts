@@ -17,10 +17,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   const actions: Record<string, number> = {};
   const builtTypes = new Set<string>(), levels = new Set<number>();
   const send = (intent: Command extends infer C ? C extends Command ? Omit<C, 'requestId'> : never : never) => {
-    // Pick a fixed lane before building, just as the player does in the HUD.
-    const rail=intent.type==='BuildTower' && intent.towerType==='railgun'
-      ? {direction:intent.cell.z>=8?'down':'up',lane:'left'} as const : undefined;
-    const command = { ...intent, ...(rail?{rail}:{}), requestId: `${name}-${++serial}` } as Command;
+    const command = { ...intent, requestId: `${name}-${++serial}` } as Command;
     commands.push({ beforeTick: sim.snapshot().tick, command }); sim.dispatch(command);
   };
   const {width,depth} = config.grid;
@@ -85,8 +82,13 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     }else if(s.phase!=='combat'&&!s.towers.some(t=>t.state==='deploying')){
       const reserve=config.stage===1 && types.includes('missile') && (s.wave.next===5 || s.wave.next===6) && !s.towers.some(t=>t.towerType==='missile');
       const site=reserve && placement('missile').find(c=>queryBuild(config,s,'missile',c).verdict.accepted);
+      // Save early-start bonuses, then spend extra slots before Shackleton's
+      // last solo queen or the outpost finale.
+      const saveSlots=(config.stage===1 && s.wave.next!==s.wave.total ||
+        config.stage===8 && (s.wave.next??0)<32) &&
+        s.towers.filter(t=>t.level===4).length>=3;
       // At Shackleton reserve the remaining specializations for the shared road.
-      const up=s.towers.find(t=>(config.stage!==8 || t.level!==3 || t.id===s.towers[0].id || t.towerType==='missile') &&
+      const up=s.towers.find(t=>(!saveSlots || t.level!==3) && (config.stage!==8 || t.level!==3 || t.id===s.towers[0].id || t.towerType==='missile') &&
         queryUpgrade(config,s,t.id).verdict.accepted);
       if(site) send({type:'BuildTower',towerType:'missile',cell:site});
       else if(up && !reserve) send({type:'UpgradeTower',towerId:up.id});

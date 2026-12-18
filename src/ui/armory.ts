@@ -1,3 +1,4 @@
+import {createGameAudio} from './audio';
 import type {GameConfig} from '../sim/config';
 import type {TowerType,Level} from '../sim/types';
 import {matchups} from '../sim/matchups';
@@ -13,7 +14,7 @@ const advice:Record<TowerType,string>={
   missile:'Đặt sát nơi đường bay cắt đường bộ để trụ có thể bảo vệ cả hai tuyến.',
   pulse:'Đặt ở đầu khúc cua, ngay trước cụm trụ gây sát thương. Bọ chớp miễn làm chậm.',
   flame:'Đặt sát mép đường, cạnh trụ băng để đàn quái ở trong lửa lâu hơn.',
-  railgun:'Chọn hướng và làn trái hoặc phải theo nòng trước khi xây. Pháo chỉ bắn thẳng trên làn đã khóa.',
+  railgun:'Đặt sát khúc cua để đánh nhiều quái trong tầm ngắn.',
   laser:'Đặt sát đường bay. Giữ ưu tiên trên không để khóa Ong chúa trước đàn ong con.'
 };
 
@@ -48,13 +49,23 @@ export function armory(config:GameConfig,pause?:(value:boolean)=>void){
   });
   const levels=towers[0].levels.map(({level:n})=>{
     const button=document.createElement('button');
-    button.textContent='Cấp '+n;
+    button.textContent=n===4?'Siêu vũ khí':'Cấp '+n;
     button.type='button';
     button.onclick=()=>{level=n;render();};
     dialog.querySelector('.armory-levels')!.append(button);
     return button;
   });
+  let sound:ReturnType<typeof createGameAudio>|undefined;
+  function stopPreviewSound(){
+    sound?.dispose();
+    sound=undefined;
+  }
   function render(){
+    stopPreviewSound();
+    if(current.type==='railgun' && typeof WebGLRenderingContext!=='undefined'){
+      sound=createGameAudio();
+      sound.previewElectric();
+    }
     const {type,unlockWave}=current;
     const rule=matchups[type],stats=current.levels[level-1].stats;
     choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(towers[i]===current)));
@@ -69,6 +80,7 @@ export function armory(config:GameConfig,pause?:(value:boolean)=>void){
     preview?.show(current,level);
   }
   function release(){
+    stopPreviewSound();
     preview?.dispose();
     preview=undefined;
     if(resume && !disposed) pause?.(false);
@@ -89,8 +101,8 @@ export function armory(config:GameConfig,pause?:(value:boolean)=>void){
     if(typeof WebGLRenderingContext==='undefined') {hint.textContent='Không thể hiển thị 3D';return;}
     void import('../view/towerPreview').then(({towerPreview})=>{
       if(!dialog.open||disposed||preview) return;
-      preview=towerPreview(canvas);
+      preview=towerPreview(canvas,()=>sound?.previewElectric());
       preview.show(current,level);
-    }).catch(()=>{hint.textContent='Không thể hiển thị 3D';});
+    }).catch(()=>{stopPreviewSound();hint.textContent='Không thể hiển thị 3D';});
   },dispose(){disposed=true;release();}};
 }

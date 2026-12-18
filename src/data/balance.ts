@@ -32,7 +32,7 @@ r('slotChance','Cơ hội cả trận',defaultRewards.slotChance,'%',0,100);
 r('doubleChance','Tỉ lệ nhận mức lớn',defaultRewards.doubleChance,'%',0,100);
 r('smallAward','Mức nhỏ',defaultRewards.smallAward,'',1,336,true);
 r('largeAward','Mức lớn',defaultRewards.largeAward,'',1,336,true);
-r('powerChance','Cơ hội mỗi lần hạ',defaultRewards.powerChance,'%',0,100);
+r('powerChance','Cơ hội rơi mảnh mỗi trận',defaultRewards.powerChance,'%',0,100);
 r('powerPercent','Sát thương mỗi lần nhận',defaultRewards.powerPercent,'%',0.001,1000);
 r('maxPowerDrops','Số lần tối đa mỗi trận',defaultRewards.maxPowerDrops,'',0,100000,true);
 const stars = group('stars');

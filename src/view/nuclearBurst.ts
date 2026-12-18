@@ -4,8 +4,8 @@ const clamp = (x:number) => Math.max(0, Math.min(1,x));
 export const burstTicks = 78;
 
 // Use presentation ticks so pause, speed changes and replay keep the same motion.
-export function blastShift(age:number, unit:number, reduced:boolean) {
-  if (reduced || age < 0 || age >= 23) return '';
+export function blastShift(age:number, unit:number) {
+  if (age < 0 || age >= 23) return '';
   const kick = Math.min(13, unit*.28) * (1-age/23)**2;
   const x = Math.cos(age*2.21) * kick;
   const y = Math.sin(age*1.63-.8) * kick*.75;
@@ -13,12 +13,12 @@ export function blastShift(age:number, unit:number, reduced:boolean) {
 }
 
 export function drawBurst(c:CanvasRenderingContext2D, age:number, p:Point, a:Point, b:Point,
-  radius:number, reduced:boolean) {
+  radius:number) {
   const rise = 1-(1-clamp(age/47))**2;
   const heat = 1-clamp((age-10)/34);
   const fade = 1-clamp((age-29)/(burstTicks-29));
   c.save();
-  if (!reduced && age<8) {
+  if (age<8) {
     c.fillStyle='rgba(255,222,151,'+(.32*(1-age/8)**2)+')';
     c.fillRect(0,0,c.canvas.width,c.canvas.height);
   }

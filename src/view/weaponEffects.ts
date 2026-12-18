@@ -1,3 +1,4 @@
+import {electricArcs} from './electricArcs';
 import {frostSprays} from './frostSpray';
 import { createFlameJet } from './flameJet';
 import { towerScale, towerLayout } from './towerLayout';
@@ -20,11 +21,12 @@ export interface TimedEffect {
 interface ShotVisual {
   readonly twin?: Mesh;
   readonly snow?: Mesh;
+  readonly arc?: (age:number)=>void;
   readonly spray?: (age:number)=>void;
   readonly jet?: ReturnType<typeof createFlameJet>;
   readonly rounds?: {head: Mesh; flash: Mesh; start: Vector3; end: Vector3}[];
   readonly mesh: Mesh;
-  readonly kind: 'tracer' | 'muzzle' | 'pulse' | 'rail' | 'flame';
+  readonly kind: 'tracer' | 'muzzle' | 'pulse' | 'electric' | 'flame';
   readonly tick: number;
   readonly duration: number;
 }
@@ -85,7 +87,6 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   const gatlingMaterial = makeMat('fx-gatling', '#f9ffff', '#c9faff', 0.95);
   const muzzleMaterial = makeMat('fx-muzzle', '#fdba74', '#f97316', 0.9);
   const frost=frostSprays(scene);
-  const railMaterial = makeMat('fx-rail', '#cffafe', '#38bdf8', 0.95);
   const laserMaterial = makeMat('fx-laser', '#f472b6', '#ec4899', 0.92);
 
   const ownedMaterials = [
@@ -94,13 +95,13 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
     gatlingMaterial,
     muzzleMaterial,
 
-    railMaterial,
     laserMaterial,
   ];
 
   const effects = new Map<number, TimedEffect>();
   const shotEffects = new Map<number, ShotVisual>();
   const jets = new Map<number,number>();
+  const currents=new Map<number,ReturnType<typeof electricArcs>>();
   const laserBeams = new Map<number, LaserBeam>();
   const towers = new Map<number, TowerSnapshot>();
   // Reuse identical effect geometry instead of allocating/uploading a new vertex/index
@@ -111,7 +112,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
     let template = templates.get(key);
     if (!template) { template = create(); template.name = `template-${key}`; template.isVisible = false; template.isPickable = false;
       template.material = ({ gatling: gatlingMaterial, flash: muzzleMaterial, tail: blastMaterial, tank: muzzleMaterial, missile: muzzleMaterial,
-        rail: railMaterial, impact: blastMaterial, 'missile-impact': missileImpactMaterial } as Record<string, StandardMaterial>)[key];
+        impact: blastMaterial, 'missile-impact': missileImpactMaterial } as Record<string, StandardMaterial>)[key];
       templates.set(key, template); }
     const mesh = template.clone(name, null, true)!; mesh.isVisible = true; return mesh;
   };
@@ -167,13 +168,9 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
         return {mesh,snow,spray:update,kind:'pulse',tick:event.tick,duration:17};
       }
       case 'railgun': {
-        const mesh = effectMesh('rail', `fx-rail-${event.id}`, () => CreateCylinder('template', { diameter: 0.115, height: 1, tessellation: 8 }, scene));
-        mesh.material = railMaterial;
-        mesh.isPickable = false;
-        const start = tips?.(tower.id)?.[0];
-        const len = orientAlongSegment(mesh, start ?? event.from, start?.y ?? .78, event.impactPoint, .35);
-        mesh.scaling.set(1, len, 1);
-        return { mesh, kind: 'rail', tick: event.tick, duration: 8 };
+        const start=tips?.(tower.id)?.[0] ?? new Vector3(event.from.x,.99,event.from.z);
+        const arcs=electricArcs(scene,start,event.arcs??[event.impactPoint],.3);
+        return {mesh:arcs.mesh,arc:p=>{arcs.update(p*10);arcs.mesh.visibility=1-p;},kind:'electric',tick:event.tick,duration:10};
       }
       case 'flame': {
         const oldId = jets.get(tower.id);
@@ -200,13 +197,31 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   return {
     effects,
     shotEffects,
-    laserBeams,
+    laserBeams, currents,
     render(previous: SimSnapshot, current: SimSnapshot, time: number, events: readonly SimEvent[]) {
       if (disposed) return;
 
       towers.clear();
       for (const t of previous.towers) towers.set(t.id, t);
       for (const t of current.towers) towers.set(t.id, t);
+
+      const active=new Set<number>();
+      for(const tower of current.towers){
+        const ends=tower.electricEnds;
+        if(current.phase!=='combat'||tower.state!=='ready'||tower.targetId===null||!ends?.length) continue;
+        active.add(tower.id);
+        let arcs=currents.get(tower.id);
+        if(!arcs || arcs.count!==ends.length){
+          arcs?.mesh.dispose();
+          const start=tips?.(tower.id)?.[0] ?? new Vector3(tower.position.x,.99,tower.position.z);
+          arcs=electricArcs(scene,start,ends,.3);
+          currents.set(tower.id,arcs);
+        }
+        arcs.update(time,ends);
+      }
+      for(const [id,arcs] of currents){
+        if(!active.has(id)){arcs.mesh.dispose();currents.delete(id);}
+      }
 
       // Area casts already have their own directional effects.
       const areaCasts = new Set<number>();
@@ -320,6 +335,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
             }
             continue;
           }
+          if (fx.arc) {fx.arc(p);continue;}
           if (fx.spray) {
             fx.spray(p);
             continue;
@@ -345,6 +361,8 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
       frost.dispose();
       for (const beam of laserBeams.values()) beam.mesh.dispose();
       laserBeams.clear();
+      for(const arcs of currents.values()) arcs.mesh.dispose();
+      currents.clear();
       towers.clear();
       for (const mesh of templates.values()) mesh.dispose();
       templates.clear();

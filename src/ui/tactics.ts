@@ -29,9 +29,7 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
     priority.append(option);
   }
   const total=node('span','damage-total');
-  const lockedLane=node('span','locked-lane');
-  const arrows={up:'↑',right:'→',down:'↓',left:'←'};
-  row.append(total,priority,lockedLane);
+  row.append(total,priority);
   const delta=node('div','upgrade-delta');
   const choices=node('div','branch-options');
   const pick=node('div','branch-title','Chọn một nhánh miễn phí · Không thể đổi');
@@ -74,9 +72,6 @@ export function tacticalTools(config:GameConfig,controls:GameControls){
       const levels=config.towers.find(t=>t.type===type)?.levels;
       const base=levels?.[tower.level-1]?.stats, next=tower.level===3?undefined:levels?.[tower.level]?.stats;
       label(total,'Tổng ST '+Math.round(tower.damageDealt??0).toLocaleString('vi-VN'));
-      priority.hidden=type==='railgun';
-      lockedLane.hidden=!tower.rail;
-      if(tower.rail) label(lockedLane,arrows[tower.rail.direction]+' · '+(tower.rail.lane==='left'?'Làn trái':'Làn phải'));
       priority.disabled=locked;
       priority.options[3].hidden=!matchups[type].air;
       const order=tower.priority??defaultPriority(type);

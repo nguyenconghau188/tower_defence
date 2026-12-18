@@ -101,18 +101,18 @@ export function openBalance(parent: HTMLElement, profile: Profile, onSaved: () =
   }
   function content() {
     switch (section) {
-      case 'rewards': return card('Suất nâng cấp 4','rewards',
-        'Tỉ lệ cả trận áp dụng khi hạ hết boss trước đợt cuối. Mỗi lần trúng nhận mức nhỏ hoặc mức lớn.',0,6)
+      case 'rewards': return card('Suất Siêu vũ khí','rewards',
+        'Đợt 6 và 12 mỗi đợt thêm 1 suất, tối đa theo giới hạn. Tỉ lệ cả trận áp dụng khi hạ hết boss trước đợt cuối. Mỗi lần trúng nhận mức nhỏ hoặc mức lớn.',0,6)
         + card('Tăng sát thương vĩnh viễn','rewards',
-          'Mỗi lần hạ quái có thể tăng sát thương cho một loại tháp ngẫu nhiên. Có trận không nhận được lần nào.',6);
+          'Tỉ lệ nhận ít nhất một mảnh trong cả trận. Mỗi mảnh tăng sát thương vĩnh viễn cho một loại trụ ngẫu nhiên.',6);
       case 'stars': return card('Điểm nâng cấp','stars','Điểm và sát thương đã nhận được giữ nguyên.',0,2)
         + card('Sao chiến thắng','stars','Thắng trận nhận ít nhất 1 sao. Các ngưỡng tính theo độ bền còn lại.',2);
       case 'towers': return `<div class="bal-pickers"><select data-select="tower" aria-label="Chọn trụ">
         ${towerTypes.map(t => option(t,getTowerName(t),tower===t)).join('')}</select>
-        <select data-select="level" aria-label="Cấp trụ">${[1,2,3,4].map(l => option(l,'Cấp '+l,level===l)).join('')}</select></div>`
+        <select data-select="level" aria-label="Cấp trụ">${[1,2,3,4].map(l => option(l,l===4?'Siêu vũ khí':'Cấp '+l,level===l)).join('')}</select></div>`
         + card('Mở khóa','towers.'+tower)
-        + card('Chỉ số gốc · Cấp '+level,'towers.'+tower+'.levels.'+level,
-          '30 tick = 1 giây.' + (level === 4 ? ' Cấp 4 miễn phí. Các chỉ số chiến đấu kế thừa cấp 3 cho tới khi chỉnh riêng.' : ''));
+        + card('Chỉ số gốc · '+(level===4?'Siêu vũ khí':'Cấp '+level),'towers.'+tower+'.levels.'+level,
+          '30 tick = 1 giây.' + (level === 4 ? ' Siêu vũ khí miễn phí. Các chỉ số chiến đấu kế thừa cấp 3 cho tới khi chỉnh riêng.' : ''));
       case 'enemies': return `<select data-select="enemy" aria-label="Quái thường">
         ${enemyTypes.map(e => option(e,getEnemyName(e),enemy===e)).join('')}
         ${option('mother','Bọ mẹ · Màn 4',enemy==='mother')}</select>`
@@ -181,7 +181,7 @@ export function openBalance(parent: HTMLElement, profile: Profile, onSaved: () =
       ${sample ? '<h3>Mẫu theo hệ số đang chọn</h3><dl class="bal-units">'+sample+'</dl>' : ''}
       <h3>Đợt ${wave} · ${selected.spawns.length} lượt xuất hiện</h3>
       <dl class="bal-units">${bossRows}${unitRows}</dl>
-      ${final ? '<p>Boss đợt cuối không rơi suất cấp 4.</p>' : ''}`;
+      ${final ? '<p>Boss đợt cuối không rơi suất Siêu vũ khí.</p>' : ''}`;
   }
   function message(text: string, error = false) {
     status.textContent = text;

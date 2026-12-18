@@ -46,7 +46,7 @@ export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankSt
   if(w?.kind==='pulse' && a) return {...stats,weapon:{...w,slow:{...w.slow,factor:Math.max(.1,w.slow.factor-.162)}}};
   if(w?.kind==='laser' && a) return {...stats,weapon:{...w,rampTicks:Math.ceil(w.rampTicks/2)}};
   if(w?.kind==='cone') return {...stats,weapon:a?{...w,burn:{...w.burn,damage:w.burn.damage*2}}:{...w,halfAngle:w.halfAngle+.42}};
-  if(w?.kind==='line' && !a) return {...stats,range:stats.range+1};
+  if(w?.kind==='electric' && !a) return {...stats,range:stats.range+1};
   return a?{...stats,damage:Math.round(stats.damage*130)/100}:{...stats,range:stats.range+(type==='laser'?laserReach:reachBonus)};
 }
 export const earlyReward=(ticks:number)=>Math.ceil(Math.max(0,300-ticks)/30)*2;

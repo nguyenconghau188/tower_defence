@@ -4,16 +4,16 @@
 <title>Tiền đồn khai khoáng · Kho tháp</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091422;color:white;font:14px system-ui}
-main{width:min(96vw,max(640px,calc(182vh - 271px)));margin:auto;padding-top:3vh}
+main{width:min(96vw,max(640px,calc(159vh - 240px)));margin:auto;padding-top:3vh}
 header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:clamp(16px,2vw,30px);margin:0}small{letter-spacing:.16em;color:#63f5cb}
 button,a,select{background:#172d42;border:1px solid #33506b;padding:9px 14px;border-radius:7px;color:white;font:inherit;text-decoration:none;cursor:pointer}
 button:hover,a:hover{border-color:#61ebd6}
 section{position:relative;background:radial-gradient(ellipse,#1a3549,transparent),#102030;border:1px solid #34475d;border-radius:16px;overflow:hidden}
-canvas{display:block;width:100%;aspect-ratio:2;touch-action:none;cursor:grab}
+canvas{display:block;width:100%;aspect-ratio:7/4;touch-action:none;cursor:grab}
 nav{margin:3vh 0 1vh;text-align:center;gap:0;font-size:clamp(10px,1.3vw,18px)}
 nav b{width:14.2857%}
-article{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,1fr);pointer-events:none}
+article{position:absolute;inset:0;display:grid;grid-template-rows:repeat(4,1fr);pointer-events:none}
 article span{border-top:1px solid #ffffff13;padding:1%;color:#8bb5c8;font-weight:700;font-size:12px}
 footer{margin-top:14px;color:#aec2d5}
 header{flex-wrap:wrap}header div{margin-right:auto}
@@ -21,8 +21,8 @@ header{flex-wrap:wrap}header div{margin-right:auto}
 </style>
 <main>
 <header><div><small>TIỀN ĐỒN KHAI KHOÁNG</small><h1>Kho tháp phòng thủ</h1></div><a href="/">Vào trận</a></header>
-<nav><b>Gatling</b><b>Xe tăng</b><b>Tên lửa</b><b>Trụ băng</b><b>Pháo điện từ</b><b>Phun lửa</b><b>Laser</b></nav>
-<section><canvas aria-label="Mô hình 3D của các tháp phòng thủ"></canvas><article><span>CẤP 1</span><span>CẤP 2</span><span>CẤP 3</span></article></section>
+<nav><b>Gatling</b><b>Xe tăng</b><b>Tên lửa</b><b>Trụ băng</b><b>Tháp điện</b><b>Phun lửa</b><b>Laser</b></nav>
+<section><canvas aria-label="Mô hình 3D của các tháp phòng thủ"></canvas><article><span>CẤP 1</span><span>CẤP 2</span><span>CẤP 3</span><span>SIÊU VŨ KHÍ</span></article></section>
 <footer>Kéo ngang để xoay · Kích thước hiển thị đã được điều chỉnh để dễ so sánh<button>Góc mặc định</button></footer>
 </main>
 <script type="module" src="./towers.ts"></script>

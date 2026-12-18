@@ -27,8 +27,8 @@ Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ m
 - **Quản trị** mở từ hồ sơ đang chọn. Chỉnh thưởng, sao, tháp, quái, boss và tăng trưởng theo màn và đợt, xem trước và nhập hoặc xuất JSON. Các con số chiến dịch trong tài liệu là mặc định. Xem [quy tắc theo hồ sơ](implementation-contracts.md#cấu-hình-theo-hồ-sơ).
 - Chọn hoặc tạo hồ sơ → PLAY → thanh tải khoảng 2 giây → intro → xây dựng → chiến đấu → kết quả. Màn sau mở khi thắng màn trước. Chơi lại để kiếm thêm sao.
 - Mặc định VN, hỗ trợ EN. Góc trên trái có menu màn. Khung xây, đợt và nâng trụ cùng bên trái. Điều khiển trận và ba kỹ năng ở dưới. Chọn trụ hiện vòng xanh và tầm bắn.
-- Cấp 1–4 mất lần lượt 3, 8, 13, 18 giây. Hiển thị % trên trụ. Cấp 4 miễn phí, khởi đầu 3 suất mỗi trận. Nếu hạ hết boss trước đợt cuối, có 60% cơ hội nhận thêm suất ít nhất một lần. Mỗi lần thêm 1–2 suất, tối đa 8. Nâng xong mới chọn nhánh.
-- Mỗi lần hạ quái có 0,02% cơ hội nhận vĩnh viễn +1% sát thương gốc cho một loại trụ ngẫu nhiên, tối đa 2 lần mỗi trận. Có trận không rơi. Chỉ hiện thông báo kèm biểu tượng khi nhận thưởng.
+- Cấp 1–4 mất lần lượt 3, 8, 13, 18 giây. Hiển thị % trên trụ. Siêu vũ khí (cấp 4) miễn phí, khởi đầu 3 suất mỗi trận. Đợt 6 và 12 mỗi đợt thêm 1 suất, đảm bảo ít nhất 5 suất. Nếu hạ hết boss trước đợt cuối, có 60% cơ hội nhận thêm suất ít nhất một lần. Mỗi lần thêm 1–2 suất, tối đa 8. Nâng xong mới chọn nhánh.
+- Mỗi trận có 75% cơ hội nhận ít nhất một mảnh +1% sát thương gốc vĩnh viễn cho loại trụ ngẫu nhiên, tối đa 2 mảnh. Thanh trên luôn hiển thị số suất Siêu vũ khí còn lại, tổng suất và số suất nhặt thêm.
 - Mỗi điểm vĩnh viễn cộng 5% sát thương gốc. Boss đợt cuối và Ong chúa ở mọi đợt giảm 20% giáp so với bảng gốc. Ong chúa ở đợt cuối chỉ giảm một lần. Boss đợt cuối giảm 30% tốc độ.
 - Đóng băng, Cường hóa và Hạt nhân có thời gian hồi riêng. Hạt nhân chọn tâm, bán kính 3 ô. Chi tiết ở [quy tắc kỹ thuật](implementation-contracts.md).
 

@@ -45,6 +45,12 @@ export function createTankView(
       tracks.plate(x+side*.182,y-.052,z,.055,.124,.116,steel,tilt,.88);
     }
     tracks.plate(x-side*.106,.405,-.01,.141,.082,1.13,silver,0,.78);
+    // Three overlapping skirts expose the road wheels below the armoured belt.
+    for(const z of [-.433,0,.433]){
+      tracks.plate(side*.814,.26,z,.065,.22,.406,steel,0,.78);
+      tracks.plate(side*.851,.266,z,.022,.132,.335,graphite);
+      tracks.plate(side*.864,.267,z,.013,.055,.241,z===0?red:silver);
+    }
     tracks.plate(x-side*.106,.453,-.01,.077,.02,.93,red);
   }
   tracks.mount('track-'+id,root,surface);
@@ -57,7 +63,9 @@ export function createTankView(
   deck.plate(0,.109,.55,.68,.071,.28,steel,.22,.91);
   deck.plate(0,.146,.571,.12,.036,.274,red,.22);
   for(const side of [-1,1]){
-    deck.plate(side*.36,.083,.627,.162,.07,.108,sensor,.2);
+    deck.plate(side*.344,.112,.624,.193,.107,.127,graphite,.2);
+    deck.plate(side*.344,.136,.691,.139,.059,.037,sensor,.2);
+    for(const x of [.139,.201,.263]) deck.plate(side*x,.16,.546,.032,.035,.173,graphite,.22);
     deck.plate(side*.31,.08,-.61,.199,.062,.17,graphite);
     deck.plate(side*.31,.116,-.677,.15,.035,.047,red);
   }
@@ -78,6 +86,15 @@ export function createTankView(
   cap.plate(.183,.527,.026,.128,.052,.202,graphite);
   cap.plate(.183,.554,.079,.091,.026,.065,sensor);
   cap.plate(0,.312,.312,level>=3 ? .597 : .404,.246,.254,graphite);
+  for(const side of [-1,1]){
+    for(const z of [-.33,-.25,-.17]) cap.plate(side*.31,.482,z,.106,.032,.043,graphite);
+    if(level===4){
+      cap.plate(side*.452,.478,-.234,.154,.213,.52,graphite,-.32,.8);
+      cap.plate(side*.452,.582,-.271,.13,.068,.424,red,-.32);
+      for(const y of [.48,.55]) cap.drum(side*.45,y,-.016,.086,.14,steel,Math.PI/2-.32);
+      cap.plate(side*.451,.638,-.32,.075,.037,.135,sensor,-.32);
+    }
+  }
   cap.mount('turret-cap-'+id,turret,surface);
 
   const elevation = new TransformNode('elevation-'+id,scene);
@@ -90,6 +107,8 @@ export function createTankView(
     tubes.drum(x,0,-.052,.211,.05,red,Math.PI/2);
     tubes.drum(x,0,.182,.215,.167,graphite,Math.PI/2);
     tubes.drum(x,0,.226,.221,.055,red,Math.PI/2);
+    tubes.drum(x,0,.097,.187,.047,silver,Math.PI/2);
+    tubes.drum(x,0,.259,.204,.018,steel,Math.PI/2);
     tubes.drum(x,0,.268,.156,.032,rubber,Math.PI/2);
   }
   const barrel = tubes.mount('barrel-'+id,elevation,surface);

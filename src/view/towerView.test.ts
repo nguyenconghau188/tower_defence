@@ -14,6 +14,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
   const engine = new NullEngine(), scene = new Scene(engine);
   const armor = new StandardMaterial('armor', scene), dark = new StandardMaterial('dark', scene);
   const counts: number[] = [];
+  const vertices: number[] = [];
   for (const level of [1, 2, 3, 4] as const) {
     const tower: TowerSnapshot = { id: 1, towerType: definition.type, level, cell: { x: 1, z: 1 },
       position: { x: 2, z: 2 }, footprint: definition.footprint, state: 'ready', deployProgress: 1,
@@ -25,7 +26,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
     if (definition.type !== 'tank' && definition.type !== 'gatling') {
       const foot = scene.getMeshByName('foundation-1')!;
       expect(foot.parent).toBe(rig.root);
-      expect(rig.turret.rotation.y).toBeCloseTo(Math.PI / 2);
+      expect(rig.turret.rotation.y).toBeCloseTo(definition.type==='railgun'?0:Math.PI / 2);
       expect(scene.meshes).toHaveLength(1 + Math.min(3,level));
       for (const mesh of scene.meshes) {
         expect(mesh.getVerticesData('color')?.length).toBe(mesh.getTotalVertices() * 4);
@@ -45,6 +46,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
     expect(paints.has(towerTrim(level).paint)).toBe(true);
     expect(paints.has(towerTrim(level===4?3:4).paint)).toBe(false);
     counts.push(scene.meshes.length);
+    vertices.push(scene.meshes.reduce((sum,m)=>sum+m.getTotalVertices(),0));
     if (definition.type === 'tank') {
       expect(rig.supports).toHaveLength(4);
       expect(rig.barrel.position.z).toBeLessThan(.48);
@@ -59,6 +61,7 @@ for (const definition of allTowers) it(`${definition.type}: all levels have dist
   expect(counts[1]).toBeGreaterThan(counts[0]);
   expect(counts[2]).toBeGreaterThan(counts[1]);
   expect(counts[3]).toBe(counts[2]);
+  expect(vertices[3]).toBeGreaterThan(vertices[2]);
   armor.dispose(); dark.dispose(); scene.dispose(); engine.dispose();
 });
 

@@ -20,7 +20,6 @@ export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<t
   const c=layer.getContext('2d');
   if(!c) return;
   canvas.after(layer);
-  const motion=canvas.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
   let shift='';
   function shake(next:string){
     if(next===shift) return;
@@ -74,9 +73,8 @@ export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<t
     };
     const elapsed=(k:keyof typeof abilities)=>time-(s.abilities?.[k]??0)+abilities[k].recharge;
     const age=elapsed('nuclear');
-    const reduced=motion?.matches??false;
     const strike=age>=0 && age<burstTicks?s.strikeCenter:undefined;
-    shake(strike?blastShift(age,unit,reduced):'');
+    shake(strike?blastShift(age,unit):'');
     const center=aim??strike;
     if(center){
       const p=project(center.x,center.z,.12);
@@ -90,7 +88,7 @@ export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<t
         circle(0,0,1,'#ff532c42');ctx.stroke();
         ctx.beginPath();ctx.moveTo(-.15,0);ctx.lineTo(.15,0);ctx.moveTo(0,-.15);ctx.lineTo(0,.15);ctx.stroke();
         ctx.restore();
-      }else drawBurst(ctx,age,p,a,b,unit*reach,reduced);
+      }else drawBurst(ctx,age,p,a,b,unit*reach);
     }
     const frozen=elapsed('freeze')<abilities.freeze.duration;
     const boosted=elapsed('surge')<abilities.surge.duration;

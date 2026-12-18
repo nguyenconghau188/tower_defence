@@ -40,6 +40,8 @@ export function readBalanceDocument(profileId: string, input: unknown): Balance 
     for (const [key, child] of Object.entries(node)) {
       const path = parent + key;
       if (key.includes('.')) throw new Error(invalid);
+      // Retire only the former lane weapon's fields, preserving all other profile overrides.
+      if (/^towers\.railgun\.levels\.[1-4]\.(width|pierceLimit)$/.test(path) && typeof child==='number') continue;
       if (fields.has(path) && typeof child === 'number') values[path] = child;
       else if (branches.has(path) && isObject(child)) collect(child, path + '.');
       else throw new Error(invalid);

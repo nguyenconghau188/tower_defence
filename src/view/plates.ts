@@ -57,7 +57,7 @@ export class Plates {
       const a=Math.PI*2*i/n;
       return [Math.cos(a)*d/2,Math.sin(a)*d/2];
     });
-    this.solid(x,y,z,h,shape,hex,tilt,taper,0,sideways);
+    this.solid(x,y,z,h,shape,hex,tilt,taper,n>=8?Math.min(h*.18,d*.055):0,sideways);
   }
 
   wheel(x:number,y:number,z:number,diameter:number,width:number,hex:string){

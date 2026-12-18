@@ -29,8 +29,8 @@ const roster = [
   ...coreTowers,
   { type: 'railgun', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 160, refund: 112, stats: {
-      damage: 90, range: 4.41, cooldownTicks: 60, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
-      armorPierce: .95, weapon: { kind: 'line', width: .6, pierceLimit: 5 },
+      damage: 90, range: 2, cooldownTicks: 60, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
+      armorPierce: .95, weapon: { kind: 'electric' },
     } }] },
   { type: 'flame', footprint: { width: 1, depth: 1 }, unlockWave: 1,
     levels: [{ level: 1, cost: 100, refund: 70, stats: {
@@ -49,12 +49,10 @@ const roster = [
  * Each upgrade adds 0.14 tiles for railgun and laser, 0.2 otherwise. */
 function upgradeStats(stats: TankStats, level: 2 | 3): TankStats {
   const step = level - 1;
-  const rangeGain = stats.weapon?.kind === 'line' || stats.weapon?.kind === 'laser' ? .14 : .2;
+  const rangeGain = stats.weapon?.kind === 'electric' || stats.weapon?.kind === 'laser' ? .14 : .2;
   let weapon: WeaponSpec | undefined = stats.weapon;
   if (weapon?.kind === 'pulse') weapon = { ...weapon, slow: {
     factor: weapon.slow.factor - .072 * step, durationTicks: weapon.slow.durationTicks + 10 * step } };
-  if (weapon?.kind === 'line') weapon = { ...weapon, width: weapon.width + .15 * step,
-    pierceLimit: (weapon.pierceLimit ?? 5) + 2 * step };
   if (weapon?.kind === 'cone') weapon = { ...weapon, halfAngle: weapon.halfAngle + .08 * step,
     burn: { ...weapon.burn, damage: weapon.burn.damage + 3 * step, durationTicks: weapon.burn.durationTicks + 15 * step } };
   if (weapon?.kind === 'laser') weapon = { ...weapon, rampTicks: weapon.rampTicks - 10 * step,

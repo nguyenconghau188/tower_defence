@@ -1,3 +1,4 @@
+import {electricArcs} from './electricArcs';
 import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial';
 import {Color3} from '@babylonjs/core/Maths/math.color';
 import {CreateCylinder} from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
@@ -38,10 +39,15 @@ export function previewFire(scene:Scene,rig:ReturnType<typeof createTowerView>,t
   const jet=type==='flame'?createFlameJet(scene,tower.id):undefined;
   if(jet) jet.mesh.parent=root;
 
-  const laser=type==='laser',rail=type==='railgun',rocket=type==='missile',tank=type==='tank';
+  const arcs=type==='railgun'?electricArcs(scene,tips[0],Array.from({length:10},(_,i)=>{
+    const angle=i*Math.PI/5;
+    return {x:.82*Math.sin(angle),z:.82*Math.cos(angle)};
+  }),baseY+.06,true):undefined;
+  if(arcs) arcs.mesh.parent=root;
+  const laser=type==='laser',rocket=type==='missile',tank=type==='tank';
   const period=rocket?2100:tank?1850:1600;
-  const accent=laser?'#ff429f':rail?'#39deff':'#ff9a32';
-  const shots=spray||jet?[]:tips.map((tip,i)=>{
+  const accent=laser?'#ff429f':'#ff9a32';
+  const shots=spray||jet||arcs?[]:tips.map((tip,i)=>{
     const socket=new TransformNode('preview-muzzle-'+i,scene);
     socket.parent=root;
     socket.position.copyFrom(tip);
@@ -51,7 +57,7 @@ export function previewFire(scene:Scene,rig:ReturnType<typeof createTowerView>,t
     const core=tank?CreateSphere('preview-core',{diameter:1,segments:8},scene):CreateCylinder('preview-core',{diameter:1,height:1,tessellation:12},scene);
     core.rotation.x=Math.PI/2;
     core.parent=socket;
-    core.material=light(laser?'#fff1fd':rail?'#e4ffff':'#fff5b9');
+    core.material=light(laser?'#fff1fd':'#fff5b9');
     const layers=[core,...[.32,.16,.075].map(alpha=>{
       const halo=core.clone('preview-halo',socket);
       halo.material=light(accent,alpha);
@@ -64,15 +70,14 @@ export function previewFire(scene:Scene,rig:ReturnType<typeof createTowerView>,t
     }
     return (age:number,origin:typeof tip)=>{
       socket.position.copyFrom(origin);
-      const beam=laser||rail;
-      const progress=Math.min(1,age/(laser?1050:rail?410:rocket?820:tank?380:155));
+      const beam=laser;
+      const progress=Math.min(1,age/(laser?1050:rocket?820:tank?380:155));
       const fade=Math.min(1,(1-progress)*5);
-      const charge=rail && age>period-440?(age-period+440)/440:0;
-      const power=laser ? .88+.12*Math.cos(age*.04):Math.max(0,1-progress*(rail?1:2.6));
-      flash.visibility=Math.max(charge*.82,power*fade);
+      const power=laser ? .88+.12*Math.cos(age*.04):Math.max(0,1-progress*2.6);
+      flash.visibility=power*fade;
       flash.scaling.setAll(.08+(tank ? .19:.095)*flash.visibility);
       const length=beam ? .83*Math.min(1,progress*12) : tank ? .15 : .17;
-      const width=rail ? .042*power : laser ? .025 : tank ? .062 : .023;
+      const width=laser ? .025 : tank ? .062 : .023;
       const distance=beam?0:progress*.83;
       const height=rocket ? .58*distance-.19*distance*distance:0;
       if(missile){
@@ -89,14 +94,15 @@ export function previewFire(scene:Scene,rig:ReturnType<typeof createTowerView>,t
           part.position.set(0,height/2,distance/2);
           part.scaling.y=distance;
         }
-        part.visibility=fade*(rail?power:1);
+        part.visibility=fade;
       }
     };
   });
-  function update(elapsed:number,still:boolean){
-    const cycle=still?(rail||tank?160:480):elapsed%period;
-    const age=type==='gatling'?(still?65:cycle<940?cycle%185:cycle):cycle;
-    if(spray){spray.update(still ? .48:Math.min(1,cycle/1150));return;}
+  function update(elapsed:number){
+    const cycle=elapsed%period;
+    const age=type==='gatling' && cycle<940?cycle%185:cycle;
+    if(arcs){arcs.update(elapsed*.03);return;}
+    if(spray){spray.update(Math.min(1,cycle/1150));return;}
     if(jet){
       jet.mesh.isVisible=cycle<1080;
       if(jet.mesh.isVisible) jet.update(tower,tips[0],1.27,cycle*.03,Math.min(cycle,1080-cycle)*.03);

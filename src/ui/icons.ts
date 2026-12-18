@@ -7,7 +7,7 @@ export const symbols = {
   pulse: ['#93efff','M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 17L21 7M3 10l4-1-1-4M21 14l-4 1 1 4M3 14l4 1-1 4M21 10l-4-1 1-4'],
   missile: ['#ff917e','M8 12Q13 3 21 3q0 8-9 13zM9 10H5l-3 4 6-1m6 2v4l-4 3 1-6M7 17l-4 4M15 8l1 1'],
   flame: ['#ffab65','M12 22C2 21 3 12 7 9l1 4Q13 8 10 2q7 3 6 11l3-4q5 11-7 13zM11 21l2-5 1 5'],
-  railgun: ['#86bfff','M3 16l13-13m-8 18L21 8M7 17L21 3M3 21l2-2'],
+  railgun: ['#86bfff','M14 2L4 14h7l-1 8 10-13h-7z'],
   laser: ['#ff86d6','M4 20L19 5M7 12l5 5M3 16l5 5M18 2v6m-3-3h6M5 6h4M7 4v4'],
 };
 

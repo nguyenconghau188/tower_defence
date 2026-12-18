@@ -17,6 +17,7 @@ export interface BurnSpec { readonly damage: number; readonly durationTicks: num
 export type WeaponSpec =
   | Readonly<{ kind: 'shell' | 'homing' | 'direct' }>
   | Readonly<{ kind: 'pulse'; slow: SlowSpec }>
+  | Readonly<{ kind: 'electric' }>
   | Readonly<{ kind: 'line'; width: number; pierceLimit?: number }>
   | Readonly<{ kind: 'cone'; halfAngle: number; burn: BurnSpec }>
   | Readonly<{ kind: 'laser'; rampTicks: number; maxMultiplier: number }>;
@@ -189,6 +190,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
             number(s.durationTicks, `${p}.slow.durationTicks`, 1, true);
             break;
           }
+          case 'electric': break;
           case 'line':
             number(w.width, `${p}.width`, 0);
             if (w.pierceLimit !== undefined) number(w.pierceLimit, `${p}.pierceLimit`, 1, true);

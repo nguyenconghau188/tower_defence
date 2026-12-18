@@ -1,4 +1,3 @@
-import {defaultRail,type RailSetting} from '../sim/rail';
 import {campaignWaveCount,stages,type Stage} from '../sim/stages';
 import {armory} from './armory';
 import type {Progress} from '../app/progress';
@@ -21,8 +20,8 @@ import {
 } from '../data/introductions';
 import { prototypeConfig } from '../data/prototype';
 import { eliteCount, querySell, queryUpgrade } from '../sim/commands';
-import { eliteLimit, matchStats } from '../sim/rewards';
-import { rewardNotices } from './rewards';
+import { initialEliteLimit, eliteLimit, matchStats } from '../sim/rewards';
+import { rewardNotices, slotIcon } from './rewards';
 import type { GameConfig } from '../sim/config';
 import type { CommandResult, EntityId, SimEvent, TowerSnapshot, TowerType } from '../sim/types';
 import type { GameControls, GameReadModel, GameUpdate } from '../app/game';
@@ -146,7 +145,16 @@ export function mountHud(
   const phaseBadge = document.createElement('span');
   phaseBadge.className = 'hud-phase-badge';
 
-  statsGroup.append(moneyStat, durabilityStat, waveStat, phaseBadge);
+  statsGroup.append(moneyStat, durabilityStat);
+  const slots=document.createElement('div');
+  slots.className='elite-slots';
+  slots.title='Suất Siêu vũ khí còn lại / tổng số. Nhặt thêm ở đợt 6, đợt 12 và khi hạ boss.';
+  slots.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${slotIcon[1]}"/></svg>
+    <div><span>Siêu vũ khí </span><b></b></div><small><span>Nhặt thêm </span><strong></strong></small>`;
+  const remaining=slots.querySelector('b')!;
+  const gained=slots.querySelector('strong')!;
+  if(config.stage) statsGroup.append(slots);
+  statsGroup.append(waveStat, phaseBadge);
 
   const controlsGroup = document.createElement('div');
   controlsGroup.className = 'hud-controls-group hud-panel';
@@ -472,22 +480,7 @@ export function mountHud(
   tankStatsSummary.className = 'hud-stats-note';
   tankStatsSummary.textContent = UI_TEXTS.tankStatsSummary;
 
-  const railPicker=document.createElement('div');
-  railPicker.className='rail-picker';
-  railPicker.innerHTML=`<strong>Pháo mới · Khóa hướng và làn khi xây</strong>
-    <div><span>Hướng</span><button data-direction="up" aria-label="Lên">↑</button><button data-direction="right" aria-label="Phải">→</button><button data-direction="down" aria-label="Xuống">↓</button><button data-direction="left" aria-label="Trái">←</button></div>
-    <div><span>Theo nòng</span><button data-lane="left">Làn trái</button><button data-lane="right">Làn phải</button></div>`;
-  const railButtons=railPicker.querySelectorAll('button');
-  for(const button of railButtons){
-    button.type='button';
-    button.className='hud-btn';
-    button.onclick=()=>{
-      const setting=currentState.rail??defaultRail;
-      const {direction,lane}=button.dataset as Partial<RailSetting>;
-      controls.setRail?.({direction:direction??setting.direction,lane:lane??setting.lane});
-    };
-  }
-  buildPanel.append(buildTitle, buildRow,railPicker);
+  buildPanel.append(buildTitle, buildRow);
   const buildInfo = document.createElement('details');
   buildInfo.className = 'build-info';
   const infoTitle = document.createElement('summary');
@@ -704,10 +697,10 @@ export function mountHud(
     for(const tip of [
       config.stage===5?'Đổi hang ở đợt 12 và 23. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
       'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
-      r ? `Suất cấp 4 ban đầu · ${r.initialSlots}/${r.maxSlots}. Hạ hết boss trước đợt cuối · ${r.slotChance}% cơ hội nhận thêm ${r.smallAward}–${r.largeAward} suất mỗi lần trúng.` :
-      'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất cấp 4 miễn phí. Hạ hết boss trước đợt cuối có 60% cơ hội nhận thêm suất trong trận. Mỗi lần thêm 1–2 suất, tối đa 8. Nâng xong chọn một nhánh.',
-      r ? `Cơ hội mỗi lần hạ · ${r.powerChance}% · Sát thương vĩnh viễn +${r.powerPercent}% · Số lần tối đa mỗi trận · ${r.maxPowerDrops}.` :
-      'Mỗi lần hạ quái có 0,02% cơ hội tăng vĩnh viễn 1% sát thương cho một loại trụ ngẫu nhiên, tối đa 2 lần mỗi trận.',
+      r ? `Suất Siêu vũ khí ban đầu · ${r.initialSlots}/${r.maxSlots}. Đợt 6 và 12 mỗi đợt thêm 1 suất, tối đa theo giới hạn. Hạ hết boss trước đợt cuối · ${r.slotChance}% cơ hội nhận thêm ${r.smallAward}–${r.largeAward} suất mỗi lần trúng.` :
+      'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất Siêu vũ khí miễn phí. Đợt 6 và 12 mỗi đợt thêm 1 suất, đảm bảo ít nhất 5 suất. Boss trước đợt cuối có thể rơi thêm 1–2 suất, tối đa 8. Nâng xong chọn một nhánh.',
+      r ? `Cơ hội rơi mảnh mỗi trận · ${r.powerChance}% · Sát thương vĩnh viễn +${r.powerPercent}% · Số lần tối đa mỗi trận · ${r.maxPowerDrops}.` :
+      'Mỗi trận có 75% cơ hội nhận ít nhất 1 mảnh, tối đa 2 mảnh. Mỗi mảnh tăng vĩnh viễn 1% sát thương cho một loại trụ ngẫu nhiên.',
       'Vạch xanh xám biểu thị mức giáp cố định. Vạch máu ngắn dần khi quái bị thương.'
     ]){
       const item=document.createElement('li'); item.textContent=tip; instructionsList.append(item);
@@ -1023,7 +1016,7 @@ export function mountHud(
       currentState.aiming===true || ['won','lost'].includes(currentState.snapshot.phase);
     if (activeTower) {
       towerName.textContent = getTowerName(activeTower.towerType)+' #'+activeTower.id;
-      towerLevel.textContent = 'Cấp '+activeTower.level;
+      towerLevel.textContent = activeTower.level===4?'Siêu vũ khí':'Cấp '+activeTower.level;
       readoutPrompt.classList.add('hud-hidden');
       readoutContent.classList.remove('hud-hidden');
       readoutActions.classList.remove('hud-hidden');
@@ -1041,7 +1034,7 @@ export function mountHud(
         : UI_TEXTS.targetNone;
 
       roTypeVal.textContent = `${getTowerName(activeTower.towerType)} #${activeTower.id}`;
-      roLevelVal.textContent = `Cấp ${activeTower.level} / ${towerConfig?.levels.length ?? 1}`;
+      roLevelVal.textContent = activeTower.level===4?'Siêu vũ khí':`Cấp ${activeTower.level} / ${towerConfig?.levels.length ?? 1}`;
       roCellVal.textContent = `(${activeTower.cell.x}, ${activeTower.cell.z})`;
       roStatusVal.textContent = deployText;
       roDamageVal.textContent = stats ? String(+stats.damage.toFixed(2)) : '40';
@@ -1059,11 +1052,11 @@ export function mountHud(
       const nextSeconds=up.nextLevel && towerConfig
         ? towerConfig.levels[up.nextLevel-1].stats.deployTicks/30 : 0;
       if(config.stage && activeTower.state==='deploying'){
-        upgradeBtn.textContent='Cấp '+(activeTower.upgradingTo??1)+' · '+Math.floor(activeTower.deployProgress*100)+'%';
+        upgradeBtn.textContent=(activeTower.upgradingTo===4?'Siêu vũ khí':'Cấp '+(activeTower.upgradingTo??1))+' · '+Math.floor(activeTower.deployProgress*100)+'%';
         upgradeBtn.disabled=true;
       }else if(up.nextLevel===4){
         const count=eliteCount(snap), limit=eliteLimit(snap);
-        upgradeBtn.textContent=(count>=limit?'Hết suất cấp 4':'Cấp 4 miễn phí · '+nextSeconds+'s')+' ('+count+'/'+limit+')';
+        upgradeBtn.textContent=(count>=limit?'Hết suất Siêu vũ khí':'Siêu vũ khí miễn phí · '+nextSeconds+'s')+' ('+count+'/'+limit+')';
         upgradeBtn.disabled=currentState.paused||isTerminal||!up.verdict.accepted;
       }else if (up.nextLevel !== null) {
         upgradeBtn.textContent = UI_TEXTS.upgradeLabel(up.nextLevel, up.cost)+(config.stage?' · '+nextSeconds+'s':'');
@@ -1088,7 +1081,7 @@ export function mountHud(
         quickUpgrade.disabled=upgradeBtn.disabled;
         quickSell.disabled=sellBtn.disabled;
         quickUpgrade.textContent=activeTower.state==='deploying'?Math.floor(activeTower.deployProgress*100)+'%':
-          up.nextLevel===4 ? (eliteCount(snap)>=eliteLimit(snap)?'Hết suất cấp 4':'Cấp 4 miễn phí') :
+          up.nextLevel===4 ? (eliteCount(snap)>=eliteLimit(snap)?'Hết suất Siêu vũ khí':'Siêu vũ khí miễn phí') :
           up.nextLevel===null?UI_TEXTS.maxLevelReached:'Nâng cấp · '+up.cost;
         quickSell.textContent='Bán · +'+sell.refund;
         quickUpgrade.title=upgradeBtn.textContent;
@@ -1113,6 +1106,16 @@ export function mountHud(
     const snap = state.snapshot;
 
     // Safe textContent updates
+    if(config.stage){
+      const limit=eliteLimit(snap);
+      const free=limit-eliteCount(snap);
+      const value=free+'/'+limit;
+      if(remaining.textContent!==value){
+        remaining.textContent=value;
+        gained.textContent='+'+(limit-(config.rules?.rewards.initialSlots??initialEliteLimit));
+        slots.classList.toggle('full',free===0);
+      }
+    }
     moneyVal.textContent = String(snap.money);
     durabilityVal.textContent = `${snap.baseDurability}`;
     waveVal.textContent = `${snap.wave.current} / ${snap.wave.total}`;
@@ -1158,14 +1161,6 @@ export function mountHud(
         }
       } else {
         tankStatsSummary.textContent = 'Chọn một loại tháp để xem thông số và đặt lên bản đồ.';
-      }
-    }
-    railPicker.hidden=state.selectedTower!=='railgun' || isTerminal || !!state.aiming;
-    if(!railPicker.hidden){
-      const setting=state.rail??defaultRail;
-      for(const button of railButtons){
-        button.disabled=state.paused;
-        button.setAttribute('aria-pressed',String(button.dataset.direction===setting.direction || button.dataset.lane===setting.lane));
       }
     }
     cancelBuildBtn.disabled = state.paused || isTerminal || state.selectedTower === null;
@@ -1252,7 +1247,7 @@ export function mountHud(
     // Timed upgrades finish independently of the command that started them.
     const upgraded=events?.filter(e=>e.type==='TowerUpgraded').at(-1);
     const completion=upgraded && (upgraded.level===4
-      ? 'Cấp 4 đã sẵn sàng · Chọn nhánh cho trụ #'+upgraded.towerId+'.'
+      ? 'Siêu vũ khí đã sẵn sàng · Chọn nhánh cho trụ #'+upgraded.towerId+'.'
       : UI_TEXTS.upgradeSuccess(getTowerName(upgraded.towerType),upgraded.level,upgraded.cost));
     if(completion){
       lastCommandMessage=completion;
@@ -1407,7 +1402,7 @@ export function mountHud(
   // Match-scoped subscription
   const unsubscribe = subscribe(update => {
     if (disposed) return;
-    notices.receive(update.events);
+    notices.receive(update,slots);
     render(update.state, update.results, update.events);
     sound?.update(update);
   });

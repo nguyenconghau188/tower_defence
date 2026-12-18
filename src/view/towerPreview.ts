@@ -6,11 +6,11 @@ import {Vector3} from '@babylonjs/core/Maths/math.vector';
 import {Color4} from '@babylonjs/core/Maths/math.color';
 import type {TowerDefinition} from '../sim/config';
 import type {Level,TowerSnapshot} from '../sim/types';
-import {towerFinish} from './towerFinish';
+import {studioShadow,towerFinish} from './towerFinish';
 import {createTowerView} from './towerView';
 import {previewFire} from './previewFire';
 
-export function towerPreview(canvas:HTMLCanvasElement){
+export function towerPreview(canvas:HTMLCanvasElement, electricSound?:()=>void){
   const engine=new Engine(canvas,true,{alpha:true},true);
   const scene=new Scene(engine);
   scene.clearColor=new Color4(0,0,0,0);
@@ -18,6 +18,7 @@ export function towerPreview(canvas:HTMLCanvasElement){
   camera.setTarget(Vector3.Zero());
   camera.mode=Camera.ORTHOGRAPHIC_CAMERA;
   const material=towerFinish(scene);
+  const shadow=studioShadow(scene);
   const target=new Vector3(0,0,.19);
   let rig:ReturnType<typeof createTowerView>|undefined;
   let fire:ReturnType<typeof previewFire>|undefined;
@@ -45,12 +46,12 @@ export function towerPreview(canvas:HTMLCanvasElement){
     fire=undefined;
   }
   let start=0;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   engine.runRenderLoop(()=>{
     if(!rig) return;
     camera.position.set(6*Math.sin(angle),4,target.z-6*Math.cos(angle));
     camera.setTarget(target);
-    fire?.update(performance.now()-start,reduced.matches);
+    fire?.update(performance.now()-start);
+    if(rig.towerType==='railgun') electricSound?.();
     scene.render();
   });
   function show(def:TowerDefinition,level:Level){
@@ -59,6 +60,8 @@ export function towerPreview(canvas:HTMLCanvasElement){
       footprint:def.footprint,state:'ready',deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};
     rig=createTowerView(scene,tower,material,material);
     fire=previewFire(scene,rig,tower,material);
+    shadow.position.y=rig.root.position.y-.01;
+    shadow.scaling.setAll(def.type==='tank'?1.04:.82);
     start=performance.now();
     resize();
   }

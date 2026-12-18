@@ -14,7 +14,7 @@ describe('CP-12 full roster integration', () => {
       function run() {
         const sim = createSimulation({ ...prototypeConfig, startingMoney: 1000, towers: allTowers, enemies: allEnemies,
           waves: [{ spawns: [{ atTick: 0, enemyType: enemy.type }] }] }, 12);
-        sim.dispatch({ type: 'BuildTower', requestId: 'b', towerType: tower.type, cell: { x: 1, z: 1 } });
+        sim.dispatch({ type: 'BuildTower', requestId: 'b', towerType: tower.type, cell: { x: 1, z: tower.type==='railgun'?2:1 } });
         sim.dispatch({ type: 'StartWave', requestId: 's' });
         const events: SimEvent[] = [];
         for (let i = 0; i < 1500 && !['won', 'lost'].includes(sim.snapshot().phase); i++) {
@@ -142,9 +142,9 @@ describe('CP-12 full roster integration', () => {
     expect(enemy.status?.slow?.expiresTick).toBe(9);
   });
 
-  for (const kind of ['direct', 'shell', 'homing', 'pulse', 'line', 'cone', 'laser', 'burn'] as const) {
+  for (const kind of ['direct', 'shell', 'homing', 'pulse', 'electric', 'cone', 'laser', 'burn'] as const) {
     it(`settles ${kind} splitter death once, preserves child progress and blocks completion until child leaks`, () => {
-      // Select by weapon kind rather than roster order (pulse/line etc. retain their public IDs).
+      // Select by weapon kind rather than roster order (pulse/electric etc. retain their public IDs).
       const chosen = kind === 'burn' ? allTowers[5] : allTowers.find(t => t.levels[0].stats.weapon.kind === kind)!;
       const stats = { ...chosen.levels[0].stats,
         damage: kind === 'burn' ? 1 : 200, range: 50, shellSpeed: 10000, cooldownTicks: 10000,

@@ -18,7 +18,7 @@ Khi đã cài đủ thư viện, chỉ cần chạy lại lệnh dev trong thư 
 
 1. Trên bảng điều khiển giữa buồng lái, nhập tên chỉ huy và bấm **Tạo hồ sơ**, hoặc chọn hồ sơ có sẵn. Bấm **PLAY** để tải game. Thanh tiến độ chạy khoảng 2 giây và chờ mã game tải xong.
 2. Đọc hoặc bỏ qua intro. Đặt Gatling gần đường và chờ 3 giây để xây xong. Tắt **Tự động** nếu cần thêm thời gian trước đợt tiếp theo.
-3. Bấm vào trụ để xem tầm bắn và dùng nút Nâng cấp hoặc Bán ngay trên trụ. Với Pháo điện từ, chọn ↑ → ↓ ← và làn trái hoặc phải theo hướng nòng trước khi xây. Hướng và làn đã đặt sẽ được khóa. Trụ ngừng bắn lúc nâng cấp. Theo dõi % ngay trên trụ. Từ cấp 3 có thể nâng miễn phí lên cấp 4 rồi chọn một nhánh. Mỗi trận bắt đầu với 3 suất. Hạ hết boss trước đợt cuối thì có **60% cơ hội** nhận thêm suất ít nhất một lần trong trận. Mỗi lần trúng được 1 hoặc 2 suất, tối đa 8 suất trong trận. Bán trụ đã lên hoặc đang lên cấp 4 sẽ trả lại suất.
+3. Bấm vào trụ để xem tầm bắn và dùng nút Nâng cấp hoặc Bán ngay trên trụ. Đặt Tháp điện sát đường để đánh cùng lúc tối đa 10 mục tiêu mặt đất trong tầm 2 ô ở cấp 1. Trụ ngừng bắn lúc nâng cấp. Theo dõi % ngay trên trụ. Từ cấp 3 có thể nâng miễn phí lên Siêu vũ khí rồi chọn một nhánh. Mỗi trận bắt đầu với 3 suất. Hạ quái đầu tiên ở đợt 6 và 12 nhận thêm 1 suất mỗi đợt. Nếu không hạ được quái, hoàn thành đợt vẫn nhận suất. Hạ hết boss trước đợt cuối thì có **60% cơ hội** nhận thêm suất ít nhất một lần trong trận. Mỗi lần trúng được 1 hoặc 2 suất, tối đa 8 suất trong trận. Bán trụ đã lên hoặc đang lên Siêu vũ khí sẽ trả lại suất.
 4. Mở **Giới thiệu vũ khí** ngay dưới PLAY trước khi tạo hồ sơ hoặc cạnh tiêu đề xây dựng trong trận để xem mô hình, ưu nhược điểm và mẹo bố trí. Gatling, tên lửa và laser bắn được quái bay. Laser mặc định ưu tiên Ong chúa, làm chậm và gây sát thương gấp đôi lên boss bay. Giữ Gatling để bắt Bọ chớp.
 5. Dùng các kỹ năng ở thanh dưới. Với **Hạt nhân**, chọn kỹ năng rồi bấm vào bản đồ để đặt tâm nổ. Nhấn Esc hoặc bấm lại để huỷ ngắm.
 
@@ -38,7 +38,9 @@ Thắng màn 07 mở **Trạm băng Shackleton**. Màn 08 có 38 đợt. Đặt 
 
 Thắng màn nhận 1–3 sao theo độ bền còn lại. Mỗi sao cho 1 điểm. Chơi lại vẫn nhận điểm, thành tích lưu số sao cao nhất của từng màn. Mỗi điểm đầu tư cộng **5% sát thương gốc** của loại trụ đó. Menu màn ở góc trên trái cho phép chọn màn đã mở, xem truyện, nâng vũ khí hoặc đổi hồ sơ.
 
-Mỗi lần hạ quái có **0,02% cơ hội** nhận **+1% sát thương gốc** cho một loại trụ ngẫu nhiên. Phần thưởng áp dụng ngay và lưu theo hồ sơ, kể cả khi thua. Có trận không nhận được lần nào, mỗi trận tối đa 2 lần. Cả hai loại thưởng đều hiện thông báo có biểu tượng ở góc trên bên phải khi nhận.
+Thanh trên hiển thị **Siêu vũ khí** (suất trống / tổng suất) và **Nhặt thêm** (số suất nhận thêm trong trận).
+
+Mỗi trận có **75% cơ hội** nhận ít nhất một mảnh **+1% sát thương gốc** cho một loại trụ ngẫu nhiên khi hạ quái. Phần thưởng áp dụng ngay và lưu theo hồ sơ, kể cả khi thua. Có trận không nhận được lần nào, mỗi trận tối đa 2 lần. Khi hạ quái có thưởng, mảnh vàng bay về bộ đếm Siêu vũ khí. Mảnh xanh mang biểu tượng trụ được tăng sát thương bay về thông báo ở góc trên bên phải.
 
 Dữ liệu nằm trong localStorage của trình duyệt. Mỗi hồ sơ giữ riêng màn đã thắng, sao, điểm dư và phân bổ điểm. Trận đang chơi không được lưu khi tải lại trang. Ngôn ngữ và âm lượng dùng chung. Dữ liệu cũ nằm trong **Commander 01** nếu có.
 
@@ -48,7 +50,7 @@ Dữ liệu nằm trong localStorage của trình duyệt. Mỗi hồ sơ giữ 
 
 Chọn hồ sơ rồi bấm **Quản trị** ở cạnh dưới bảng điều khiển. Các số liệu trong hướng dẫn là mặc định. Mỗi hồ sơ có một bộ thông số riêng. **Lưu cấu hình** áp dụng khi vào trận, đổi màn hoặc chơi lại. **Hủy** hoặc Esc bỏ bản nháp. **Về mặc định** cần xác nhận rồi bấm Lưu. Các thao tác này giữ nguyên sao, màn đã mở, điểm và phần trăm sát thương đã nhận.
 
-- **Phần thưởng** chỉnh số suất cấp 4 ban đầu, giới hạn, xác suất cả trận, hai mức thưởng và tỉ lệ nhận mức lớn. Thưởng sát thương có xác suất mỗi lần hạ, phần trăm mỗi lần và giới hạn mỗi trận.
+- **Phần thưởng** chỉnh số suất Siêu vũ khí ban đầu, giới hạn, xác suất cả trận, hai mức thưởng và tỉ lệ nhận mức lớn. Thưởng sát thương có xác suất mỗi trận, phần trăm mỗi lần và giới hạn mỗi trận.
 - **Sao & nâng cấp** chỉnh ngưỡng độ bền, điểm mỗi sao và sát thương cho các điểm sẽ đầu tư.
 - **Tháp phòng thủ**, **Quái thường** và **Boss** chỉnh chỉ số gốc. Chọn loại và cấp cần chỉnh. Mỗi giây có 30 tick. Cấp 4 vẫn miễn phí và kế thừa chỉ số chiến đấu cấp 3 cho tới khi chỉnh riêng.
 - **Màn & đợt** chỉnh tăng trưởng chung, thay riêng bước tăng từ màn trước, tiền và độ bền ban đầu. Các hệ số riêng của màn và đợt nhân với nhau. Ví dụ, hệ số máu màn 150% và đợt 80% cho ra 120% mức sau tăng trưởng. Dùng nút mũi tên cạnh ô để kế thừa lại. **Xem trước** cho thấy hệ số, máu và giáp ở từng đợt theo lịch xuất hiện hiện có.
@@ -64,7 +66,7 @@ npm.cmd run build
 npm.cmd exec -- vite preview --host 127.0.0.1
 ```
 
-Build tạo `dist/`. Mở địa chỉ lệnh preview trả về. Khi triển khai, phục vụ nội dung `dist/` từ đường dẫn gốc của máy chủ tĩnh. Trang phụ [Kho tháp 3D](src/bench/towers.html) dùng ba cấp mô hình cơ sở.
+Build tạo `dist/`. Mở địa chỉ lệnh preview trả về. Khi triển khai, phục vụ nội dung `dist/` từ đường dẫn gốc của máy chủ tĩnh. Trang phụ [Kho tháp 3D](src/bench/towers.html) hiển thị cả 7 loại trụ ở 4 cấp.
 
 ## Tài liệu
 

@@ -8,20 +8,22 @@
 - Khoa học viễn tưởng nhìn từ trên cao. Nền không gian nhìn về Trái Đất, bề mặt Sao Hỏa màu đất đỏ, đá như đỉnh núi, đường bê tông ghép tấm. Phobos, lõi tàu và Mặt Trăng có bối cảnh riêng.
 - Lối quái vào có dấu đỏ, mục tiêu phòng thủ màu xanh. Đọc được đường mặt đất, chỗ thắt và đường bay nét đứt khi thu nhỏ. Màn 05 cần thấy rõ vị trí xe cuối và hang đang hoạt động. Màn 06 có một đường xoắn ốc trên nền Mặt Trăng. Hai luống cà chua dưới mái kính trong suốt nằm ở tâm. Giữ đường bay nét đứt từ tổ ong bên phải tới cổng xanh. Màn 07 có ba chảo ăng-ten, vòng vàng nét đứt ở cửa ra đường hầm và [cảnh kết Selene](../src/ui/selene.png) tạo bằng OpenAI ImageGen.
 - Màn 08 có hai nhánh đường băng nhập ở nút vàng, ba bồn nước bạc trên nền móng 4×2 ô, tinh thể xanh và hiệu ứng bão băng. [Cảnh kết Shackleton](../src/ui/shackleton.png) tạo bằng OpenAI ImageGen cho dự án.
-- Thân trụ bằng kim loại xám bạc, viền đỏ ở cấp 1–3 và chuyển sang cam ở cấp 4 trên cả 7 loại trụ. Xe tăng thấp với hai dải xích tách mắt và bánh dẫn. Trụ băng có lõi tinh thể xanh, đầu phun dẹt và hai bình làm lạnh từ cấp 2. Quái tối hơn nền đường. Giữ tương phản cho thanh máu, giáp, vòng chọn trụ và vùng ngắm.
+- Thân trụ bằng kim loại xám bạc, viền đỏ ở cấp 1–3 và chuyển sang cam ở cấp 4 trên cả 7 loại trụ. Cấp 4 bổ sung cánh giáp Gatling, giáp hai bên tháp pháo xe tăng, ốp bệ tên lửa, tinh thể băng phụ, điện cực phụ, đầu phun lửa đôi và ngàm hội tụ laser. Xe tăng thấp với hai dải xích tách mắt và bánh dẫn. Trụ băng có lõi tinh thể xanh, đầu phun dẹt và hai bình làm lạnh từ cấp 2. Quái tối hơn nền đường. Giữ tương phản cho thanh máu, giáp, vòng chọn trụ và vùng ngắm.
 - Bảng điều khiển nền xanh đậm, điểm nhấn xanh ngọc. Thanh % trên mỗi trụ đang xây hoặc nâng. Khi hoàn thành cấp 4, dấu ★ + nhắc chọn nhánh đến khi người chơi chọn xong.
+
+Khi có thưởng từ một lần hạ quái, mảnh vàng bay từ vị trí quái về bộ đếm Siêu vũ khí (cấp 4). Mảnh xanh ghi mức tăng sát thương và biểu tượng trụ bay về thông báo thưởng. Chuyển động theo đồng hồ trận, độc lập với việc cộng và lưu thưởng.
 
 ## Sửa model và hiệu ứng
 
 | Thành phần | Điểm vào | Kiểm tra trực quan |
 | --- | --- | --- |
-| Hình dáng và bề mặt | [towerView](../src/view/towerView.ts), [towerFinish](../src/view/towerFinish.ts), [tankView](../src/view/tankView.ts), [gatlingView](../src/view/gatlingView.ts) | Đọc được loại trụ khi đặt sát nhau. Kiểm tra hướng ở mọi cấp. Pháo điện từ giữ hướng nòng và làn đã chọn, hiển thị dải bắn thẳng |
+| Hình dáng và bề mặt | [towerView](../src/view/towerView.ts), [towerFinish](../src/view/towerFinish.ts), [tankView](../src/view/tankView.ts), [gatlingView](../src/view/gatlingView.ts) | Đọc được loại trụ khi đặt sát nhau. Kiểm tra hướng ở mọi cấp. Tháp điện hiển thị vòng tầm bắn và tia điện xanh trắng liên tục từ đỉnh tháp tới từng mục tiêu. Tiếng điện theo thời gian khóa mục tiêu, sát thương theo hồi chiêu |
 | Vị trí đầu nòng | [towerLayout](../src/view/towerLayout.ts), [weaponEffects](../src/view/weaponEffects.ts) | Gatling, xe tăng và tên lửa giữ bố cục đôi từ cấp 3 sang 4. Hiệu ứng xuất phát đúng đầu nòng |
 | Đạn và khói | [exhaust](../src/view/exhaust.ts), [fieldEffects](../src/view/fieldEffects.ts) | Đạn Gatling có vệt ngắn, đạn xe tăng bay thẳng, tên lửa lượn theo mục tiêu và có khói |
 | Băng và lửa | [frostSpray](../src/view/frostSpray.ts), [weaponEffects](../src/view/weaponEffects.ts) | Bụi tuyết mịn trộn sương, vùng phun 75°. Lửa liền mạch. Tránh che quái hoặc thanh tiến độ |
 | Quái và hướng dẫn | [creatureView](../src/view/creatureView.ts), [towerPreview](../src/view/towerPreview.ts) | Kiểm tra chuyển động, tạm dừng, đổi model trong popup, đóng mở lại và đổi màn |
 
-Kiểm tra trên bản đồ ở kích thước chơi thực tế trước khi chốt chi tiết từ mô hình xem gần. Hình ảnh minh hoạ không quyết định phạm vi sát thương. Chẳng hạn, vòng Hạt nhân cần chiếu từ cùng tâm ô và bán kính 3 ô với mô phỏng. [Hiệu ứng nổ](../src/view/nuclearBurst.ts) gồm sóng xung kích, mây nấm và rung bản đồ theo thời gian trận đấu. Chế độ giảm chuyển động tắt rung và ánh chớp toàn màn chơi.
+Kiểm tra trên bản đồ ở kích thước chơi thực tế trước khi chốt chi tiết từ mô hình xem gần. Hình ảnh minh hoạ không quyết định phạm vi sát thương. Chẳng hạn, vòng Hạt nhân cần chiếu từ cùng tâm ô và bán kính 3 ô với mô phỏng. [Hiệu ứng nổ](../src/view/nuclearBurst.ts) gồm sóng xung kích, mây nấm và rung bản đồ theo thời gian trận đấu. Hiệu ứng trong trận (kể cả rung và ánh chớp), màn hình hồ sơ và phần Giới thiệu vũ khí luôn chạy độc lập với thiết lập giảm chuyển động của hệ điều hành.
 
 ## Tài nguyên và truy xuất nguồn
 

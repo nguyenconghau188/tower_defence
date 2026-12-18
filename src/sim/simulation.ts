@@ -13,8 +13,7 @@ import { advanceShell, advanceHomingMissile, missileSnapshot, shellSnapshot } fr
 import { fireWeapon } from './weapons';
 import type { WeaponAttack } from './weapons';
 import { detonateMissile } from './weapons/missile';
-import {defaultRail,headings,inRailLane,railTrack} from './rail';
-import { lineTargets, selectTarget } from './targeting';
+import { electricTargets, selectTarget } from './targeting';
 import { advanceTower } from './towers';
 import type { TowerTiming } from './towers';
 import { moveEnemy, spawnEnemy, splitEnemy } from './enemies';
@@ -28,7 +27,7 @@ import { createPath, flightPath } from './path';
 import { dueSpawns, isWaveComplete } from './waves';
 import { detachedReadonly } from './types';
 import type { Command, CommandResult, EnemySnapshot, EventPayload, Phase, ProjectileSnapshot,
-  SimEvent, SimSnapshot, Simulation, TowerSnapshot } from './types';
+  RewardEvent, SimEvent, SimSnapshot, Simulation, TowerSnapshot } from './types';
 
 export function createSimulation(config: GameConfig, seed: number): Simulation {
   validateConfig(config);
@@ -95,7 +94,11 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
     state.money = awardBounty(state.money, bounty);
     emit({ type: 'EnemyDied', enemyId: enemy.id, enemyType: enemy.enemyType,
       position: enemy.position, bounty });
-    rewards?.onKill(!!enemy.boss && state.wave.current < state.wave.total, emit);
+    if(rewards){
+      const drop=(event:RewardEvent)=>emit({...event,drop:enemy.position,airborne:enemy.enemyType==='wasp'});
+      rewards.awardMilestone(state.wave.current,drop);
+      rewards.onKill(!!enemy.boss && state.wave.current < state.wave.total,drop,state.wave.current);
+    }
     const child = activeEnemies.find(candidate => candidate.type === definition.splitOnDeath?.enemyType);
     return child ? splitEnemy(enemy, definition, child, () => entityId++,roadFor(enemy)) : [];
   }
@@ -122,7 +125,6 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             if(command.branch!=='power'&&command.branch!=='reach') return reject('UNKNOWN_TYPE');
             state.towers[i]={...t,branch:command.branch};
           } else {
-            if(t.rail) return reject('LOCKED');
             if(!Object.hasOwn(priorities,command.priority)) return reject('UNKNOWN_TYPE');
             if(command.priority==='air' && !matchups[t.towerType].air) return reject('LOCKED');
             state.towers[i]={...t,priority:command.priority};
@@ -146,8 +148,6 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           return {requestId:command.requestId,tick:state.tick,accepted:true,action:key};
         }
         if (command.type === 'BuildTower') {
-          const rail=command.towerType==='railgun' ? command.rail??defaultRail : undefined;
-          if(rail && (!Object.hasOwn(headings,rail.direction) || !['left','right'].includes(rail.lane))) return reject('UNKNOWN_TYPE');
           const preview = queryBuild(data, snapshot(), command.towerType, command.cell);
           if (!preview.verdict.accepted) return reject(preview.verdict.reason);
           const definition = data.towers.find(tower => tower.type === command.towerType)!;
@@ -157,7 +157,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             z: data.grid.origin.z + command.cell.z + definition.footprint.depth / 2 };
            state.money = spendMoney(state.money, preview.cost);
            towerTiming.set(id, { builtTick: state.tick, nextFireTick: state.tick });
-          state.towers.push({ id, ...(rail?{rail}:{}), towerType: command.towerType, level: 1, cell: { ...command.cell },
+          state.towers.push({ id, towerType: command.towerType, level: 1, cell: { ...command.cell },
             position, footprint: { ...definition.footprint }, state: stats.deployTicks === 0 ? 'ready' : 'deploying',
             deployProgress: stats.deployTicks === 0 ? 1 : 0, cooldownTicks: 0, targetId: null, aimPoint: null });
           cachedSnapshot = undefined;
@@ -313,12 +313,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             updated={...updated,level:next.level,upgradingTo:undefined};
             emit({type:'TowerUpgraded',towerId:tower.id,towerType:tower.towerType,level:next.level,cost:next.cost});
           }
-          const track=tower.rail && railTrack(tower.position,tower.rail,stats.range);
-          const origin=track?.origin??tower.position;
-          const candidates=track ? state.enemies.filter(e=>inRailLane(e,track)) : state.enemies;
           const target = state.phase !== 'combat' || updated.state !== 'ready' ? null
-            : track && stats.weapon?.kind==='line'
-              ? lineTargets(candidates,origin,track.heading,stats.range,stats.weapon.width,1)[0]??null
               : selectTarget(state.enemies, updated.position, stats.range, tower.towerType,tower.priority);
           let laserMultiplier = 1;
           if (stats.weapon?.kind === 'laser') {
@@ -327,15 +322,24 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
             laserLocks.set(tower.id, advanced.lock);
             laserMultiplier = advanced.multiplier;
           }
+          if (stats.weapon?.kind==='electric') {
+            updated={...updated,electricEnds:target && state.tick<timing.nextFireTick
+              ? electricTargets(target,state.enemies,tower.position,stats.range,tower.priority).map(e=>e.position)
+              : undefined};
+          }
           if (!target) return updated;
-          updated = { ...updated, targetId: target.id, aimPoint: track?.end??{ ...target.position } };
+          updated = { ...updated, targetId: target.id, aimPoint: { ...target.position } };
           if (state.tick >= timing.nextFireTick) {
             const attackId = entityId++;
-            const attack = fireWeapon(attackId, tower.id, origin, target, candidates, data.stage ? {...stats,matchup:tower.towerType} : stats, state.tick, laserMultiplier,track?.end);
+            const attack = fireWeapon(attackId, tower.id, tower.position, target, state.enemies, data.stage ? {...stats,matchup:tower.towerType} : stats, state.tick, laserMultiplier,tower.priority);
+            const arcs=attack.kind==='instant' && stats.weapon?.kind==='electric' ? attack.hits.map(e=>e.position) : undefined;
+            if(arcs) updated={...updated,electricEnds:arcs};
             timing.nextFireTick = state.tick + stats.cooldownTicks;
             updated = { ...updated, cooldownTicks: stats.cooldownTicks };
             emit({ type: 'ShotFired', ...(target.enemyType === 'wasp' ? {airborne:true} : {}), towerId: tower.id, projectileId: attackId,
-              from: origin, impactPoint: attack.kind === 'instant' ? attack.point : attack.projectile.impactPoint });
+              from: tower.position,
+              ...(arcs ? {arcs} : {}),
+              impactPoint: attack.kind === 'instant' ? attack.point : attack.projectile.impactPoint });
             if (attack.kind !== 'instant') projectiles.push(attack);
             else {
               const hits = new Map(attack.hits.map(enemy => [enemy.id, enemy]));
@@ -397,6 +401,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
       }
       if (state.phase === 'combat') {
         if ((data.stage!==5 || state.wave.elapsedTicks+1>=crossingTicks) && isWaveComplete(state.wave.pendingSpawns, state.enemies.length, state.projectiles.length)) {
+          rewards?.awardMilestone(state.wave.current,emit);
           emit({ type: 'WaveEnded', wave: state.wave.current });
           state.wave.completed++;
           if (state.wave.completed === state.wave.total) endMatch('won');

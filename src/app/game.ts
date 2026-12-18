@@ -1,4 +1,3 @@
-import {defaultRail,type RailSetting} from '../sim/rail';
 import {Matrix,Vector3} from '@babylonjs/core/Maths/math.vector';
 import {convoyLeg} from '../sim/convoy';
 import {effectiveRange} from '../sim/canyon';
@@ -23,7 +22,6 @@ export interface GameReadModel {
   readonly selectedTower: TowerType | null;
   readonly inspectedTowerId: EntityId | null;
   readonly aiming?:boolean;
-  readonly rail?:RailSetting;
   readonly towerAnchor?:Readonly<{x:number;y:number;left:number;right:number;top:number}>;
   readonly hoverCell: Cell | null;
   readonly preview: BuildPreview | null;
@@ -33,11 +31,12 @@ export interface GameReadModel {
 }
 export interface GameUpdate {
   readonly state: GameReadModel;
+  readonly visualTime?:number;
+  readonly dropOrigins?:Readonly<Record<number,{x:number;y:number}>>;
   readonly events: readonly SimEvent[];
   readonly results: readonly CommandResult[];
 }
 export interface GameControls {
-  setRail?(setting:RailSetting):void;
   aimStrike?(value:boolean):void;
   tactics?(command: Omit<Extract<Command,{type:'SetPriority'}>,'requestId'> |
     Omit<Extract<Command,{type:'UseAbility'}>,'requestId'> |
@@ -93,7 +92,7 @@ export function createGame(options: GameOptions): Game {
     return first ? first.type : null;
   };
   let previous = sim.snapshot(), current = previous;
-  let aiming=false,rail=defaultRail;
+  let aiming=false;
   let paused = false, speed: 1 | 2 = 1, selectedTower: TowerType | null = pickInitialTower(), inspectedTowerId: EntityId | null = null, hoverCell: Cell | null = null;
   let preview: BuildPreview | null = null, alpha = 0, visualTime = 0, lastTime: number | null = null;
   const hasTimer = isCampaign(config);
@@ -106,24 +105,35 @@ export function createGame(options: GameOptions): Game {
   const listeners = new Set<(update: GameUpdate) => void>();
   // Snapshots already are immutable DTOs: retain their cache instead of deep-cloning each render.
   const identity=Matrix.Identity();
+  function project(x:number,z:number,height:number){
+    if(!view.scene.activeCamera || !canvas.clientWidth) return;
+    const rect=canvas.getBoundingClientRect();
+    const viewport=view.scene.activeCamera.viewport.toGlobal(rect.width,rect.height);
+    const p=Vector3.Project(new Vector3(x,height,z),identity,view.scene.getTransformMatrix(),viewport);
+    return {x:rect.left+p.x,y:rect.top+p.y,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};
+  }
   const towerAnchor=()=>{
     if(inspectedTowerId===null || aiming || !view.scene.activeCamera || !canvas.clientWidth) return;
     const tower=current.towers.find(t=>t.id===inspectedTowerId);
     if(!tower) return;
-    const {x,z}=tower.position;
-    const rect=canvas.getBoundingClientRect();
-    const viewport=view.scene.activeCamera.viewport.toGlobal(rect.width,rect.height);
-    const p=Vector3.Project(new Vector3(x,0,z),identity,view.scene.getTransformMatrix(),viewport);
-    if(p.x<0 || p.x>rect.width || p.y<0 || p.y>rect.height) return;
-    return {x:rect.left+p.x,y:rect.top+p.y,left:rect.left,right:rect.right,top:rect.top};
+    const p=project(tower.position.x,tower.position.z,0);
+    if(!p || p.x<p.left || p.x>p.right || p.y<p.top || p.y>p.bottom) return;
+    const {x,y,left,right,top}=p;
+    return {x,y,left,right,top};
   };
   const state = (): GameReadModel => Object.freeze({ epoch, snapshot: current, paused, speed, selectedTower, inspectedTowerId,
-    aiming, rail, towerAnchor:towerAnchor(), hoverCell: hoverCell ? Object.freeze({ ...hoverCell }) : null, preview,
+    aiming, towerAnchor:towerAnchor(), hoverCell: hoverCell ? Object.freeze({ ...hoverCell }) : null, preview,
     autoWave: hasTimer ? autoWave : undefined,
     waveSeconds: waiting() && autoWave ? Math.ceil(remaining / 30) : undefined,
     creatureAssetStatus: view?.world.creatures.status ?? 'ready' });
   const publish = (events: readonly SimEvent[] = [], results: readonly CommandResult[] = []) => {
-    const update = Object.freeze({ state: state(), events: detachedReadonly(events), results: detachedReadonly(results) });
+    let dropOrigins:Record<number,{x:number;y:number}>|undefined;
+    for(const event of events){
+      if(!('drop' in event) || !event.drop) continue;
+      const point=project(event.drop.x,event.drop.z,event.airborne?1.2:.35);
+      if(point) (dropOrigins??={})[event.id]=Object.freeze({x:point.x,y:point.y});
+    }
+    const update = Object.freeze({ state: state(), visualTime, dropOrigins:Object.freeze(dropOrigins), events: detachedReadonly(events), results: detachedReadonly(results) });
     for (const listener of [...listeners]) listener(update);
   };
   const towerAtCell = (cell: Cell): TowerSnapshot | undefined =>
@@ -135,7 +145,7 @@ export function createGame(options: GameOptions): Game {
     if(current.phase!=='combat') aiming=false;
     if(canvas.style) canvas.style.cursor=aiming?'crosshair':'';
     preview = !aiming && selectedTower && hoverCell && !towerAtCell(hoverCell) ? queryBuild(config, current, selectedTower, hoverCell) : null;
-    view.world.preview(preview,effectiveRange(config.towers.find(t => t.type === selectedTower)?.levels[0].stats.range??0,current),selectedTower==='railgun'?rail:undefined);
+    view.world.preview(preview,effectiveRange(config.towers.find(t => t.type === selectedTower)?.levels[0].stats.range??0,current));
   };
   type Intent = Command extends infer C ? C extends Command ? Omit<C, 'requestId'> : never : never;
   const dispatch = (command: Intent): string | null => {
@@ -147,11 +157,6 @@ export function createGame(options: GameOptions): Game {
   const controlsFor = (owner: number): GameControls => {
     const valid = () => !disposed && owner === epoch;
     return {
-      setRail(setting){
-        if(!valid() || paused || selectedTower!=='railgun') return;
-        rail=Object.freeze({...setting});
-        updatePreview();publish();
-      },
       aimStrike(value){
         if(!valid()) return;
         aiming=value && !paused && current.phase==='combat' && (current.abilities?.nuclear??0)<=current.tick;
@@ -164,7 +169,7 @@ export function createGame(options: GameOptions): Game {
           if (inspectedTowerId !== next) { inspectedTowerId = next; publish(); }
         }
       },
-      buildAt(cell) { return valid() && selectedTower ? dispatch({ type: 'BuildTower', towerType: selectedTower, cell, ...(selectedTower==='railgun'?{rail}:{}) }) : null; },
+      buildAt(cell) { return valid() && selectedTower ? dispatch({ type: 'BuildTower', towerType: selectedTower, cell }) : null; },
       tactics(command) {return valid()?dispatch(command):null;},
       startWave() { return valid() ? dispatch({ type: 'StartWave',manual:true }) : null; },
       upgradeTower(towerId) { return valid() ? dispatch({ type: 'UpgradeTower', towerId }) : null; },
@@ -218,7 +223,7 @@ export function createGame(options: GameOptions): Game {
     if (disposed) return;
     // A failed frame can leave Babylon's callback registered without a pending frame.
     engine.stopRenderLoop(frame);
-    rail=defaultRail;aiming=false;if(canvas.style) canvas.style.cursor='';
+    aiming=false;if(canvas.style) canvas.style.cursor='';
     epoch++; hud?.dispose(); input.dispose(); view.dispose(); listeners.clear();
     config = options.restartConfig?.() ?? config;
     sim = newSimulation(); clock.reset();
@@ -270,7 +275,6 @@ export function createGame(options: GameOptions): Game {
   engine.runRenderLoop(frame);
   return {
     getState: state, subscribe,
-    setRail(setting){controlsFor(epoch).setRail!(setting);},
     tactics(command) { return controlsFor(epoch).tactics!(command); },
     selectTower(type) { controlsFor(epoch).selectTower(type); }, inspectTower(towerId) { controlsFor(epoch).inspectTower(towerId); }, buildAt(cell) { return controlsFor(epoch).buildAt(cell); },
     startWave() { return controlsFor(epoch).startWave(); }, setPaused(value) { controlsFor(epoch).setPaused(value); },

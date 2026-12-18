@@ -1,4 +1,3 @@
-import type {RailSetting} from './rail';
 import type { Footprint } from './config';
 
 export type DeepReadonly<T> = T extends object
@@ -16,7 +15,7 @@ export type Phase = 'preparing' | 'combat' | 'intermission' | 'won' | 'lost';
 export type VecXZ = Readonly<{ x: number; z: number }>;
 export type Cell = VecXZ;
 export type Command =
-  | Readonly<{ type: 'BuildTower'; requestId: RequestId; towerType: TowerType; cell: Cell; rail?:RailSetting }>
+  | Readonly<{ type: 'BuildTower'; requestId: RequestId; towerType: TowerType; cell: Cell }>
   | Readonly<{ type: 'StartWave'; requestId: RequestId; manual?: boolean }>
   | Readonly<{ type: 'SetPriority'; requestId: RequestId; towerId:number; priority:Priority }>
   | Readonly<{ type: 'Specialize'; requestId: RequestId; towerId:number; branch:Branch }>
@@ -30,7 +29,6 @@ export type CommandResult = Readonly<{ requestId: RequestId; tick: number } & (
   { accepted: true; entityId?: EntityId; action?:Priority|Ability|Branch; bonus?:number } | { accepted: false; reason: RejectReason }
 )>;
 export interface TowerSnapshot {
-  readonly rail?:RailSetting;
   readonly branch?:Branch; readonly priority?:Priority; readonly damageDealt?:number;
   readonly id: EntityId; readonly towerType: TowerType; readonly level: Level;
   readonly cell: Cell; readonly position: VecXZ; readonly footprint: Footprint;
@@ -38,6 +36,7 @@ export interface TowerSnapshot {
   readonly state: 'deploying' | 'ready'; readonly deployProgress: number;
   readonly cooldownTicks: number; readonly targetId: EntityId | null;
   readonly aimPoint: VecXZ | null;
+  readonly electricEnds?: readonly VecXZ[];
 }
 export interface EnemySnapshot {
   readonly secondary?:boolean; readonly buried?:boolean; readonly shielded?:boolean;
@@ -87,11 +86,11 @@ export type SimSnapshot = DeepReadonly<{
     pendingSpawns: number; next: number | null };
   towers: TowerSnapshot[]; enemies: EnemySnapshot[]; projectiles: ProjectileSnapshot[];
 }>;
-export type EventPayload = RewardEvent
+export type EventPayload = (RewardEvent & { drop?: VecXZ; airborne?: boolean })
    | { type: 'TowerBuilt'; towerId: EntityId; towerType: TowerType; position: VecXZ }
    | { type: 'TowerUpgraded'; towerId: EntityId; towerType: TowerType; level: Level; cost: number }
    | { type: 'TowerSold'; towerId: EntityId; towerType: TowerType; level: Level; position: VecXZ; refund: number }
-  | { type: 'ShotFired'; airborne?: boolean; towerId: EntityId; projectileId: EntityId; from: VecXZ; impactPoint: VecXZ }
+  | { type: 'ShotFired'; arcs?: readonly VecXZ[]; airborne?: boolean; towerId: EntityId; projectileId: EntityId; from: VecXZ; impactPoint: VecXZ }
   | { type: 'Impact'; airborne?: boolean; projectileId: EntityId; position: VecXZ; radius: number; hitEnemyIds: readonly EntityId[] }
   | { type: 'EnemyDied'; enemyId: EntityId; enemyType: EnemyType; position: VecXZ; bounty: number }
   | { type: 'EnemyEscaped'; enemyId: EntityId; position: VecXZ; leakDamage: number }

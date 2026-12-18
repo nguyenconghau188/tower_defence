@@ -46,6 +46,7 @@ describe('CP15 7-role weaponEffects', () => {
     const snap = makeSnap(towers);
 
     const events: SimEvent[] = shotRoles.map((_, idx) => ({
+      ...(shotRoles[idx]==='railgun'?{arcs:Array.from({length:10},(_,i)=>({x:i,z:2}))}:{}),
       id: idx + 1,
       tick: 10,
       type: 'ShotFired' as const,
@@ -66,6 +67,7 @@ describe('CP15 7-role weaponEffects', () => {
 
     fx.render(snap, snap, 10, events);
     expect(fx.shotEffects.size).toBe(6);
+    expect(fx.shotEffects.get(5)?.mesh.getTotalVertices()).toBe(10*9*9);
     const pair = fx.shotEffects.get(1)!;
     expect(pair.twin).toBeDefined();
     expect(pair.mesh.position.subtract(pair.twin!.position).length()).toBeCloseTo(.66*.64);
@@ -133,4 +135,21 @@ describe('CP15 7-role weaponEffects', () => {
     scene.dispose();
     engine.dispose();
   });
+});
+
+it('keeps electricity visible and tracks moving targets between damaging shots',()=>{
+  const engine=new NullEngine(),scene=new Scene(engine);
+  const fx=createWeaponEffects(scene);
+  const tower=makeTower(1,'railgun',{targetId:2,electricEnds:[{x:2,z:2}]});
+  const snap=makeSnap([tower]);
+  fx.render(snap,snap,10,[]);
+  const beam=fx.currents.get(1)!.mesh;
+  const before=beam.getVerticesData('position')!.slice();
+  const next=makeSnap([{...tower,electricEnds:[{x:3,z:2}]}]);
+  fx.render(snap,next,45,[]);
+  expect(fx.currents.get(1)?.mesh).toBe(beam);
+  expect(beam.getVerticesData('position')).not.toEqual(before);
+  fx.render(next,makeSnap(),46,[]);
+  expect(beam.isDisposed()).toBe(true);
+  fx.dispose();scene.dispose();engine.dispose();
 });

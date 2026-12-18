@@ -27,7 +27,7 @@ test('all declared numeric fields round trip through a profile-specific JSON doc
   const values = Object.fromEntries([...fields].map(([path,f])=>[path,f.value]));
   const doc = balanceDocument('legacy',values);
   expect(doc).toMatchObject({schemaVersion:1,profileId:'legacy',settings:{
-    stages:{8:{waves:{38:{hp:100}}}},rewards:{slotChance:60,powerChance:0.02},towers:{gatling:{levels:{1:{damage:6}}}}
+    stages:{8:{waves:{38:{hp:100}}}},rewards:{slotChance:60,powerChance:75},towers:{gatling:{levels:{1:{damage:6}}}}
   }});
   expect(readBalanceDocument('legacy',JSON.parse(JSON.stringify(doc)))).toEqual(values);
   expect(() => readBalanceDocument('other',doc)).toThrow('hồ sơ khác');
@@ -126,8 +126,8 @@ test('dropping both rewards respects custom caps and amounts, old point investme
     'rewards.doubleChance':100,'rewards.largeAward':4,'rewards.powerChance':100,'rewards.powerPercent':2.75,
     'rewards.maxPowerDrops':1,'stars.damagePercent':3.5,'stars.pointsPerStar':2,'stars.threeStarHealth':80});
   const rewards = createMatchRewards(config,()=>0);
-  rewards.onKill(true,()=>{});
-  rewards.onKill(true,()=>{});
+  rewards.onKill(true,()=>{},1);
+  rewards.onKill(true,()=>{},1);
   expect(rewards.state).toEqual({eliteLimit:4,power:{gatling:2.75}});
   expect(createMatchRewards(config,()=>0).state).toEqual({eliteLimit:1,power:{}});
   const db = memory();
@@ -141,4 +141,17 @@ test('dropping both rewards respects custom caps and amounts, old point investme
   const loaded = createProgress(()=>db);
   expect(loaded.damagePercent('gatling')).toBe(17.25);
   expect(loaded.apply(levels[1]).towers[0].levels[0].stats.damage).toBeCloseTo(6*1.1725);
+});
+
+test('legacy rail settings preserve valid overrides and use the new defaults on all stages',()=>{
+  const values=readBalanceDocument('legacy',{schemaVersion:1,profileId:'legacy',settings:{
+    towers:{railgun:{levels:{1:{width:.6,pierceLimit:5,damage:93}}}}
+  }});
+  expect(values).toEqual({'towers.railgun.levels.1.damage':93});
+  for(const stage of stages){
+    const tower=configuredLevel(stage,values).towers.find(t=>t.type==='railgun')!;
+    expect(tower.levels[0].stats.damage).toBe(93);
+    expect(tower.levels.map(l=>l.stats.range)).toEqual([2,2.14,2.28,2.28]);
+    expect(tower.levels.every(l=>l.stats.weapon?.kind==='electric')).toBe(true);
+  }
 });

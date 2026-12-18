@@ -4,7 +4,7 @@ import type { GameReadModel, GameUpdate } from '../app/game';
 import { synthesize, type SoundCue } from './sounds';
 
 const interval: Partial<Record<SoundCue,number>> = {
-  gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.14,
+  gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.165,
   pulse:.21, hit:.13, blast:.14, escaped:.6, select:.06, deny:.15,
 };
 const storageKey='outpost.audio.v1';
@@ -181,9 +181,11 @@ export function createGameAudio(music?:Music) {
         if(snap.phase==='combat' && old.snapshot.phase!=='combat') play('start');
         if(results.some(r=>!r.accepted)) play('deny');
         if(results.some(r=>r.accepted && r.action==='nuclear')) play('nuclear');
+        if(snap.phase==='combat' && snap.towers.some(t=>t.state==='ready' && t.targetId!==null && t.electricEnds?.length)) play('railgun');
         const areaCasts=new Set<number>();
         for(const event of events) {
           switch(event.type) {
+            case 'EliteSlotsGained': play('upgrade'); break;
             case 'TowerBuilt': play('build'); break;
             case 'TowerUpgraded': play('upgrade'); break;
             case 'TowerSold': play('sell'); break;
@@ -213,7 +215,10 @@ export function createGameAudio(music?:Music) {
       }
     };
   }
-  return {mount,dispose(){
+  return {mount,previewElectric(){
+    if(!context) activate();
+    play('railgun');
+  },dispose(){
     stop();
     buffers.clear();
     if(context && context.state!=='closed') void context.close().catch(()=>{});

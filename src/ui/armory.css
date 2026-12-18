@@ -17,7 +17,9 @@
 .armory canvas:active{cursor:grabbing}
 .armory small{color:#b9cddd}
 .armory-levels{display:flex;justify-content:center;gap:6px;width:100%;padding:12px}
-.armory-levels button{flex:1}
+.armory-levels button{flex:1;white-space:nowrap;padding-inline:4px}
+.armory-levels button:last-child{flex:1.7;color:#ffcb80}
+@media(max-width:980px){.armory-levels{gap:3px;padding-inline:4px}.armory-levels button{font-size:12px}}
 .armory article{align-self:center}
 .armory-meta{margin:6px 0 14px;color:#ffd28a;font-weight:600}
 .armory dt{font-weight:700;margin-top:12px;color:var(--mint)}

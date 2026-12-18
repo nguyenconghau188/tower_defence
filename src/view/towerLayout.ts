@@ -13,7 +13,7 @@ export function towerLayout(type: TowerType, level: TowerSnapshot['level']) {
     case 'pulse': return { xs:[0], y:.19, z:.58 };
     case 'laser': return { xs:[0], y:.15, z:.728 };
     case 'flame': return { xs:[0], y:.11, z:.83 };
-    case 'railgun': return { xs:[0], y:.14, z:.755 };
+    case 'railgun': return { xs:[0], y:.89, z:0 };
     default: return { xs:[0], y:0, z:0 };
   }
 }

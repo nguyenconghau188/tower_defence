@@ -937,7 +937,7 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
       events: [{ id: 10, tick: 4, type: 'TowerUpgraded', towerId: 5, towerType: 'pulse', level: 3, cost: 242 }],
       results: [{ requestId: '0:3', tick: 4, accepted: true }],
     });
-    expect(upgradeBtn.textContent).toContain('4');
+    expect(upgradeBtn.textContent).toContain('Siêu vũ khí miễn phí');
     expect(upgradeBtn.disabled).toBe(false);
     expect(root.textContent).toContain('Đã nâng cấp Trụ băng lên cấp 3 (-242 tiền).');
   });
@@ -1300,12 +1300,12 @@ it('shows both reward icons only on receipt, saves once, translates and clears t
     emit({state, events});
     emit({state, events});
     expect(notices.querySelectorAll('svg')).toHaveLength(2);
-    expect(notices.textContent).toContain('+2 suất cấp 4');
+    expect(notices.textContent).toContain('+2 suất Siêu vũ khí');
     expect(notices.textContent).toContain('Tháp phun lửa +1%');
     expect(progress.damagePercent('flame')).toBe(1);
     expect(save).toHaveBeenCalledTimes(1);
     language('en');
-    expect(notices.textContent).toContain('+2 level 4 slots');
+    expect(notices.textContent).toContain('+2 Superweapon slots');
     expect(notices.textContent).toContain('Flamethrower +1%');
     expect(notices.textContent).toContain('Permanent damage boost');
     language('vi');
@@ -1333,10 +1333,49 @@ it('uses the current limit and damage bonus for installed and newly placed tower
   const {root, emit} = setupHud(state, {unlocked: true, clear: vi.fn(), change: vi.fn()});
   const quick = root.querySelector<HTMLButtonElement>('.tower-quick button')!;
   expect(quick.disabled).toBe(true);
-  expect(quick.title).toContain('Hết suất cấp 4 (3/3)');
+  expect(quick.title).toContain('Hết suất Siêu vũ khí (3/3)');
+  const slots=root.querySelector('.elite-slots')!;
+  expect(slots.textContent).toContain('Siêu vũ khí 0/3');
+  expect(slots.textContent).toContain('Nhặt thêm +0');
   emit({state: {...state, snapshot: makeSnapshot({towers, rewards: {eliteLimit: 4, power: {gatling: 1}}})}});
   expect(quick.disabled).toBe(false);
   expect(quick.title).toContain('(3/4)');
+  expect(slots.textContent).toContain('Siêu vũ khí 1/4');
+  expect(slots.textContent).toContain('Nhặt thêm +1');
   expect(root.textContent).toContain('ST: 6.06');
   expect(root.querySelector('.hud-readout-grid')!.textContent).toContain('15.76');
+  const reserved=towers.map(t=>t.level===3?{...t,upgradingTo:4 as const}:t);
+  emit({state:{...state,snapshot:makeSnapshot({towers:reserved,rewards:{eliteLimit:4,power:{}}})}});
+  expect(slots.textContent).toContain('Siêu vũ khí 0/4');
+  emit({state:{...state,snapshot:makeSnapshot({towers:reserved.slice(1),rewards:{eliteLimit:4,power:{}}})}});
+  expect(slots.textContent).toContain('Siêu vũ khí 1/4');
+  expect(slots.textContent).toContain('Nhặt thêm +1');
+});
+
+it('flies both drops from a kill, freezes on pause and removes them on arrival or disposal',()=>{
+  const state=makeState({epoch:1,snapshot:makeSnapshot({phase:'combat'})});
+  const {root,emit,instance}=setupHud(state,{unlocked:true,clear:vi.fn(),change:vi.fn()});
+  const events:GameUpdate['events']=[
+    {type:'EliteSlotsGained',id:7,tick:1,amount:1,limit:4},
+    {type:'TowerPowerGained',id:8,tick:1,towerType:'laser',amount:1},
+  ];
+  const dropOrigins={7:{x:350,y:450},8:{x:350,y:450}};
+  emit({state,events,visualTime:1,dropOrigins});
+  const shards=()=>root.querySelectorAll<HTMLElement>('.reward-shard');
+  expect(shards()).toHaveLength(2);
+  expect(shards()[0].style.transform).toContain('350px,450px');
+  expect(Array.from(shards(),node=>node.textContent)).toEqual(['+1','+1%']);
+  emit({state,visualTime:14});
+  const raised=shards()[0].style.transform;
+  expect(raised).not.toBe(shards()[1].style.transform);
+  emit({state:{...state,paused:true},visualTime:14});
+  expect(shards()[0].style.transform).toBe(raised);
+  emit({state,visualTime:47});
+  expect(shards()[0].classList.contains('landed')).toBe(true);
+  emit({state,visualTime:54});
+  expect(shards()).toHaveLength(0);
+  emit({state,events:[{...events[0],id:9}],visualTime:55,dropOrigins:{9:dropOrigins[7]}});
+  expect(shards()).toHaveLength(1);
+  instance.dispose();
+  expect(shards()).toHaveLength(0);
 });

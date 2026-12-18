@@ -90,10 +90,10 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
     },
     {
       towerType: 'railgun',
-      name: 'Pháo điện từ',
+      name: 'Tháp điện',
       unlockWave: 13,
-      role: 'Bắn tia xuyên thẳng tầm xa, xuyên 95% giáp.',
-      counterNote: 'Diệt hàng dài quái giáp nặng và bọ kháng băng.',
+      role: 'Phóng điện vào tối đa 10 mục tiêu mặt đất cùng lúc, xuyên 95% giáp.',
+      counterNote: 'Đặt sát khúc cua để đánh nhiều quái trong tầm ngắn.',
     },
     {
       towerType: 'laser',
@@ -143,13 +143,13 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       name: 'Bọ giáp nặng',
       introducedAtWave: 6,
       trait: 'Giáp rất dày, giảm mạnh sát thương đạn thường.',
-      counterNote: 'Dùng tên lửa hoặc pháo điện từ để xuyên giáp.',
+      counterNote: 'Dùng tên lửa hoặc tháp điện để xuyên giáp.',
     },
     {
       enemyType: 'wasp',
       name: 'Ong bay',
       introducedAtWave: 8,
-      trait: 'Bay theo đường nét đứt, tránh xe tăng, lửa và pháo điện từ.',
+      trait: 'Bay theo đường nét đứt, tránh xe tăng, lửa và tháp điện.',
       counterNote: 'Gatling, tên lửa và laser đều bắn được quái bay.',
     },
     {
@@ -164,7 +164,7 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       name: 'Bọ kháng băng',
       introducedAtWave: 12,
       trait: 'Kháng 75% hiệu ứng làm chậm từ trụ băng.',
-      counterNote: 'Dùng sát thương trực tiếp cao như pháo điện từ hoặc tên lửa.',
+      counterNote: 'Dùng sát thương trực tiếp cao như tháp điện hoặc tên lửa.',
     },
     {
       enemyType: 'splitter',

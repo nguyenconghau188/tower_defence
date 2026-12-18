@@ -1,9 +1,10 @@
+import {CreateGround} from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import {ShaderMaterial} from '@babylonjs/core/Materials/shaderMaterial';
 import type {Scene} from '@babylonjs/core/scene';
 
 export const finish={
-  rubber:'#10141d', graphite:'#303844', steel:'#788699',
-  silver:'#b8c3cf', edge:'#e1ebf5', red:'#e51b30', crimson:'#981329',
+  rubber:'#10141d', graphite:'#354358', steel:'#8296ad',
+  silver:'#c2d2e3', edge:'#e8f3ff', red:'#ef2539', crimson:'#981329',
   sensor:'#69eeff'
 } as const;
 
@@ -24,31 +25,67 @@ export function towerFinish(scene:Scene){
       uniform mat4 worldViewProjection;
       uniform mat4 worldView;
       varying vec3 tint;
+      varying vec3 local;
       varying vec3 n;
       void main(){
         gl_Position=worldViewProjection*vec4(position,1.);
         n=mat3(worldView)*normal;
+        local=position;
         tint=color.rgb;
       }`,
     fragmentSource:`
       precision highp float;
       varying vec3 tint;
+      varying vec3 local;
       varying vec3 n;
       void main(){
         vec3 N=normalize(n);
         vec3 R=reflect(vec3(0.,0.,1.),N);
-        float light=clamp(dot(N,normalize(vec3(-.48,.72,-.50))),0.,1.);
-        float metal=(1.-smoothstep(.11,.34,abs(tint.b-tint.r)))*smoothstep(.12,.43,tint.g);
-        float band=dot(R,normalize(vec3(.31,.92,-.24)));
-        float strip=1.-smoothstep(.015,.20,abs(band-.63));
-        float rim=pow(max(0.,1.-abs(N.z)),3.);
-        vec3 base=tint*(.52+.56*light);
-        vec3 sky=mix(vec3(.70,.78,.91),vec3(.97,1.,1.),smoothstep(-.1,.65,R.y));
-        vec3 reflected=tint*sky*(.52+.27*light+.21*smoothstep(-.2,.35,R.y));
-        vec3 spec=sky*(strip*.27+.23*rim+.065*max(0.,R.y));
-        vec3 rgb=mix(base,reflected,metal)+spec*(.08+.92*metal);
-        float accent=smoothstep(.20,.56,max(tint.r,tint.b)-min(tint.r,tint.g));
-        gl_FragColor=vec4(max(rgb,tint*accent*.91),1.);
+        float light=max(0.,dot(N,normalize(vec3(-.55,.72,-.51))));
+        float chroma=max(max(tint.r,tint.g),tint.b)-min(min(tint.r,tint.g),tint.b);
+        float metal=(1.-smoothstep(.17,.32,chroma))*smoothstep(.08,.32,tint.g);
+        float glass=smoothstep(.32,.61,chroma)*smoothstep(.52,.88,max(tint.g,tint.b));
+        float rim=pow(1.-min(1.,abs(N.z)),3.);
+        // Broad cool skylight and narrow warm bounce across the curved armour.
+        float sweep=dot(R,vec3(.31,.90,-.24))+.32*local.x+.18*local.z;
+        float strip=1.-smoothstep(.02,.22,abs(sweep-.64));
+        float bounce=1.-smoothstep(.02,.15,abs(sweep+.59));
+        float shade=smoothstep(-.28,.58,local.y+.19*local.z);
+        vec3 sky=mix(vec3(.46,.60,.82),vec3(1.,.99,.94),smoothstep(-.68,.36,R.y));
+        vec3 base=tint*(.47+.60*light)*mix(.77,1.04,shade);
+        vec3 alloy=tint*sky*(.63+.38*light+.19*shade);
+        vec3 spec=vec3(.84,.96,1.)*(.33*strip+.26*rim)+vec3(1.,.76,.54)*bounce*.15;
+        vec3 rgb=mix(base,alloy,metal)+spec*(.12+.88*metal);
+        rgb=max(rgb,tint*smoothstep(.29,.7,chroma)*.86);
+        gl_FragColor=vec4(mix(rgb,tint*1.10+vec3(.05+.25*strip),glass),1.);
       }`
   },{attributes:['position','normal','color'],uniforms:['worldViewProjection','worldView']});
+}
+
+// A soft contact shadow anchors the model against transparent gallery backgrounds.
+// Combat already has terrain shadows in groundLight.
+export function studioShadow(scene:Scene){
+  const plane=CreateGround('studio-shadow',{width:2,height:2},scene);
+  const shade=new ShaderMaterial('studio-shadow',scene,{
+    vertexSource:`
+      precision highp float;
+      attribute vec3 position;
+      uniform mat4 worldViewProjection;
+      varying vec2 point;
+      void main(){
+        point=position.xz;
+        gl_Position=worldViewProjection*vec4(position,1.);
+      }`,
+    fragmentSource:`
+      precision highp float;
+      varying vec2 point;
+      void main(){
+        float d=length(point);
+        float opacity=.76*(1.-smoothstep(.28,.88,d));
+        gl_FragColor=vec4(.008,.019,.046,opacity);
+      }`
+  },{attributes:['position'],uniforms:['worldViewProjection'],needAlphaBlending:true});
+  plane.material=shade;
+  plane.isPickable=false;
+  return plane;
 }

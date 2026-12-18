@@ -17,17 +17,16 @@ function enemy(id = 1, x = 1, armor = 0): EnemySnapshot {
     pathDistance: x, hp: 100, maxHp: 100, armor };
 }
 describe('CP-12 weapon dispatch', () => {
-  it('rail pierces unique live enemies in distance order, with width, limit and high armor pierce', () => {
+  it('hits ten unique ground enemies in a short circle, respecting priority and armor', () => {
     const stats = allTowers[4].levels[0].stats;
-    const near = enemy(3, 1, 18), far = enemy(1, 3, 18);
-    const targets = [far, near, near, { ...enemy(4, 2), position: { x: 2, z: .31 } }, { ...enemy(5), hp: 0 }];
-    const shot = fireWeapon(10, 9, origin, far, targets, stats, 1);
+    const group = Array.from({length:12},(_,i)=>({...enemy(i+1,1,18),hp:100-i,
+      position:{x:0,z:i%2?2:-2}}));
+    const targets = [...group,group[0],enemy(20,2.01),{...enemy(21),hp:0},
+      {...enemy(22),buried:true},{...enemy(23),enemyType:'wasp' as const},{...enemy(24),enemyType:'flash' as const}];
+    const shot = fireWeapon(10,9,origin,group[0],targets,stats,1,1,'strong');
     if (shot.kind !== 'instant') throw new Error('instant expected');
-    expect(shot.hits.map(e => e.id)).toEqual([3, 1]);
+    expect(shot.hits.map(e=>e.id)).toEqual([1,2,3,4,5,6,7,8,9,10]);
     expect(shot.hits[0].hp).toBeCloseTo(10.9);
-    const limited = fireWeapon(11, 9, origin, far, targets,
-      { ...stats, weapon: { ...stats.weapon, pierceLimit: 1 } }, 2);
-    expect(limited.kind === 'instant' && limited.hits.map(e => e.id)).toEqual([3]);
   });
   it('flame damages only cone targets and refreshes burn without postponing cadence or burning corpses', () => {
     const stats = allTowers[5].levels[0].stats;
