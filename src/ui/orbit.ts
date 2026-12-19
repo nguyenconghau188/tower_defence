@@ -22,6 +22,10 @@ const interceptor = `
   <circle cx="-32" cy="-29" r="1.7" fill="#ff5735"/><circle cx="-35" cy="30" r="1.6" fill="#80fff0"/>
 </svg>`;
 
+// The airframe is centered at 79% of the SVG including its exhaust.
+// Keep the warning ring in the display plane while the ship banks.
+const passingShip = `${interceptor}<i class="proximity-ring"></i>`;
+
 export const orbitalScene=`<div class="orbital-scene" aria-hidden="true">
   <svg width="0" height="0" aria-hidden="true"><defs>
     <linearGradient id="alloy" x2=".22" y2="1">
@@ -39,8 +43,8 @@ export const orbitalScene=`<div class="orbital-scene" aria-hidden="true">
     </radialGradient>
     </defs></svg>
   <div class="viewport">
-    <div class="patrol">${interceptor}</div>
-    <div class="wingman">${interceptor}</div>
+    <div class="patrol">${passingShip}</div>
+    <div class="wingman">${passingShip}</div>
     <div class="horizon-strikes"><i></i><i></i><i></i><i></i></div>
   </div>
   <i></i><i></i>

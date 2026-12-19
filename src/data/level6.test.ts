@@ -17,7 +17,7 @@ test('one spiral wraps the central greenhouse and wasps take a shortcut from the
   expect(road.sample(road.length).position).toEqual({x:11.5,z:6.5});
   expect(air.sample(air.length).position.x).toBeCloseTo(11.5);
   expect(air.sample(air.length).position.z).toBeCloseTo(6.5);
-  expect(level.waves).toHaveLength(34);
+  expect(level.waves).toHaveLength(29);
   expect(level.waves.at(-1)!.spawns.filter(e=>e.boss).map(e=>e.boss)).toEqual(['matriarch','queen']);
 });
 test('the beds and nest block construction but a tank fits between both coils',()=>{
@@ -41,7 +41,7 @@ test('the Matriarch summons runners on the outer coil',()=>{
 });
 test('mixed defence holds the greenhouse',()=>{
   const run=play(upgradedRun(level,5,6),'I',['gatling','missile','pulse','flame','railgun','laser'],601);
-  expect(run.completed).toBe(34);
+  expect(run.completed).toBe(29);
   expect(run.phase).toBe('won');
 },120000);
 test('ground-only defence loses to the airborne waves',()=>{

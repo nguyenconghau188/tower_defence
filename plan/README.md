@@ -8,7 +8,7 @@ Người mới có thể đặt trụ và chơi sau khi đọc vài dòng. Giữ
 
 ## Chiến dịch đang chạy
 
-Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ màn 09 trở đi. Lưới 24 cột × 14 hàng. Các màn dùng chung 20 độ bền ban đầu và lịch mở trụ. Đoàn Bình Minh đi từ tiền đồn trên Sao Hỏa tới Mặt Trăng. Mỗi màn có intro bỏ qua được, mục tiêu riêng và đoạn kết khi thắng.
+Số đợt của màn 01–08 lần lượt là 24, 26, 28, 30, 30, 29, 28 và 30. Lưới 24 cột × 14 hàng. Các màn dùng chung 20 độ bền ban đầu và lịch mở trụ. Đoàn Bình Minh đi từ tiền đồn trên Sao Hỏa tới Mặt Trăng. Mỗi màn có intro bỏ qua được, mục tiêu riêng và đoạn kết khi thắng.
 
 | Màn | Đợt | Tiền đầu | Cách chơi | Boss cuối |
 | --- | ---: | ---: | --- | --- |
@@ -16,10 +16,10 @@ Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ m
 | [02 · Hẻm núi Lam](../src/data/level2.ts) | 26 | 360 | Giữ bãi đáp. Canh đường hầm, bão giảm tầm và khiên bảo vệ đàn quái | Hộ vệ Lam |
 | [03 · Trạm kiểm dịch Phobos](../src/data/level3.ts) | 28 | 390 | Giữ cửa cách ly. Trọng lực yếu tăng 25% tốc độ quái mặt đất trong 10 giây | Mẫu Hậu Phobos |
 | [04 · Lõi tàu Bình Minh](../src/data/level4.ts) | 30 | 490 | Phòng thủ hai cửa, giữ lõi giữa tàu. Bọ mẹ tách thành 4 bọ con | Kẻ phá cửa |
-| [05 · Đoàn xe Mặt Trăng](../src/data/level5.ts) | 32 | 540 | Hộ tống xe cuối qua 3 chặng, đổi hang ở đợt 12 và 23. Bán trụ lúc nghỉ hoàn 100% | Thợ săn Nguyệt thực |
-| [06 · Nhà kính Trăng non](../src/data/level6.ts) | 34 | 580 | Giữ nhà kính ở tâm đường xoắn ốc. Đặt trụ giữa hai vòng và canh ong bay tắt từ bên phải ở đợt 3 trở đi. Trọng lực yếu ở đợt 4, 8, 12, 16, 20, 24, 28, 32 và 34 | Mẫu Hậu Phobos và Ong chúa |
-| [07 · Đài tiếp sóng Selene](../src/data/level7.ts) | 36 | 620 | Canh vòng vàng nơi Bọ đào hang trồi lên, phòng không và phá khiên bảo vệ quái thường | Hộ vệ Lam và Thợ săn Nguyệt thực |
-| [08 · Trạm băng Shackleton](../src/data/level8.ts) | 38 | 660 | Giữ trạm bơm cấp nước cho nhà kính. Hai đường gặp nhau ở nút vàng. Bão băng giảm 20% tầm bắn trong 10 giây | Hộ vệ Lam và Ong chúa |
+| [05 · Đoàn xe Mặt Trăng](../src/data/level5.ts) | 30 | 540 | Hộ tống xe cuối qua 3 chặng, đổi hang ở đợt 11 và 21. Bán trụ lúc nghỉ hoàn 100% | Thợ săn Nguyệt thực |
+| [06 · Nhà kính Trăng non](../src/data/level6.ts) | 29 | 580 | Giữ nhà kính ở tâm đường xoắn ốc. Đặt trụ giữa hai vòng và canh ong bay tắt từ bên phải ở đợt 3 trở đi. Trọng lực yếu ở đợt 4, 8, 12, 16, 20, 24, 28 và 29 | Mẫu Hậu Phobos và Ong chúa |
+| [07 · Đài tiếp sóng Selene](../src/data/level7.ts) | 28 | 620 | Canh vòng vàng nơi Bọ đào hang trồi lên, phòng không và phá khiên bảo vệ quái thường | Hộ vệ Lam và Thợ săn Nguyệt thực |
+| [08 · Trạm băng Shackleton](../src/data/level8.ts) | 30 | 660 | Giữ trạm bơm cấp nước cho nhà kính. Hai đường gặp nhau ở nút vàng. Bão băng giảm 20% tầm bắn trong 10 giây | Hộ vệ Lam và Ong chúa |
 
 ## Vòng chơi đã chốt
 

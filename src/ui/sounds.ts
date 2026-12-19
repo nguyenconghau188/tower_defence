@@ -9,13 +9,12 @@ type Layer = [start: number, length: number, fromHz: number, toHz: number, level
 const notes = (frequencies: number[], step: number, length: number): Layer[] =>
   frequencies.map((hz, i) => [i*step,length,hz,hz,.29,'tone']);
 
-const recipes: Record<Cue, Layer[]> = {
+const recipes: Record<Cue, Layer[] | typeof electricCrackle> = {
   gatling: [[0,.072,290,81,.38],[0,.052,0,0,.36,'hiss'],[.015,.052,1750,840,.085,'metal']],
   tank: [[0,.38,154,41,.61],[0,.19,0,0,.52,'rumble'],[0,.065,0,0,.28,'hiss']],
   missile: [[0,.32,240,890,.14,'buzz'],[0,.36,0,0,.39,'hiss'],[0,.24,0,0,.38,'rumble']],
   pulse: [[0,.36,0,0,.17,'hiss'],[0,.36,1318,1250,.18,'tone'],[.07,.42,1975,1860,.13,'tone'],[.12,.32,2637,2500,.08,'tone']],
-  railgun: [[0,.31,185,110,.26,'buzz'],[0,.12,1650,420,.19,'metal'],[0,.09,0,0,.29,'hiss'],
-    [.052,.16,740,235,.18,'buzz'],[.085,.075,0,0,.25,'hiss'],[.14,.11,1240,520,.13,'metal']],
+  railgun: electricCrackle,
   flame: [[0,.26,0,0,.46,'rumble'],[0,.22,0,0,.21,'hiss'],[0,.21,92,57,.13,'buzz']],
   laser: [[0,.175,1180,855,.142,'buzz'],[.018,.17,1760,1280,.074]],
   nuclear: [[0,.13,0,0,.38,'hiss'],[0,.82,182,36,.61],[.04,1.95,0,0,.73,'rumble'],[.28,1.18,82,31,.32]],
@@ -38,8 +37,42 @@ const recipes: Record<Cue, Layer[]> = {
 export type SoundCue = Cue;
 export const cues = Object.keys(recipes) as Cue[];
 
-export function synthesize(cue: Cue, rate: number) {
+// Two uneven bursts of band-limited noise. Each tiny arc strikes quickly,
+// then dies away before the next one, without a pitched oscillator.
+function electricCrackle(rate: number, variant: number) {
+  const samples = new Float32Array(Math.ceil(rate * .21));
+  let seed = 34981 + variant * 7919;
+  function random() {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  const fast = 1 - Math.exp(-2*Math.PI*5200/rate);
+  const slow = 1 - Math.exp(-2*Math.PI*480/rate);
+  const decay = Math.exp(-1/(rate*.0018));
+  for (const start of [0, .095 + random()*.025]) {
+    const duration = .052 + random()*.026;
+    let high = 0, low = 0, spark = 0, next = 0;
+    const offset = Math.floor(start * rate);
+    for (let i = 0; i < duration*rate; i++) {
+      const t = i/rate;
+      if (t >= next) {
+        spark = i === 0 ? 1 : .4 + random()*.6;
+        next = t + .002 + random()*.009;
+      }
+      const noise = random()*2-1;
+      high += fast*(noise-high);
+      low += slow*(noise-low);
+      const envelope = Math.min(1,t/.00035) * (1-t/duration)**.65;
+      samples[offset+i] = Math.tanh((high-low)*(.19 + spark*.93)*envelope);
+      spark *= decay;
+    }
+  }
+  return samples;
+}
+
+export function synthesize(cue: Cue, rate: number, variant = 0) {
   const layers = recipes[cue];
+  if (typeof layers === 'function') return layers(rate, variant);
   const samples = new Float32Array(Math.ceil(rate*Math.max(...layers.map(([t,len])=>t+len))));
   let seed = 34981;
   for (const [start,length,from,to,volume,timbre] of layers) {

@@ -107,8 +107,12 @@ describe('app clock/event/lifecycle integration', () => {
     for (let i = 0; i < 5; i++) { s.game.setPaused(true); s.game.setSpeed(2); s.game.restart(); expect(s.engine.scenes).toHaveLength(1); expect(s.game.getState()).toMatchObject({ paused: false, speed: 1, hoverCell: null, preview: null, snapshot: { tick: 0, towers: [] } }); }
     staleListener.mockClear(); expect(old.startWave()).toBeNull(); old.restart();
     s.frame(0); s.frame(100); expect(s.game.getState().snapshot.phase).toBe('preparing'); expect(staleListener).not.toHaveBeenCalled();
-    expect(add).toHaveBeenCalledTimes(20); expect(remove).toHaveBeenCalledTimes(20);
-    s.game.dispose(); s.game.dispose(); expect(remove).toHaveBeenCalledTimes(24);
+    const events = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave', 'wheel'];
+    for (const type of events) {
+      expect(add.mock.calls.filter(([name]) => name === type)).toHaveLength(5);
+      expect(remove.mock.calls.filter(([name]) => name === type)).toHaveLength(5);
+    }
+    s.game.dispose(); s.game.dispose(); expect(remove).toHaveBeenCalledTimes(6 * events.length);
     expect(s.disposers.every(d => d.mock.calls.length === 1)).toBe(true);
     expect(s.engine.scenes).toHaveLength(0); expect(s.engine.stopRenderLoop).toHaveBeenCalled();
   });
@@ -339,12 +343,10 @@ describe('app clock/event/lifecycle integration', () => {
       };
     };
 
-    const dispatchCanvasDown = (clientX: number, clientY: number) => {
-      const evt = new Event('pointerdown');
-      Object.defineProperty(evt, 'button', { value: 0 });
-      Object.defineProperty(evt, 'clientX', { value: clientX });
-      Object.defineProperty(evt, 'clientY', { value: clientY });
-      s.canvas.dispatchEvent(evt);
+    const dispatchCanvasClick = (clientX: number, clientY: number) => {
+      for (const type of ['pointerdown', 'pointerup']) {
+        s.canvas.dispatchEvent(Object.assign(new Event(type), { button: 0, clientX, clientY }));
+      }
     };
 
     const firstHit = projectCell(4.5, 1.5);
@@ -352,7 +354,7 @@ describe('app clock/event/lifecycle integration', () => {
 
     // Cancel build mode -> clicking first tower selects #1 without Build dispatch/spend
     s.game.selectTower(null);
-    dispatchCanvasDown(firstHit.clientX, firstHit.clientY);
+    dispatchCanvasClick(firstHit.clientX, firstHit.clientY);
     expect(s.game.getState().inspectedTowerId).toBe(1);
     s.frame(40);
     expect(s.batches.at(-1)!.results).toHaveLength(0);
@@ -360,11 +362,11 @@ describe('app clock/event/lifecycle integration', () => {
     expect(s.game.getState().snapshot.towers).toHaveLength(2);
 
     // Select #2, re-enable build mode, pause -> clicking first tower selects #1 without Build dispatch/spend
-    dispatchCanvasDown(secondHit.clientX, secondHit.clientY);
+    dispatchCanvasClick(secondHit.clientX, secondHit.clientY);
     expect(s.game.getState().inspectedTowerId).toBe(2);
     s.game.selectTower('tank');
     s.game.setPaused(true);
-    dispatchCanvasDown(firstHit.clientX, firstHit.clientY);
+    dispatchCanvasClick(firstHit.clientX, firstHit.clientY);
     expect(s.game.getState().inspectedTowerId).toBe(1);
 
     s.game.setPaused(false);

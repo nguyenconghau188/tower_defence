@@ -58,6 +58,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   let relocated=0;
   while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < (config.stage===8?150000:100000)) {
     const s = sim.snapshot();
+    let redeploying=false;
     if(config.stage===5 && s.phase!=='combat'){
       const leg=convoyLeg(s.wave.next??1);
       const z=[2,7,11][leg];
@@ -68,6 +69,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
       })));
       if(s.phase==='intermission' && relocated!==leg){
         relocated=leg;
+        redeploying=true;
         for(const tower of s.towers) send({type:'SellTower',towerId:tower.id});
         for(const [i,towerType] of (['gatling','missile','pulse','gatling','missile','gatling'] as const).entries()){
           send({type:'BuildTower',towerType,cell:cells[i]});
@@ -79,13 +81,13 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
       const cell=type && placement(type).find(c=>queryBuild(config,s,type,c).verdict.accepted);
       if(type && cell) send({type:'BuildTower',towerType:type,cell});
       else send({type:'StartWave',manual:true});
-    }else if(s.phase!=='combat'&&!s.towers.some(t=>t.state==='deploying')){
+    }else if(!redeploying && s.phase!=='combat'&&!s.towers.some(t=>t.state==='deploying')){
       const reserve=config.stage===1 && types.includes('missile') && (s.wave.next===5 || s.wave.next===6) && !s.towers.some(t=>t.towerType==='missile');
       const site=reserve && placement('missile').find(c=>queryBuild(config,s,'missile',c).verdict.accepted);
       // Save early-start bonuses, then spend extra slots before Shackleton's
       // last solo queen or the outpost finale.
       const saveSlots=(config.stage===1 && s.wave.next!==s.wave.total ||
-        config.stage===8 && (s.wave.next??0)<32) &&
+        config.stage===8 && (s.wave.next??0)<26) &&
         s.towers.filter(t=>t.level===4).length>=3;
       // At Shackleton reserve the remaining specializations for the shared road.
       const up=s.towers.find(t=>(!saveSlots || t.level!==3) && (config.stage!==8 || t.level!==3 || t.id===s.towers[0].id || t.towerType==='missile') &&

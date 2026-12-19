@@ -74,24 +74,37 @@ export const flightDiagram = `
   </g>
 </svg>`;
 
-// Static pitch ladder and graduated side tapes projected on the canopy.
+// Extra ticks beyond the clipping window keep both tapes populated during climbs.
+function flightTape(right: boolean) {
+  const x = right ? 656 : 64, direction = right ? -1 : 1;
+  return `<g class="flight-tape ${right ? 'altitude' : 'airspeed'}">
+    ${Array.from({length: 31}, (_, i) => {
+      const step = i - 15, y = 94 - step * 10;
+      const major = step % 5 === 0;
+      const label = step === 0 ? '00' : (step > 0 ? '+' : '−') + Math.abs(step * 2);
+      return `<path d="M${x} ${y}h${direction*(major ? 19 : 9)}"/>${major ?
+        `<text x="${x-direction*22}" y="${y+4}" fill="currentColor" stroke="none">${label}</text>` : ''}`;
+    }).join('')}
+  </g>`;
+}
+
 export const flightScale = `
-<svg class="flight-scale" viewBox="0 0 720 188" fill="none" stroke="currentColor" aria-hidden="true">
-  <g stroke-width="1.3">
+<svg class="flight-scale" viewBox="0 0 720 188" fill="none" stroke="currentColor" aria-hidden="true"
+     font-family="monospace" font-size="12" text-anchor="middle" stroke-width="1.3">
+  <defs><clipPath id="tape-window"><rect y="18" width="720" height="152"/></clipPath></defs>
+  <g clip-path="url(#tape-window)">
+    ${flightTape(false)}
+    ${flightTape(true)}
+  </g>
+  <path d="M64 18v152M656 18v152" opacity=".65"/>
+  <path class="tape-pointers" d="M89 89l-6 5 6 5zM631 89l6 5-6 5z" fill="currentColor"/>
+  <path d="M318 20h84M360 15v10m-30-8v6m60-6v6M350 166h20"/>
+  <g class="pitch-ladder">
     <path d="M230 52v6h69m122 0h69v-6M194 94h60m212 0h60"/>
     <path d="M230 136v-6h69m122 0h69v6" stroke-dasharray="9 4"/>
-    <path d="M64 18v152M656 18v152" opacity=".65"/>
-    ${Array.from({length:15},(_,i)=>{
-      const size=i%5===2?19:9;
-      return `<path d="M64 ${24+i*10}h${size}M656 ${24+i*10}h-${size}"/>`;
-    }).join('')}
-    <path d="M89 89l-6 5 6 5zM631 89l6 5-6 5z" fill="currentColor"/>
-    <path d="M318 20h84M360 15v10m-30-8v6m60-6v6M350 166h20"/>
-  </g>
-  <g fill="currentColor" stroke="none" font-family="monospace" font-size="12" text-anchor="middle">
-    <text x="213" y="62">05</text><text x="507" y="62">05</text>
-    <text x="213" y="134">−05</text><text x="507" y="134">−05</text>
-    <text x="43" y="48">+10</text><text x="43" y="98">00</text><text x="43" y="148">−10</text>
-    <text x="679" y="48">+10</text><text x="679" y="98">00</text><text x="679" y="148">−10</text>
+    <g fill="currentColor" stroke="none">
+      <text x="213" y="62">05</text><text x="507" y="62">05</text>
+      <text x="213" y="134">−05</text><text x="507" y="134">−05</text>
+    </g>
   </g>
 </svg>`;

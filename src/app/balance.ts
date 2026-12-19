@@ -1,8 +1,9 @@
+import { migrateWave, type Stage } from '../sim/stages';
 import { fields, validateBalance, type Balance } from '../data/balance';
 
 interface Settings { [key: string]: Settings | number }
 export interface BalanceDocument {
-  schemaVersion: 1;
+  schemaVersion: 2;
   profileId: string;
   settings: Settings;
 }
@@ -27,18 +28,25 @@ export function balanceDocument(profileId: string, values: Balance): BalanceDocu
     for (const part of parts) node = (node[part] ??= {}) as Settings;
     node[key] = value;
   }
-  return {schemaVersion: 1, profileId, settings};
+  return {schemaVersion: 2, profileId, settings};
 }
 
 export function readBalanceDocument(profileId: string, input: unknown): Balance {
   const invalid = 'Tệp cấu hình không hợp lệ.';
-  if (!isObject(input) || input.schemaVersion !== 1 || !isObject(input.settings) ||
+  if (!isObject(input) || (input.schemaVersion !== 1 && input.schemaVersion !== 2) || !isObject(input.settings) ||
       Object.keys(input).length !== 3 || typeof input.profileId !== 'string') throw new Error(invalid);
   if (input.profileId !== profileId) throw new Error('Tệp này thuộc hồ sơ khác.');
+  const legacy = input.schemaVersion === 1;
   const values: Balance = {};
   function collect(node: Record<string, unknown>, parent: string) {
     for (const [key, child] of Object.entries(node)) {
-      const path = parent + key;
+      let path = parent + key;
+      const wave = legacy && /^stages\.([5-8])\.waves\.([1-9]\d*)$/.exec(path);
+      if (wave) {
+        const next = migrateWave(Number(wave[1]) as Stage, Number(wave[2]));
+        if (next === null) continue;
+        path = parent + next;
+      }
       if (key.includes('.')) throw new Error(invalid);
       // Retire only the former lane weapon's fields, preserving all other profile overrides.
       if (/^towers\.railgun\.levels\.[1-4]\.(width|pierceLimit)$/.test(path) && typeof child==='number') continue;

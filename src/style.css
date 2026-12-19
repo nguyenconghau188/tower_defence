@@ -55,18 +55,18 @@ body {
 }
 
 
-:root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(285px, 24.8vw, 331px); --bar: 68px; }
+:root { --pad: clamp(10px, 1vw, 20px); --rail: clamp(264px, 22vw, 316px); --wave-rail: clamp(214px, 18vw, 272px); --bar: 54px; }
 #app {
   background:linear-gradient(#08121f80,#08121fb0),url('./ui/mars.png') center/cover #08121f;
 }
 #game-canvas {
   top: calc(var(--bar) + var(--pad) + 26px);
   left: calc(var(--rail) + var(--pad));
-  width: calc(100% - var(--rail) - 2 * var(--pad));
+  width: calc(100% - var(--rail) - var(--wave-rail) - 2 * var(--pad));
   height: calc(100% - var(--bar) - 2 * var(--pad) - 91px);
 }
 @media(max-width: 960px) {
-  :root { --rail: 44%; --bar: 52px; }
+  :root { --rail: 44%; --bar: 48px; }
   #game-canvas { left: 0; width: 100%; height: calc(52% - var(--bar) - 36px); }
 }
 

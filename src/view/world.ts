@@ -101,9 +101,15 @@ export function createWorld(scene: Scene, config: GameConfig) {
   const exhaust=rocketExhaust();
   const shellStarts = new Map<number, { offsets: ReturnType<ReturnType<typeof createTowerView>['tips']>; twin?: Mesh }>();
   const previews: Mesh[] = [];
+  // Interpolation may render the same pair of snapshots several times.
+  const oldTowers = new Map<number, SimSnapshot['towers'][number]>();
+  const towers = new Map<number, SimSnapshot['towers'][number]>();
+  const oldShells = new Map<number, SimSnapshot['projectiles'][number]>();
+  const shellIds = new Set<number>(), airborne = new Set<number>();
+  let lastPrevious: SimSnapshot | undefined, lastCurrent: SimSnapshot | undefined;
   const reconcile = <T extends { readonly id: number }>(map: Map<number, Mesh>, entities: readonly T[], create: (entity: T) => Mesh, update: (mesh: Mesh, entity: T) => void) => {
-    const alive = new Set(entities.map(e => e.id));
-    for (const [id, mesh] of map) if (!alive.has(id)) { mesh.dispose(); map.delete(id); }
+
+    for (const [id, mesh] of map) if (!shellIds.has(id)) { mesh.dispose(); map.delete(id); }
     for (const entity of entities) { let mesh = map.get(entity.id); if (!mesh) { mesh = create(entity); mesh.isPickable = false; map.set(entity.id, mesh); } update(mesh, entity); }
   };
   let previewKey = '';
@@ -135,8 +141,20 @@ export function createWorld(scene: Scene, config: GameConfig) {
       light?.update(current,previous,time,alpha);
       weather=current;
       creatures.render(previous, current, alpha, time, events);
-      const alive = new Set(current.towers.map(t => t.id));
-      for (const [id, rig] of tanks) if (!alive.has(id)) { rig.dispose(); tanks.delete(id); }
+      if (previous !== lastPrevious) {
+        oldTowers.clear(); oldShells.clear();
+        for (const t of previous.towers) oldTowers.set(t.id, t);
+        for (const p of previous.projectiles) oldShells.set(p.id, p);
+        lastPrevious = previous;
+      }
+      if (current !== lastCurrent) {
+        towers.clear(); shellIds.clear(); airborne.clear();
+        for (const t of current.towers) towers.set(t.id, t);
+        for (const p of current.projectiles) shellIds.add(p.id);
+        for (const e of current.enemies) if (e.enemyType === 'wasp') airborne.add(e.id);
+        lastCurrent = current;
+      }
+      for (const [id, rig] of tanks) if (!towers.has(id)) { rig.dispose(); tanks.delete(id); }
       for (const tower of current.towers) {
         const old = tanks.get(tower.id);
         if (old && (old.level !== tower.level || old.towerType !== tower.towerType)) { old.dispose(); tanks.delete(tower.id); }
@@ -146,8 +164,9 @@ export function createWorld(scene: Scene, config: GameConfig) {
         if (event.type === 'ShotFired') tanks.get(event.towerId)?.shot(event.tick);
       }
       for (const tower of current.towers) {
-        const old = previous.towers.find(t => t.id === tower.id);
-        tanks.get(tower.id)!.update({ ...tower, deployProgress: old ? old.deployProgress + (tower.deployProgress - old.deployProgress) * alpha : tower.deployProgress }, time);
+        const old = oldTowers.get(tower.id);
+        tanks.get(tower.id)!.update(old && old.deployProgress !== tower.deployProgress
+          ? { ...tower, deployProgress: old.deployProgress + (tower.deployProgress - old.deployProgress) * alpha } : tower, time);
       }
       const selected = inspectedId === null ? undefined : tanks.get(inspectedId);
       if (selected) {
@@ -161,7 +180,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
         selection.position.y=.092;
         selection.scaling.setAll(selected.root.scaling.x*(selected.towerType==='tank'?2.38:1.52));
         selection.visibility=.89+.11*Math.cos(time*.13);
-        const tower=current.towers.find(t=>t.id===inspectedId)!;
+        const tower=towers.get(inspectedId!)!;
         const radius=rangeFor(tower)??0;
         if(!selectedRange){
           selectedRange=CreateTorus('selected-range',{diameter:1,thickness:.004,tessellation:96},scene);
@@ -174,7 +193,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
         selectedRange.scaling.setAll(radius*2);
       } else { selection?.setEnabled(false); selectedRange?.setEnabled(false); }
       for (const id of shellStarts.keys()) {
-        if (!current.projectiles.some(p => p.id === id)) shellStarts.delete(id);
+        if (!shellIds.has(id)) shellStarts.delete(id);
       }
       weaponEffects.render(previous, current, time, events);
       exhaust.update(time);
@@ -194,9 +213,9 @@ export function createWorld(scene: Scene, config: GameConfig) {
         }
         return m;
       }, (mesh, e) => {
-        const old = previous.projectiles.find(item => item.id === e.id);
+        const old = oldShells.get(e.id);
         // The simulation advances new shots once before publishing its first snapshot.
-        const source = old ?? current.towers.find(t => t.id === e.sourceTowerId);
+        const source = old ?? towers.get(e.sourceTowerId);
         const from = source?.position ?? e.position;
         const startProgress = old?.flightProgress ?? (source ? 0 : e.flightProgress);
         const p = startProgress + (e.flightProgress - startProgress) * alpha;
@@ -205,8 +224,7 @@ export function createWorld(scene: Scene, config: GameConfig) {
         const x = from.x + (e.position.x-from.x)*alpha;
         const z = from.z + (e.position.z-from.z)*alpha;
         const first = launch?.offsets[0];
-        const hitY = e.kind==='missile' && current.enemies.some(enemy =>
-          enemy.id===e.targetId && enemy.enemyType==='wasp') ? 1.2 : .3;
+        const hitY = e.kind==='missile' && airborne.has(e.targetId) ? 1.2 : .3;
 
         if (e.kind === 'missile') {
           // A tapered S-turn around the tracked path. The lateral offset and

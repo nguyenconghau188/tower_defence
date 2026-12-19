@@ -78,7 +78,7 @@ it('uses schema limits, shows live HP and armor, supports inherited growth, and 
     }
   }
   select('stage','8');
-  select('wave','38');
+  select('wave','30');
   edit('growth.hp','37');
   expect(find<HTMLInputElement>('[name="stages.8.growth.hp"]').value).toBe('37');
   edit('stages.8.growth.hp','24');
@@ -86,14 +86,14 @@ it('uses schema limits, shows live HP and armor, supports inherited growth, and 
   expect(find<HTMLInputElement>('[name="stages.8.growth.hp"]').value).toBe('24');
   find('[data-clear="stages.8.growth.hp"]').click();
   expect(find<HTMLInputElement>('[name="stages.8.growth.hp"]').value).toBe('28');
-  edit('stages.8.waves.38.hp','0');
+  edit('stages.8.waves.30.hp','0');
   expect(action('save').disabled).toBe(true);
   expect(action('export').disabled).toBe(true);
   select('stage','1');
   tab('rewards');
   action('fix').click();
-  expect(document.activeElement?.getAttribute('name')).toBe('stages.8.waves.38.hp');
-  edit('stages.8.waves.38.hp','100');
+  expect(document.activeElement?.getAttribute('name')).toBe('stages.8.waves.30.hp');
+  edit('stages.8.waves.30.hp','100');
   expect(action('save').disabled).toBe(false);
   tab('bosses');
   select('boss','queen');

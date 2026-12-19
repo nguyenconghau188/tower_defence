@@ -29,6 +29,16 @@ import { detachedReadonly } from './types';
 import type { Command, CommandResult, EnemySnapshot, EventPayload, Phase, ProjectileSnapshot,
   RewardEvent, SimEvent, SimSnapshot, Simulation, TowerSnapshot } from './types';
 
+// Only for internally created, readonly entity DTOs. Never freeze input objects.
+function freezeRecord<T extends object>(record:T): T {
+  if (Object.isFrozen(record)) return record;
+  for (const key of Object.keys(record) as (keyof T)[]) {
+    const value=record[key];
+    if (value && typeof value==='object') freezeRecord(value);
+  }
+  return Object.freeze(record);
+}
+
 export function createSimulation(config: GameConfig, seed: number): Simulation {
   validateConfig(config);
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
@@ -61,7 +71,8 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
   const south=data.secondaryPath?createPath(data.secondaryPath,data.bendRadius,data.bottlenecks):path;
   const roadFor=(e:EnemySnapshot)=>e.secondary?south:path;
   const air=flightPath(data)??path;
-  let activeEnemies=data.enemies;
+  const towersByType=new Map(data.towers.map(t=>[t.type,t]));
+  const enemiesByType=new Map(data.enemies.map(e=>[e.type,e]));
   let spawnCursor = 0;
   let crossingTicks=convoy.travelTicks;
   const towerTiming = new Map<number, TowerTiming>();
@@ -76,7 +87,16 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
   let events: SimEvent[] = [];
   const processed = new Set<string>();
   function snapshot(): SimSnapshot {
-    return cachedSnapshot ??= detachedReadonly(state);
+    if (cachedSnapshot) return cachedSnapshot;
+    // Units and projectiles are replaced on change. Freeze those immutable records
+    // once, but always detach the mutable lists, wave counters and reward state.
+    const {towers,enemies,projectiles,...counters}=state;
+    return cachedSnapshot=Object.freeze({
+      ...detachedReadonly(counters),
+      towers:Object.freeze(towers.map(freezeRecord)),
+      enemies:Object.freeze(enemies.map(freezeRecord)),
+      projectiles:Object.freeze(projectiles.map(freezeRecord)),
+    });
   }
   function emit(payload: EventPayload) {
     events.push(detachedReadonly({ ...payload, id: eventId++, tick: state.tick }));
@@ -89,7 +109,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
   function settleDeath(enemy: EnemySnapshot) {
     if (settledDeaths.has(enemy.id)) return [];
     settledDeaths.add(enemy.id);
-    const definition = activeEnemies.find(candidate => candidate.type === enemy.enemyType)!;
+    const definition = enemiesByType.get(enemy.enemyType)!;
     const bounty = enemy.bounty ?? definition.bounty;
     state.money = awardBounty(state.money, bounty);
     emit({ type: 'EnemyDied', enemyId: enemy.id, enemyType: enemy.enemyType,
@@ -99,7 +119,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
       rewards.awardMilestone(state.wave.current,drop);
       rewards.onKill(!!enemy.boss && state.wave.current < state.wave.total,drop,state.wave.current);
     }
-    const child = activeEnemies.find(candidate => candidate.type === definition.splitOnDeath?.enemyType);
+    const child = definition.splitOnDeath && enemiesByType.get(definition.splitOnDeath.enemyType);
     return child ? splitEnemy(enemy, definition, child, () => entityId++,roadFor(enemy)) : [];
   }
   return {
@@ -203,9 +223,9 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           state.phase = 'combat';
           state.wave.current = state.wave.next;
           const {healthScale=1,speedScale=1,armorScale=1}=data.waves[state.wave.current-1];
-          activeEnemies=data.enemies.map(def=>({...def,
+          for(const def of data.enemies) enemiesByType.set(def.type,{...def,
             ...(def.armor && armorScale!==1 ? {armor:def.armor*armorScale} : {}),
-            maxHp:healthScale===1?def.maxHp:Math.max(1,Math.round(def.maxHp*healthScale)),speed:def.speed*speedScale}));
+            maxHp:healthScale===1?def.maxHp:Math.max(1,Math.round(def.maxHp*healthScale)),speed:def.speed*speedScale});
           state.wave.next = state.wave.current < state.wave.total ? state.wave.current + 1 : null;
           state.wave.elapsedTicks = 0;
           if(data.stage===5){
@@ -235,7 +255,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         state.wave.pendingSpawns = spawns.length - spawnCursor;
         if(data.stage===5) state.convoyRear=rearDistance(path.length,state.wave.total,state.wave.current,state.wave.elapsedTicks+1,crossingTicks);
         for (const entry of due.entries) {
-          const definition = activeEnemies.find(enemy => enemy.type === entry.enemyType)!;
+          const definition = enemiesByType.get(entry.enemyType)!;
           const spawned=entry.enemyType==='wasp' ? spawnEnemy(definition,entityId++,air)
             : {...spawnEnemy(definition,entityId++,entry.secondary?south:path,entry.lane),...(entry.secondary?{secondary:true}:{})};
           if(data.stage===5){
@@ -252,7 +272,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         const traffic=data.bottlenecks===undefined ? state.enemies :
           [...state.enemies].sort((a,b)=>b.pathDistance-a.pathDistance || a.id-b.id);
         for (const enemy of traffic) {
-          const definition = activeEnemies.find(candidate => candidate.type === enemy.enemyType)!;
+          const definition = enemiesByType.get(enemy.enemyType)!;
           const hit=strike && enemy.enemyType!=='flash' &&
             Math.hypot(enemy.position.x-strike.x,enemy.position.z-strike.z)<=abilities.nuclear.radius;
           const target=hit?{...enemy,hp:Math.max(0,enemy.hp-enemy.maxHp*(enemy.boss ? .15 : .6))}:enemy;
@@ -267,7 +287,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           const age=state.tick-(enemy.born??state.tick);
           const road=roadFor(enemy);
           if(enemy.boss==='matriarch' && age>0 && age%180===0){
-            const runner=activeEnemies.find(e=>e.type==='runner');
+            const runner=enemiesByType.get('runner');
             if(runner) for(const lane of [-.33,.33]){
               const distance=Math.max(0,enemy.pathDistance-.8);
               survivors.push({...spawnEnemy(runner,entityId++,road,lane),...road.sample(distance,lane),
@@ -300,7 +320,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
       }
       if (state.phase !== 'lost' && state.phase !== 'won') {
         state.towers = state.towers.map(tower => {
-          const definition=data.towers.find(d=>d.type===tower.towerType)!;
+          const definition=towersByType.get(tower.towerType)!;
           const next=definition.levels.find(l=>l.level===(tower.upgradingTo??tower.level))!;
           const baseStats=matchStats(next.stats,tower.towerType,state);
           const normal=specialize(baseStats,tower.towerType,tower.branch);
@@ -389,10 +409,11 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
         projectiles = flying;
         state.projectiles = projectiles.map(item => item.kind === 'shell'
           ? shellSnapshot(item.projectile) : missileSnapshot(item.projectile));
-        state.towers=state.towers.map(t=>damage.has(t.id)?{...t,damageDealt:damage.get(t.id)}:t);
         // A later tower/projectile may kill a locked target during this same tick.
         // Clear immediately, but never call advance twice for a surviving lock (C=1 must ramp).
         state.towers = state.towers.map(tower => {
+          const dealt=damage.get(tower.id);
+          if(dealt!==undefined && dealt!==tower.damageDealt) tower={...tower,damageDealt:dealt};
           const lock = laserLocks.get(tower.id);
           if (!lock || lock.targetId === null || state.enemies.some(enemy => enemy.id === lock.targetId && enemy.hp > 0)) return tower;
           laserLocks.set(tower.id, { targetId: null, ticks: 0, lastTick: state.tick });
@@ -417,7 +438,7 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
     drainEvents() {
       const batch = events;
       events = [];
-      return detachedReadonly(batch);
+      return Object.freeze(batch);
     },
   };
 }

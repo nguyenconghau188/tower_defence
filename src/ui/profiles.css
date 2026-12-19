@@ -1,5 +1,6 @@
 .profile-home {--mint:#65f5d2;position:fixed;inset:0;overflow:auto}
 .profile-screen {
+  --flyby:13s;
   --deck:max(100dvh,580px);
   --glass:max(100vw,1070px);
   position:relative;height:var(--deck);color:#ecfaff;
@@ -229,17 +230,81 @@
 .orbital-scene .viewport svg {display:block;width:100%;overflow:visible}
 .patrol,.wingman {
   position:absolute;width:19%;left:0;top:31%;transform-origin:79% 50%;
-  animation:flyby 13s linear infinite both;
+  animation:flyby var(--flyby) linear var(--entry,0s) infinite both;
 }
-.wingman {top:27%;animation-delay:.46s}
+.wingman {top:27%;--entry:.46s;--ship-size:.66}
 @keyframes flyby {
   0% {transform:translate(-110%,90%) rotate(-10deg) scale(.55)}
-  14% {transform:translate(72%,0) rotate(-4deg) scale(.78) rotateX(22deg)}
-  24% {transform:translate(237%,-17%) rotate(1deg) scale(.97) rotateX(51deg)}
-  33% {transform:translate(414%,-7%) rotate(-4deg) scale(1.22) rotateX(28deg)}
+  14% {transform:translate(72%,0) rotate(-4deg) scale(.78)}
+  24% {transform:translate(237%,-17%) rotate(1deg) scale(.97)}
+  33% {transform:translate(414%,-7%) rotate(-4deg) scale(1.22)}
   41%,100% {transform:translate(630%,-120%) rotate(-14deg) scale(1.5)}
 }
-.wingman svg {transform-origin:79% 50%;transform:scale(.66)}
+.patrol>svg,.wingman>svg {
+  transform-origin:79% 50%;scale:var(--ship-size,1);
+  animation:bank var(--flyby) linear var(--entry,0s) infinite both;
+}
+@keyframes bank {
+  0%,41%,100% {transform:rotateX(0)}
+  14% {transform:rotateX(22deg)}
+  24% {transform:rotateX(51deg)}
+  33% {transform:rotateX(28deg)}
+}
+.proximity-ring {
+  position:absolute;left:79%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;
+  border:2px solid #ff594c;border-radius:50%;
+  box-shadow:0 0 7px #ff281ec9,inset 0 0 7px #ff281e9c;
+  animation:proximity var(--flyby) ease-in-out var(--entry,0s) infinite both;
+}
+.wingman .proximity-ring {width:33%}
+@keyframes proximity {
+  0%,5%,35%,100% {opacity:0}
+  8%,16%,24%,32% {opacity:1}
+  12%,20%,28% {opacity:.48}
+}
+.flight-tape {animation:instrument-drift 6.2s ease-in-out infinite}
+.flight-tape.altitude {animation-duration:8.1s;animation-direction:reverse;animation-delay:-1.4s}
+@keyframes instrument-drift {
+  0%,100% {transform:translateY(-9px)}
+  28% {transform:translateY(32px)}
+  46% {transform:translateY(19px)}
+  75% {transform:translateY(-38px)}
+}
+.pitch-ladder {transform-origin:360px 94px;animation:pitch 7s ease-in-out infinite}
+@keyframes pitch {
+  0%,100% {transform:translateY(-3px) rotate(-1.5deg)}
+  40% {transform:translateY(9px) rotate(2.5deg)}
+  76% {transform:translateY(-8px) rotate(.5deg)}
+}
+.flight-mark,.tape-pointers {animation:instrument-pulse 2.3s ease-in-out infinite;pointer-events:none}
+@keyframes instrument-pulse {0%,100% {opacity:1} 47% {opacity:.51} 61% {opacity:.96} 70% {opacity:.74}}
+.canopy:before,.contact-alert {
+  position:absolute;pointer-events:none;animation:contact var(--flyby) ease-in-out infinite both;
+}
+.canopy:before {
+  content:'';inset:0 0 4%;background:radial-gradient(ellipse at center,transparent 50%,#ff291d35 100%);
+  mask-image:linear-gradient(transparent,#000 30%,#000 85%,transparent);
+}
+.contact-alert {
+  left:50%;top:85%;translate:-50% -50%;display:flex;align-items:center;gap:9px;
+  color:#ff6554;white-space:nowrap;text-transform:uppercase;
+  font:700 clamp(10px,1vw,15px) monospace;letter-spacing:.13em;
+}
+.contact-alert span {
+  padding:4px 10px;color:#ffe0d8;background:#490909ce;border:1px solid #ff7762;
+  box-shadow:0 0 12px #ff230c77;border-radius:3px;text-shadow:none;
+}
+.contact-alert:before,.contact-alert:after {content:'';width:26px;height:8px;background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 8px)}
+.contact-alert:after {transform:scaleX(-1)}
+@keyframes contact {
+  0%,4%,39%,100% {opacity:0}
+  6%,14%,22%,30%,35% {opacity:1}
+  10%,18%,26%,33% {opacity:.48}
+}
+@media(prefers-reduced-motion:reduce) {
+  .flight-tape,.pitch-ladder,.flight-mark,.tape-pointers {animation:none}
+  .patrol,.wingman,.contact-alert,.canopy:before {display:none}
+}
 /* Sun centre is at 70.5% / 23.4% of the full glass. Keep blasts just below the rim. */
 .horizon-strikes {position:absolute;left:62%;top:25%;width:14%;height:5%;mix-blend-mode:screen}
 .horizon-strikes i {

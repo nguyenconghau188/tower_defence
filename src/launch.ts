@@ -1,3 +1,4 @@
+import {testMatch} from './app/testMatch';
 import {levels} from './data/campaign';
 import {configuredLevel} from './data/balance';
 import {balanceStore} from './app/balance';
@@ -38,7 +39,7 @@ const bossPreview = requested===8 ? {
 } : requested===7 ? {
   ...levels[7],startingMoney:3600,
   towers:levels[7].towers.map(t=>({...t,unlockWave:1})),
-  waves:[levels[7].waves[17],levels[7].waves[23],levels[7].waves.at(-1)!]
+  waves:[levels[7].waves[16],levels[7].waves[19],levels[7].waves.at(-1)!]
 } : requested===6 ? {
   ...levels[6],startingMoney:3600,
   towers:levels[6].towers.map(t=>({...t,unlockWave:1})),
@@ -47,7 +48,7 @@ const bossPreview = requested===8 ? {
   ...levels[5],startingMoney:3600,
   towers:levels[5].towers.map(t=>({...t,unlockWave:1})),
   waves:[{...levels[5].waves.at(-1)!,spawns:[{atTick:0,enemyType:'beast' as const,boss:'hunter' as const}]},
-    levels[5].waves[10],levels[5].waves[21]]
+    levels[5].waves[9],levels[5].waves[19]]
 } : requested===4 ? {
   ...levels[4],startingMoney:3600,
   towers:levels[4].towers.map(t=>({...t,unlockWave:1})),
@@ -77,16 +78,20 @@ const hudRoot = document.getElementById('hud-root')!;
 const audio = createGameAudio(music);
 let game: Game | undefined;
 function start(stage:Stage){
-  const prepare = () => progress.apply(configuredLevel(stage, tuning.read().values));
+  const mapTesting=import.meta.env.DEV && !preview && !params.has('cp16') ? save : undefined;
+  const prepare = () => {
+    const base=progress.apply(configuredLevel(stage, tuning.read().values));
+    return mapTesting?.testMaps ? testMatch(base) : base;
+  };
   let match=preview ? bossPreview : prepare();
   const campaign=preview?undefined:{
-    progress,profile,
-    mapTesting:import.meta.env.DEV && !params.has("cp16") ? save : undefined,
+    get progress(){return mapTesting?.testMaps ? undefined : progress;},
+    profile, mapTesting,
     get unlocked(){return available(2);},
     get completed(){return cleared.has(stage);},
     available,
     clear(){
-      if(cleared.has(stage)) return;
+      if(mapTesting?.testMaps || cleared.has(stage)) return;
       save.clear(stage);
     },
     change(next:Stage){

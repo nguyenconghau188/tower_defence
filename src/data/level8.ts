@@ -46,23 +46,15 @@ const waves=[
   [split(14),rush(22,145),armor(10,302),swarm(40,469)],
   // The queen tests coverage away from the two ground entrances.
   [air(12),elite('queen',121),rush(22,173),heavy(14,322),heal(12,475)],
-  [swarm(42),shell(20,155),armor(11,313),split(16,499)],
   [heavy(17),heal(14,179),air(16,342),rush(26,510)],
-  [armor(12),split(16,166),swarm(44,335),shell(22,520)],
   [rush(28),air(18,168),heal(16,354),heavy(18,539)],
   [elite('hunter'),armor(11,45),swarm(42,205),split(16,392),rush(24,558)],
-  [shell(24),heavy(18,183),air(17,366),heal(16,554)],
   [split(18),armor(13,182),rush(30,375),swarm(46,565)],
-  [air(20),shell(24,210),heavy(18,387),split(18,579)],
   [elite('guardian'),heal(14,25),armor(13,184),swarm(44,391),air(16,596)],
-  [rush(32),split(18,183),heavy(20,360),shell(24,549),heal(15,727)],
   [armor(14),swarm(50,195),air(20,380),rush(32,596)],
-  [heavy(20),heal(18,180),shell(26,386),split(20,584),air(18,773)],
   [elite('queen'),air(16,58),armor(14,204),rush(30,408),swarm(48,605)],
-  [split(22),shell(28,209),heal(20,411),heavy(20,619),air(20,816)],
   [swarm(52),armor(15,198),rush(34,398),split(22,604),shell(24,805)],
   [heavy(22),elite('hunter',105),air(19,235),heal(18,435),rush(32,654)],
-  [armor(16),split(22,213),swarm(54,413),air(21,632),heal(20,837)],
   [shell(30),rush(36,212),heavy(24,424),split(23,635),swarm(50,841)],
   [elite('guardian'),armor(14,30),swarm(48,190),elite('queen',304),air(18,365),heal(19,593),rush(34,808)]
 ];
@@ -72,12 +64,14 @@ export const level8Config:GameConfig=detachedReadonly({
   path:path(north),secondaryPath:path(south),mergeDistance:22,
   flight:{start:{x:.5,z:6.5},arc:-1.2},bottlenecks:[{center:23.5,length:1.2,taper:.6}],
   waves:waves.map((groups,i)=>{
-    const p=i/(waves.length-1),number=i+1;
+    // Keep the original opening through the first Queen. Compress the late game only.
+    const number=i+1, opening=18/37;
+    const p=i<=18 ? i/37 : opening+(1-opening)*(i-18)/(waves.length-19);
     let ground=0;
     const spawns=flashRunners(buildWave(groups).spawns,number,3).map(e=>({
       ...e,atTick:Math.round(e.atTick*(1-.3*p)),...(e.enemyType==='wasp'?{}:{secondary:ground++%2===1})
     }));
     return {spawns,...waveHealth(1+.7*p+2.95*p**2.5,number===waves.length,8),speedScale:1+.2*p,
-      ...([5,10,14,18,22,26,30,34,38].includes(number)?{stormTick:number<14?240:360}:{})};
+      ...([5,10,14,18,22,25,28,30].includes(number)?{stormTick:number<14?240:360}:{})};
   })
 });

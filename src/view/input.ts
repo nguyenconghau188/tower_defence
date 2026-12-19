@@ -22,21 +22,73 @@ export function pickCell(scene: Scene, canvas: Pick<HTMLCanvasElement, 'getBound
 }
 
 export function createInput(canvas: HTMLCanvasElement, scene: Scene, grid: GameConfig['grid'], callbacks: {
-  hover(cell: Cell | null): void; place(cell: Cell): void; zoom(delta: number): void;
+  hover(cell: Cell | null): void;
+  place(cell: Cell): void;
+  zoom(delta: number, x: number, y: number): void;
+  pan(dx: number, dy: number): void;
 }) {
-  const cell = (event: PointerEvent) => pickCell(scene, canvas, grid, event.clientX, event.clientY);
-  const move = (event: PointerEvent) => { if (event.target === canvas) callbacks.hover(cell(event)); };
-  const down = (event: PointerEvent) => { if (event.target === canvas && event.button === 0) { const hit = cell(event); if (hit) callbacks.place(hit); } };
+  const cell = (event: MouseEvent) => pickCell(scene, canvas, grid, event.clientX, event.clientY);
+  let press: { id: number; x: number; y: number; dragging: boolean } | null = null;
+  const down = (event: PointerEvent) => {
+    if (event.target !== canvas || event.button !== 0 || press) return;
+    canvas.setPointerCapture?.(event.pointerId);
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+  };
+  const drag = (event: PointerEvent) => {
+    if (!press) return;
+    const dx = event.clientX - press.x, dy = event.clientY - press.y;
+    if (!press.dragging && Math.hypot(dx, dy) < 5) return;
+    if (!press.dragging) callbacks.hover(null);
+    press.dragging = true;
+    press.x = event.clientX;
+    press.y = event.clientY;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height && (dx || dy)) callbacks.pan(dx / rect.width, dy / rect.height);
+  };
+  const move = (event: PointerEvent) => {
+    if (event.target !== canvas || (press && press.id !== event.pointerId)) return;
+    drag(event);
+    if (!press?.dragging) callbacks.hover(cell(event));
+  };
+  const up = (event: PointerEvent) => {
+    if (!press || press.id !== event.pointerId) return;
+    drag(event);
+    const { dragging } = press;
+    press = null;
+    const hit = cell(event);
+    if (dragging) callbacks.hover(hit);
+    else if (hit) callbacks.place(hit);
+  };
+  const cancel = (event: PointerEvent) => {
+    if (!press || press.id !== event.pointerId) return;
+    press = null;
+    callbacks.hover(null);
+  };
   const leave = () => callbacks.hover(null);
-  const wheel = (event: WheelEvent) => { if (event.target === canvas) { event.preventDefault(); callbacks.zoom(event.deltaY); callbacks.hover(pickCell(scene, canvas, grid, event.clientX, event.clientY)); } };
+  const wheel = (event: WheelEvent) => {
+    if (event.target !== canvas) return;
+    event.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    callbacks.zoom(event.deltaY, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    if (!press?.dragging) callbacks.hover(cell(event));
+  };
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerdown', down);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('lostpointercapture', cancel);
   canvas.addEventListener('pointerleave', leave);
   canvas.addEventListener('wheel', wheel, { passive: false });
-  let disposed = false;
   return { dispose() {
-    if (disposed) return; disposed = true;
-    canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerdown', down);
-    canvas.removeEventListener('pointerleave', leave); canvas.removeEventListener('wheel', wheel);
+    canvas.removeEventListener('pointermove', move);
+    canvas.removeEventListener('pointerdown', down);
+    canvas.removeEventListener('pointerup', up);
+    canvas.removeEventListener('pointercancel', cancel);
+    canvas.removeEventListener('lostpointercapture', cancel);
+    canvas.removeEventListener('pointerleave', leave);
+    canvas.removeEventListener('wheel', wheel);
+    if (press && canvas.hasPointerCapture?.(press.id)) canvas.releasePointerCapture(press.id);
+    press = null;
   } };
 }

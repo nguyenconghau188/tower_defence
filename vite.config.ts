@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({mode}) => ({
   // Prebundle both pages together so Babylon side effects share one engine instance.
   optimizeDeps: { entries: ['index.html','src/bench/towers.html'], force: true },
   server: {
@@ -8,7 +8,8 @@ export default defineConfig({
     strictPort: false,
   },
   build: {
+    outDir: mode === 'store' ? 'dist-store' : 'dist',
     target: 'es2022',
-    rolldownOptions: { input: ['index.html', 'src/bench/towers.html'] },
+    rolldownOptions: { input: mode === 'store' ? ['index.html'] : ['index.html', 'src/bench/towers.html'] },
   },
-});
+}));

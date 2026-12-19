@@ -17,6 +17,8 @@
 
 ## Kết quả đã ghi nhận
 
+Ngày 19/12/2026, với lịch mới, cùng kịch bản hỗn hợp vượt 30 đợt ở Shackleton với 1/20 độ bền. Cần chơi thử để đánh giá độ khó đoạn cuối.
+
 Ngày 17/12/2026, [mô phỏng Shackleton](../src/data/level8.test.ts) vượt 38 đợt với 8/20 độ bền, dùng 7 điểm Gatling và 8 điểm tên lửa. Đội hình chỉ bắn mặt đất thua. Kịch bản chờ trụ triển khai xong rồi gọi đợt.
 
 Lần chạy trên mã game ngày 16/12/2026 có **398 test đạt trong 44 file**, typecheck và build thành công. Các kịch bản tự động có đội hình vượt từng màn. Một số kịch bản dùng điểm vĩnh viễn và chờ nâng xong giữa đợt. Kết quả này chưa đánh giá trải nghiệm người mới để tự động gọi đợt suốt chiến dịch.

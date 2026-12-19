@@ -40,8 +40,9 @@ export function previewFire(scene:Scene,rig:ReturnType<typeof createTowerView>,t
   if(jet) jet.mesh.parent=root;
 
   const arcs=type==='railgun'?electricArcs(scene,tips[0],Array.from({length:10},(_,i)=>{
-    const angle=i*Math.PI/5;
-    return {x:.82*Math.sin(angle),z:.82*Math.cos(angle)};
+    const angle=i*Math.PI/5 + .12*Math.sin(i*7);
+    const radius=.78+.13*Math.cos(i*2.4);
+    return {x:radius*Math.sin(angle),z:radius*Math.cos(angle)};
   }),baseY+.06,true):undefined;
   if(arcs) arcs.mesh.parent=root;
   const laser=type==='laser',rocket=type==='missile',tank=type==='tank';

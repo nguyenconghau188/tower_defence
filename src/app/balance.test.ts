@@ -26,8 +26,8 @@ test.each(stages)('a single reward edit preserves the exact stage %i campaign, i
 test('all declared numeric fields round trip through a profile-specific JSON document', () => {
   const values = Object.fromEntries([...fields].map(([path,f])=>[path,f.value]));
   const doc = balanceDocument('legacy',values);
-  expect(doc).toMatchObject({schemaVersion:1,profileId:'legacy',settings:{
-    stages:{8:{waves:{38:{hp:100}}}},rewards:{slotChance:60,powerChance:75},towers:{gatling:{levels:{1:{damage:6}}}}
+  expect(doc).toMatchObject({schemaVersion:2,profileId:'legacy',settings:{
+    stages:{8:{waves:{30:{hp:100}}}},rewards:{slotChance:60,powerChance:75},towers:{gatling:{levels:{1:{damage:6}}}}
   }});
   expect(readBalanceDocument('legacy',JSON.parse(JSON.stringify(doc)))).toEqual(values);
   expect(() => readBalanceDocument('other',doc)).toThrow('hồ sơ khác');
@@ -35,7 +35,7 @@ test('all declared numeric fields round trip through a profile-specific JSON doc
 
 test('rejects unknown paths, invalid JSON types, conflicting bounds and invalid percentages', () => {
   const doc = {schemaVersion:1,profileId:'A',settings:{}};
-  for (const input of [null,[],{...doc,schemaVersion:2},{...doc,extra:0},{...doc,settings:[]},
+  for (const input of [null,[],{...doc,schemaVersion:3},{...doc,extra:0},{...doc,settings:[]},
     ...[{constructor:1},{'rewards.slotChance':20},{towers:{gatling:{levels:[1]}}},{stages:{1:{waves:{25:{hp:50}}}}},
       {rewards:{slotChance:'20'}},{rewards:{powerChance:101}},{rewards:{initialSlots:9}},
       {stars:{twoStarHealth:60,threeStarHealth:50}},{stars:{pointsPerStar:1.5}},
@@ -154,4 +154,13 @@ test('legacy rail settings preserve valid overrides and use the new defaults on 
     expect(tower.levels.map(l=>l.stats.range)).toEqual([2,2.14,2.28,2.28]);
     expect(tower.levels.every(l=>l.stats.weapon?.kind==='electric')).toBe(true);
   }
+});
+
+test('legacy wave overrides follow retained encounters and migrate only once',()=>{
+  const values=readBalanceDocument('A',{schemaVersion:1,profileId:'A',settings:{stages:{
+    5:{waves:{9:{hp:90},11:{hp:150}}},8:{money:700,waves:{19:{bossHp:115},38:{hp:130}}}
+  }}});
+  expect(values).toEqual({'stages.5.waves.10.hp':150,'stages.8.money':700,
+    'stages.8.waves.19.bossHp':115,'stages.8.waves.30.hp':130});
+  expect(readBalanceDocument('A',balanceDocument('A',values))).toEqual(values);
 });

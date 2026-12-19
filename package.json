@@ -7,7 +7,9 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest",
-    "build": "vite build"
+    "build": "vite build",
+    "build:store": "vite build --mode store",
+    "bench:sim": "node src/bench/sim.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.35.0",

@@ -245,7 +245,6 @@ summary::marker {color:var(--mint)}
   .hud-controls-group .audio-controls input {width:36px}
 }
 
-.hud-tactical-column .hud-wave-actions {gap:7px}
 .hud-wave-preview {line-height:1.36}
 .hud-tower-build-btn strong {line-height:1.15;font-weight:700}
 .hud-tower-build-btn {position:relative}
@@ -264,7 +263,6 @@ summary::marker {color:var(--mint)}
   .hud-tower-build-btn svg {width:30px}
   .hud-tower-build-btn small,.hud-tower-build-btn em {margin-top:2px}
   .hud-build-row>.hud-btn:last-child {padding:6px}
-  .hud-tactical-column .hud-wave-actions {gap:5px}
 }
 @media(max-width:960px) {
   .hud-tower-build-btn small,.hud-tower-build-btn em {padding-right:0}
@@ -272,10 +270,21 @@ summary::marker {color:var(--mint)}
   .hud-tower-build-btn svg {width:23px}
 }
 
-/* Construction and wave management share a single left rail. */
+/* Construction and the selected tower stay together on the left. */
 .hud-tactical-column {overflow:hidden;min-height:0}
-.hud-tactical-column .build-scroll {flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
-.build-scroll .hud-instructions-panel {margin-top:7px}
+.hud-tactical-column .build-scroll {flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+.hud-wave-column {width:var(--wave-rail);align-self:flex-start;max-height:100%}
+.hud-wave-column .hud-panel {padding:10px}
+.hud-wave-column .hud-instructions-panel {padding-block:8px}
+.hud-instructions-panel details[open] {max-height:36vh;overflow:auto;scrollbar-width:thin}
+.hud-instructions-panel summary {position:sticky;top:0;background:#142537;z-index:1}
+.hud-wave-column .hud-wave-actions {gap:7px}
+.hud-wave-column .hud-wave-preview {line-height:1.4}
+.hud-wave-column .auto-wave {font-size:13px;min-height:30px;padding:5px 7px}
+.hud-wave-column .wave-heading {flex-wrap:wrap;font-size:15px}
+.hud-wave-column .hud-section-title {font-size:12px}
+.hud-wave-column .hud-instructions-list {padding-left:20px}
+.hud-wave-column .hud-instructions-list li {margin-top:6px}
 .hud-build-row {grid-template-columns:repeat(2,minmax(0,1fr))}
 .hud-build-row .hud-tower-build-btn {gap:5px;padding:6px 5px}
 .hud-tower-build-btn svg {width:26px;padding:3px}
@@ -284,13 +293,11 @@ summary::marker {color:var(--mint)}
 .build-info {margin-top:10px}
 .build-info summary {margin-bottom:0}
 .build-info[open] summary {margin-bottom:7px}
-.hud-tactical-column .hud-wave-actions {gap:8px;max-height:61%;overflow:auto;scrollbar-width:thin}
-.hud-wave-actions .hud-upgrade-row {position:sticky;bottom:0;flex-wrap:nowrap;background:#101c2b}
+.tower-management .hud-upgrade-row {position:sticky;bottom:0;flex-wrap:nowrap;background:#101c2b}
 .hud-wave-actions details[open] {max-height:115px;overflow:auto;scrollbar-width:thin}
-.hud-tactical-column .build-scroll .hud-instructions-panel {padding-block:7px}
 .wave-heading {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:17px}
 .hud-wave-actions .briefing {padding:0;border:none;box-shadow:none;background:none}
-.tower-management {padding-top:9px;border-top:1px solid #365067}
+.tower-management {padding:10px;max-height:55%;overflow:auto;scrollbar-width:thin}
 .selected-tower-summary {font-size:15px;line-height:24px}
 .selected-tower-summary span {float:right;color:var(--mint);font-weight:650}
 .tower-management .hud-readout-grid {margin:6px 0}
@@ -311,20 +318,25 @@ summary::marker {color:var(--mint)}
   .hud-tower-btn-locked kbd {margin-top:5px}
 }
 @media(min-width:961px) {
-  .hud-tactical-column .hud-tower-build-btn strong {font-size:clamp(13px,1.04vw,14px);overflow-wrap:anywhere}
+  .hud-tactical-column .hud-tower-build-btn strong {font-size:clamp(12px,1.04vw,14px);overflow-wrap:anywhere}
   .hud-tactical-column .hud-tower-build-btn :is(em,small) {font-size:12px;text-wrap:balance}
   .hud-bottom-grid {height:calc(100% - var(--bar) - var(--pad) - 62px)}
   .hud-container:not(.wide-map) :is(.hud-feedback-box,.map-legend) {
-    left:calc(50% + var(--rail) / 2);max-width:calc(100% - var(--rail) - 20px)
+    left:calc(50% + (var(--rail) - var(--wave-rail)) / 2);max-width:calc(100% - var(--rail) - var(--wave-rail) - 12px)
   }
   .hud-container:not(.wide-map) .hud-feedback-box {bottom:0}
 }
 @media(max-width:960px) {
-  .hud-tactical-column {width:100%;gap:7px}
+  .hud-tactical-column,.hud-wave-column {width:49%;gap:7px}
+  .hud-instructions-panel details[open] {max-height:15vh}
+  .hud-tactical-column .build-scroll,.tower-management {max-height:none;overflow:visible}
+  .tower-management {margin-top:7px}
 
   .hud-tactical-column {display:block;overflow:auto}
-  .hud-tactical-column .build-scroll,.hud-tactical-column .hud-wave-actions {width:100%;max-height:none;overflow:visible}
-  .hud-tactical-column .hud-wave-actions {margin-top:7px}
+}
+@media(max-width:640px) {
+  .hud-build-row {grid-template-columns:1fr}
+  .hud-wave-column .hud-wave-preview,.hud-wave-column .hud-instructions-list {font-size:12px}
 }
 @media(max-width:380px),(min-width:761px) and (max-width:1145px) {
   .hud-tower-build-btn kbd {display:none}
@@ -348,7 +360,6 @@ summary::marker {color:var(--mint)}
 .branch-title {width:100%;font-size:12px;color:#ffce81}
 .branch-options button {flex:1;font-size:13px;padding:6px 3px}
 .tower-management .hud-upgrade-row {z-index:1}
-.hud-tactical-column .hud-wave-actions {gap:6px}
 @media(max-width:960px) {
   .hud-top-bar {flex-direction:row}
   .powers {margin-left:0}
@@ -358,12 +369,11 @@ summary::marker {color:var(--mint)}
   .hud-top-bar {flex-direction:column}
   .hud-stats-group {justify-content:space-evenly}
   .powers button {padding:2px 12px}
-  :root {--bar:64px}
+  :root {--bar:60px}
 }
 
 @media(min-width:961px) and (max-height:790px){
   .hud-build-row .hud-tower-build-btn {padding-block:4px}
-  .hud-tactical-column .hud-wave-actions {gap:4px}
   .hud-wave-actions .auto-wave {min-height:30px;padding:4px 7px}
 }
 .powers button {font-variant-numeric:tabular-nums}
@@ -546,6 +556,10 @@ summary::marker {color:var(--mint)}
 .reward-notice span {font-size:13px; color:#d1e1ed}
 .reward-notice {animation:reward-in .22s ease-out}
 @keyframes reward-in {from {opacity:0; transform:translateY(-6px)}}
+@media(min-width:961px) {
+  .hud-container:not(.wide-map) .reward-notices {right:calc(var(--wave-rail) + var(--pad) + 8px);top:calc(var(--bar) + var(--pad) + 38px)}
+  .hud-container:not(.wide-map) .map-legend {gap:clamp(8px,1vw,18px);font-size:clamp(11px,1vw,13px)}
+}
 @media(max-width:720px) {
   .reward-notices {top:calc(var(--bar) + var(--pad) + 38px); gap:4px}
   .reward-notice {display:flex; gap:7px; padding:5px 9px 5px 5px}
@@ -600,9 +614,23 @@ summary::marker {color:var(--mint)}
 .reward-shard.landed b {display:none}
 .reward-shard.landed div {box-shadow:0 0 0 8px var(--tone),0 0 0 16px #ffffff8a}
 @media(max-width:490px){
+  .hud-stats-group:has(.stage-menu) {
+    display:grid;grid-template-columns:repeat(6,auto);grid-template-rows:repeat(2,20px);
+    align-items:center;justify-content:space-between;
+  }
+  .hud-stats-group:has(.stage-menu)>* {grid-row:1/3}
+  .hud-stats-group:has(.stage-menu) .hud-stat:has(.hud-stat-money) {grid-area:1/3}
+  .hud-stats-group:has(.stage-menu) .hud-stat:has(.hud-stat-durability) {grid-area:2/3}
+  .hud-stat-value {font-size:13px;white-space:nowrap}
+  .hud-stats-group .stage-menu summary {font-size:12px;padding:6px 4px}
+  .hud-stats-group select.language-picker.compact-language {background-image:none;padding:4px 1px}
   .elite-slots {font-size:11px}
   .elite-slots b {font-size:12px}
   .elite-slots small {font-size:10px}
+}
+@media(max-width:360px) {
+  .hud-stats-group:has(.stage-menu)>select {display:none}
+  .hud-stats-group:has(.stage-menu) {grid-template-columns:repeat(5,auto)}
 }
 
 .reward-shard::before {

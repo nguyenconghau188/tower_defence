@@ -168,9 +168,10 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
         return {mesh,snow,spray:update,kind:'pulse',tick:event.tick,duration:17};
       }
       case 'railgun': {
+        if (currents.has(tower.id)) return null;
         const start=tips?.(tower.id)?.[0] ?? new Vector3(event.from.x,.99,event.from.z);
         const arcs=electricArcs(scene,start,event.arcs??[event.impactPoint],.3);
-        return {mesh:arcs.mesh,arc:p=>{arcs.update(p*10);arcs.mesh.visibility=1-p;},kind:'electric',tick:event.tick,duration:10};
+        return {mesh:arcs.mesh,arc:p=>{arcs.update(p*10,undefined,1-p);},kind:'electric',tick:event.tick,duration:10};
       }
       case 'flame': {
         const oldId = jets.get(tower.id);

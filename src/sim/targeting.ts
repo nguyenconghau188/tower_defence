@@ -1,12 +1,19 @@
 import { defaultPriority, matchups } from './matchups';
 import type { EnemySnapshot, TowerType, Priority, VecXZ } from './types';
 
+// Most pairs are far apart. Preserve Math.hypot at the inclusive boundary.
+function inRange(a: VecXZ, b: VecXZ, range: number) {
+  const x = a.x-b.x, z = a.z-b.z;
+  if (Math.abs(x)>range || Math.abs(z)>range) return false;
+  return Math.hypot(x,z)<=range;
+}
+
 /** Inclusive XZ range; greatest progress first, then lowest numeric entity ID. */
 export function selectTarget(enemies: readonly EnemySnapshot[], position: VecXZ, range: number, tower?: TowerType, priority:Priority=defaultPriority(tower), excluded?:ReadonlySet<number>): EnemySnapshot | null {
   const progress=(e:EnemySnapshot)=>e.pathDistance/(e.routeLength??1);
   let best: EnemySnapshot | null = null;
   for (const enemy of enemies) {
-    if (excluded?.has(enemy.id) || enemy.buried || enemy.hp <= 0 || Math.hypot(enemy.position.x - position.x, enemy.position.z - position.z) > range) continue;
+    if (excluded?.has(enemy.id) || enemy.buried || enemy.hp <= 0 || !inRange(enemy.position,position,range)) continue;
     if(enemy.enemyType==='flash' && tower!=='gatling') continue;
     if(tower==='gatling' && best && (enemy.enemyType==='flash') !== (best.enemyType==='flash')){
       if(enemy.enemyType==='flash') best=enemy;
@@ -69,13 +76,19 @@ export function coneTargets(enemies: readonly EnemySnapshot[], origin: VecXZ, he
 }
 
 export function electricTargets(first:EnemySnapshot, enemies:readonly EnemySnapshot[], origin:VecXZ, range:number, priority?:Priority){
+  // Only ground units are eligible, so air priority reduces to path progress.
+  // Rank the nearby group once instead of scanning the whole wave up to ten times.
+  const nearby = enemies.filter(e=>e.id!==first.id && !e.buried && e.hp>0 &&
+    e.enemyType!=='wasp' && e.enemyType!=='flash' && inRange(e.position,origin,range));
+  nearby.sort((a,b)=>{
+    if(priority==='strong' && a.hp!==b.hp) return b.hp-a.hp;
+    if(priority==='weak' && a.hp!==b.hp) return a.hp-b.hp;
+    return b.pathDistance/(b.routeLength??1)-a.pathDistance/(a.routeLength??1) || a.id-b.id;
+  });
   const targets=[first];
-  const seen=new Set([first.id]);
-  while(targets.length<10){
-    const next=selectTarget(enemies,origin,range,'railgun',priority,seen);
-    if(!next) break;
-    targets.push(next);
-    seen.add(next.id);
+  for(const enemy of nearby){
+    if(!targets.some(t=>t.id===enemy.id)) targets.push(enemy);
+    if(targets.length===10) break;
   }
   return targets;
 }

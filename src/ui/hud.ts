@@ -322,10 +322,24 @@ export function mountHud(
         toggle.textContent=testing.testMaps?'Đã mở 8/8 màn · Tắt test':'Mở cả 8 màn để test';
         toggle.setAttribute('aria-pressed',String(testing.testMaps));
       };
-      toggle.onclick=()=>{
+      toggle.title='9.999 tiền · Mở mọi trụ · Nâng cấp 1 giây · Không lưu thưởng';
+      const toggleTest=()=>{
         testing.setTestMaps(!testing.testMaps);
         renderToggle();
         refreshStages();
+        if(config.stage && campaign.available?.(config.stage)===false) {
+          campaign.change(1);
+          return;
+        }
+        controls.restart();
+        const next=root.querySelector<HTMLDetailsElement>('.stage-menu');
+        if(next) next.open=true;
+      };
+      toggle.onclick=()=>{
+        const snap=currentState.snapshot;
+        if(snap.wave.current || snap.towers.length) {
+          confirmAction('Đổi chế độ test và bắt đầu lại trận?',toggleTest);
+        } else toggleTest();
       };
       renderToggle();
       list.append(toggle);
@@ -509,7 +523,7 @@ export function mountHud(
 
   // Tower Readout section (pre-allocated field value spans)
   const readoutPanel = document.createElement('section');
-  readoutPanel.className = 'tower-management';
+  readoutPanel.className = 'hud-panel tower-management';
   const readoutDetails = document.createElement('details');
   const readoutTitle = document.createElement('summary');
   readoutTitle.className = 'selected-tower-summary';
@@ -653,8 +667,8 @@ export function mountHud(
     waveActionsPanel.append(tactics.notice);
     readoutPanel.insertBefore(tactics.tools,readoutActions);
   }
-  waveActionsPanel.append(briefing,readoutPanel);
-  tacticalColumn.append(waveActionsPanel);
+  waveActionsPanel.append(briefing);
+  tacticalColumn.append(readoutPanel);
   buildScroll.append(assetNotice);
 
   // Right: Instructions Panel
@@ -678,7 +692,9 @@ export function mountHud(
   guideTitle.append(instructionsTitle);
   guide.append(guideTitle, instructionsList);
   instructionsPanel.append(guide);
-  buildScroll.append(instructionsPanel);
+  const waveColumn = document.createElement('div');
+  waveColumn.className = 'hud-wave-column';
+  waveColumn.append(instructionsPanel, waveActionsPanel);
   const legend = document.createElement('div');
   legend.className = 'map-legend';
   legend.innerHTML = config.stage===8?'<span>Hang quái</span><span>Trạm bơm</span><span>Đá Mặt Trăng</span>':config.stage===7?'<span>Hang quái</span><span>Đài tiếp sóng</span><span>Đá Mặt Trăng</span>':config.stage===6?'<span>Hang quái</span><span>Nhà kính</span><span>Đá Mặt Trăng</span>':config.stage===5?'<span>Hang đang mở</span><span>Đoàn xe</span><span>Đá Mặt Trăng</span>':config.stage===4?'<span>Cửa khoang</span><span>Lõi tàu</span><span>Thùng hàng</span>':'<span>Hang quái</span><span>Căn cứ</span><span>Núi đá</span>';
@@ -695,7 +711,7 @@ export function mountHud(
   if(tactics) {
     const r = config.rules?.rewards;
     for(const tip of [
-      config.stage===5?'Đổi hang ở đợt 12 và 23. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
+      config.stage===5?'Đổi hang ở đợt 11 và 21. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
       'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
       r ? `Suất Siêu vũ khí ban đầu · ${r.initialSlots}/${r.maxSlots}. Đợt 6 và 12 mỗi đợt thêm 1 suất, tối đa theo giới hạn. Hạ hết boss trước đợt cuối · ${r.slotChance}% cơ hội nhận thêm ${r.smallAward}–${r.largeAward} suất mỗi lần trúng.` :
       'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất Siêu vũ khí miễn phí. Đợt 6 và 12 mỗi đợt thêm 1 suất, đảm bảo ít nhất 5 suất. Boss trước đợt cuối có thể rơi thêm 1–2 suất, tối đa 8. Nâng xong chọn một nhánh.',
@@ -729,7 +745,7 @@ export function mountHud(
   };
   document.addEventListener('keydown', shortcut);
 
-  bottomGrid.append(tacticalColumn, feedbackBox, legend);
+  bottomGrid.append(tacticalColumn, waveColumn, feedbackBox, legend);
   bottomGrid.append(controlsGroup);
   const notices = rewardNotices(progress);
   container.append(topBar, bottomGrid, notices.region);
@@ -1403,7 +1419,18 @@ export function mountHud(
   const unsubscribe = subscribe(update => {
     if (disposed) return;
     notices.receive(update,slots);
-    render(update.state, update.results, update.events);
+    const next=update.state;
+    // Babylon interpolates between ticks. Avoid rewriting the HUD on an
+    // interpolation-only frame, but keep camera anchors and controls responsive.
+    if (next.snapshot!==currentState.snapshot || update.events.length || update.results.length ||
+        next.selectedTower!==currentState.selectedTower || next.inspectedTowerId!==currentState.inspectedTowerId ||
+        next.aiming!==currentState.aiming || next.paused!==currentState.paused || next.speed!==currentState.speed ||
+        next.autoWave!==currentState.autoWave || next.waveSeconds!==currentState.waveSeconds ||
+        next.creatureAssetStatus!==currentState.creatureAssetStatus || next.preview!==currentState.preview ||
+        next.hoverCell?.x!==currentState.hoverCell?.x || next.hoverCell?.z!==currentState.hoverCell?.z ||
+        next.towerAnchor?.x!==currentState.towerAnchor?.x || next.towerAnchor?.y!==currentState.towerAnchor?.y) {
+      render(next, update.results, update.events);
+    }
     sound?.update(update);
   });
 

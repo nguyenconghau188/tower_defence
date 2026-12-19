@@ -52,7 +52,7 @@ export const stories = {
       ['Tín hiệu từ cực Nam','Vừa rời tàu Bình Minh, Mai nhận được một cuộc gọi từ trạm nghiên cứu Mặt Trăng. Băng dưới đáy hố vừa tan. Trong tiếng rè của bộ đàm, cô nghe rõ ba tiếng gõ.'],
       ['Đừng bỏ lại xe cuối','Ba xe chở các nhà nghiên cứu đang chạy về mái vòm trú ẩn. Xe cuối chở cả kho hạt giống của trạm. Sau lưng họ, từng khe nứt trên đường lần lượt đỏ lên.']
     ],
-    goal:'Xây trụ giữa hang đỏ và xe cuối. Quái đổi hang ở đợt 12 và 23. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
+    goal:'Xây trụ giữa hang đỏ và xe cuối. Quái đổi hang ở đợt 11 và 21. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
     image:new URL('./haven.png',import.meta.url).href,
     alt:'Đoàn xe đưa các nhà nghiên cứu và hạt giống đến mái vòm',
     ending:'Cả ba xe đã vào trạm. Khi cửa khoang điều áp khép lại, người lái xe cuối trao cho Mai một hộp hạt giống. Trên nắp có dòng chữ “Vụ mùa đầu tiên trên Mặt Trăng”.'

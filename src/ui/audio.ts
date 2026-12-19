@@ -4,7 +4,7 @@ import type { GameReadModel, GameUpdate } from '../app/game';
 import { synthesize, type SoundCue } from './sounds';
 
 const interval: Partial<Record<SoundCue,number>> = {
-  gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.165,
+  gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.22,
   pulse:.21, hit:.13, blast:.14, escaped:.6, select:.06, deny:.15,
 };
 const storageKey='outpost.audio.v1';
@@ -13,7 +13,8 @@ const validVolume=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(
 export function createGameAudio(music?:Music) {
   let context:AudioContext | undefined, output:GainNode | undefined;
   let volume=62, muted=false, blocked=false;
-  const buffers=new Map<SoundCue,AudioBuffer>();
+  const buffers=new Map<string,AudioBuffer>();
+  let electricVariant=0;
   const voices=new Map<AudioBufferSourceNode,boolean>();
   const last=new Map<SoundCue,number>();
   try {
@@ -42,12 +43,15 @@ export function createGameAudio(music?:Music) {
       const victim=[...voices].find(([,lowPriority])=>lowPriority)?.[0] ?? voices.keys().next().value;
       if(victim) { victim.stop(); victim.disconnect(); voices.delete(victim); }
     }
-    let buffer=buffers.get(cue);
+    if(cue==='railgun') electricVariant=(electricVariant+1+Math.floor(Math.random()*3))%4;
+    const variant=cue==='railgun'?electricVariant:0;
+    const key=cue+variant;
+    let buffer=buffers.get(key);
     if(!buffer) {
-      const samples=synthesize(cue,24000);
+      const samples=synthesize(cue,24000,variant);
       buffer=context.createBuffer(1,samples.length,24000);
       buffer.getChannelData(0).set(samples);
-      buffers.set(cue,buffer);
+      buffers.set(key,buffer);
     }
     const source=context.createBufferSource();
     source.buffer=buffer;

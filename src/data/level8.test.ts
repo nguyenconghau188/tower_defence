@@ -40,7 +40,7 @@ test('the first ice storm lasts exactly ten seconds',()=>{
 });
 test('mixed defence holds Shackleton against both bosses',()=>{
   const run=play(upgradedRun(level,7,8),'M',['gatling','missile','pulse','flame','railgun','laser'],801);
-  expect(run.completed).toBe(38);
+  expect(run.completed).toBe(30);
   expect(run.builtTypes).toEqual(expect.arrayContaining(['gatling','missile','laser']));
   expect(run.phase).toBe('won');
 },120000);

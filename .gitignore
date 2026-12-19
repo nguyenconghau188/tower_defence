@@ -3,3 +3,7 @@ dist/
 .vitest/
 coverage/
 *.log
+.store-tools/
+dist-store/
+artifacts/windows/
+windows/store.local.json

@@ -67,7 +67,10 @@ describe('CP15 7-role weaponEffects', () => {
 
     fx.render(snap, snap, 10, events);
     expect(fx.shotEffects.size).toBe(6);
-    expect(fx.shotEffects.get(5)?.mesh.getTotalVertices()).toBe(10*9*9);
+    const discharge = fx.shotEffects.get(5)!.mesh;
+    expect(discharge.getTotalIndices()).toBeGreaterThan(0);
+    expect(discharge.getVerticesData('position')!.every(Number.isFinite)).toBe(true);
+    expect(discharge.getVerticesData('uv')!.length).toBe(discharge.getTotalVertices()*2);
     const pair = fx.shotEffects.get(1)!;
     expect(pair.twin).toBeDefined();
     expect(pair.mesh.position.subtract(pair.twin!.position).length()).toBeCloseTo(.66*.64);

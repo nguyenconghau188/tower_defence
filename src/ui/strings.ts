@@ -178,7 +178,7 @@ export const UI_TEXTS = Object.freeze({
     'Chọn loại tháp ở bảng xây dựng rồi nhấp chuột trái vào ô đất trống trên bản đồ.',
     'Nhấn "Bắt đầu đợt" để quái vật bắt đầu tiến vào đường đi.',
     'Nhấp vào tháp đã xây để xem chỉ số, nâng cấp (tối đa Siêu vũ khí) hoặc bán hoàn tiền.',
-    'Cuộn chuột trên bản đồ để phóng to / thu nhỏ góc nhìn.',
+    'Cuộn để zoom theo con trỏ. Khi phóng to, giữ chuột trái và kéo bản đồ.',
     'Sử dụng Tạm dừng hoặc 1× / 2× để kiểm soát nhịp độ trận đấu.',
   ]),
 });

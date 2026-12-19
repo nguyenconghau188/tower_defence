@@ -4,11 +4,13 @@
 
 ## Cấu hình theo hồ sơ
 
+Giữ khóa lưu v1. Khi đọc tài liệu phiên bản 1, game chuyển số đợt cũ ở màn 05–08 sang lịch mới và bỏ tùy chỉnh riêng của các đợt đã cắt. Lần lưu tiếp theo dùng phiên bản 2.
+
 [Trang quản trị](../src/ui/balance.ts) chỉ làm việc trên bản nháp. [Kho cấu hình](../src/app/balance.ts) ghi một tài liệu JSON vào `tower-defence.profile.<id>.balance.v1`, kể cả ID `legacy`. Không gian lưu tách khỏi tên, mở khóa và tiến độ. Đổi bộ lưu chỉ cần thay nguồn đọc và ghi. Ví dụ tài liệu hợp lệ của Commander 01
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profileId": "legacy",
   "settings": {
     "rewards": { "slotChance": 45, "powerChance": 0.01 },
@@ -32,9 +34,9 @@
 
 - [Clock](../src/sim/clock.ts) dùng 30 tick/giây. [Game](../src/app/game.ts) chuyển thời gian thực thành bước mô phỏng. 2× tăng tốc đồng hồ trận. Tạm dừng giữ tiến độ, hiệu ứng và hồi chiêu. Chờ tải hồ sơ dùng thời gian thực.
 - [Simulation](../src/sim/simulation.ts) nhận lệnh theo thứ tự, kiểm tra requestId, trả kết quả và phát sự kiện. Các pha gồm `preparing`, `combat`, `intermission`, `won`, `lost`. Đọc [kiểu dữ liệu](../src/sim/types.ts) trước khi mở rộng snapshot. Khi đổi màn hoặc chơi lại, huỷ tài nguyên và listener cũ.
-- Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ màn 09 trở đi. [Công thức](../src/sim/stages.ts) áp dụng cho [chiến dịch](../src/data/campaign.ts). Màn 05 đổi hang đầu đợt 12 và 23.
+- Số đợt của màn 01–08 lần lượt là 24, 26, 28, 30, 30, 29, 28 và 30. [Lịch đợt](../src/sim/stages.ts) áp dụng cho [chiến dịch](../src/data/campaign.ts). Màn 05 đổi hang đầu đợt 11 và 21.
 - Đếm ngược mặc định 30 giây trước đợt đầu, 10 giây giữa đợt, 35 giây khi đổi chặng ở màn 05. Có thể tắt tự động. Gọi sớm khi nghỉ có thưởng theo thời gian còn lại của cửa sổ 10 giây. Đợt kết thúc khi hết lượt sinh, quái và đạn còn bay. Màn 05 còn cần xe đi đủ thời gian của chặng đợt đó.
-- Màn 08 mở sau chiến thắng ở Selene, dùng 660 tiền và 20 độ bền. Hai đường từ mép trên và mép dưới nhập sau 22 ô tại van vàng (10, 6), rồi xoắn vào trạm ở (19, 7). Bão băng dùng cùng quy tắc giảm tầm với bão cát màn 02. Ở đợt 5 và 10, bão bắt đầu sau 8 giây. Ở đợt 14, 18, 22, 26, 30, 34 và 38, bão bắt đầu sau 12 giây. Mỗi lần bão giảm 20% tầm bắn trong 300 tick.
+- Màn 08 mở sau chiến thắng ở Selene, dùng 660 tiền và 20 độ bền. Hai đường từ mép trên và mép dưới nhập sau 22 ô tại van vàng (10, 6), rồi xoắn vào trạm ở (19, 7). Bão băng dùng cùng quy tắc giảm tầm với bão cát màn 02. Ở đợt 5 và 10, bão bắt đầu sau 8 giây. Ở đợt 14, 18, 22, 25, 28 và 30, bão bắt đầu sau 12 giây. Mỗi lần bão giảm 20% tầm bắn trong 300 tick.
 
 ## Trụ trong trận
 
@@ -63,7 +65,7 @@ Tháp điện giữ ID cũ để tương thích hồ sơ. Tầm cấp 1–4 lầ
 
 - [Kiểm tra lệnh](../src/sim/commands.ts) tính số suất bằng số trụ cấp 4 cộng trụ đang lên cấp 4. Bắt đầu với 3 suất và chặn vượt giới hạn hiện tại kể cả khi gửi nhiều lệnh trong cùng tick. Bán trụ giải phóng suất. Thanh trên hiển thị suất trống / tổng số và tổng số suất nhận thêm từ đầu trận.
 - Trừ tiền khi nhận lệnh hợp lệ. Trong thời gian xây hoặc nâng, `state='deploying'`, trụ không chọn mục tiêu hay bắn, không nhận lệnh nâng tiếp. Giữ cấp hiện tại trong `level`, lưu cấp đang nâng ở `upgradingTo`. Thanh trên trụ dùng `deployProgress`. Đạn đã bay tiếp tục hành trình.
-- Hoàn thành nâng mới phát `TowerUpgraded`. Ở cấp 4, dấu ★ + nhắc chọn nhánh. Chọn một lần cho từng trụ. Các nhánh nằm trong [tactics](../src/sim/tactics.ts). Giá bán dùng refund của cấp đã trả tiền, kể cả khi đang nâng. Màn 05 ngoài giao tranh hoàn toàn bộ chi phí.
+- Hoàn thành nâng mới phát `TowerUpgraded`. Ở cấp 4, chọn trụ để xem các nhánh trong bảng bên trái. Chọn một lần cho từng trụ. Các nhánh nằm trong [tactics](../src/sim/tactics.ts). Giá bán dùng refund của cấp đã trả tiền, kể cả khi đang nâng. Màn 05 ngoài giao tranh hoàn toàn bộ chi phí.
 - Phân biệt các quy tắc trên với cấu hình prototype và bộ test giao dịch 3 cấp.
 
 ## Kỹ năng và boss

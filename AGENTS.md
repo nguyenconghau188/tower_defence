@@ -7,7 +7,7 @@ Thư mục làm việc trên máy này là `D:\tower_defence`. Nếu phiên Code
 1. Chạy `git status --short`. Xem diff liên quan và giữ thay đổi có sẵn, kể cả các file chưa được Git theo dõi.
 2. Đọc [README](README.md), [kế hoạch hiện hành](plan/README.md) và [quy tắc kỹ thuật](plan/implementation-contracts.md). Tra [bản đồ mã nguồn](plan/code-power-implementation.md) để tìm nơi cần sửa.
 3. Ưu tiên yêu cầu mới nhất của người dùng. Nếu tài liệu và hành vi game lệch nhau, kiểm tra code và test, giải thích điểm lệch rồi đồng bộ tài liệu liên quan.
-4. [Backlog](plan/backlog.md) phân biệt việc hoàn thành với đề xuất. Các mốc CP-01…16, M1/M2 ở `plan/history/` và các báo cáo cũ trong `plan/evidence/` là lịch sử. Chiến dịch hiện có **8 màn**. Màn 01 có 24 đợt. Mỗi màn sau tăng 2 đợt, tối đa 40 đợt từ màn 09 trở đi. Đừng khởi động lại quy trình prototype hoặc tự triển khai đề xuất ngoài yêu cầu.
+4. [Backlog](plan/backlog.md) phân biệt việc hoàn thành với đề xuất. Các mốc CP-01…16, M1/M2 ở `plan/history/` và các báo cáo cũ trong `plan/evidence/` là lịch sử. Chiến dịch hiện có **8 màn**. Số đợt của màn 01–08 lần lượt là 24, 26, 28, 30, 30, 29, 28 và 30. Đừng khởi động lại quy trình prototype hoặc tự triển khai đề xuất ngoài yêu cầu.
 
 ## Điểm dễ sửa nhầm
 

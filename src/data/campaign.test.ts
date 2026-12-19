@@ -4,9 +4,10 @@ import {createSimulation} from '../sim/simulation';
 import {bosses} from '../sim/tactics';
 import {levels} from './campaign';
 
-test('each campaign stage has two more waves from 24 up to the cap of 40',()=>{
-  expect(Array.from({length:11},(_,i)=>campaignWaveCount(i+1)))
-    .toEqual([24,26,28,30,32,34,36,38,40,40,40]);
+test('each stage has its own wave schedule and retains its bosses',()=>{
+  expect(stages.map(campaignWaveCount)).toEqual([24,26,28,30,30,29,28,30]);
+  expect(stages.slice(4).map(n=>levels[n].waves.flatMap(w=>w.spawns).filter(e=>e.boss).length))
+    .toEqual([3,8,8,9]);
   for(const stage of stages){
     expect(levels[stage].stage).toBe(stage);
     for(const tower of levels[stage].towers){

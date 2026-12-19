@@ -4,12 +4,12 @@
 
 ## Hình ảnh cần giữ
 
-- Màn chọn hồ sơ nhìn từ ghế lái tàu Bình Minh ra Sao Hỏa. [Ảnh nền buồng lái](../src/ui/cockpit-clear.png) tạo bằng OpenAI ImageGen cho dự án. Bảng hồ sơ, PLAY và tiến độ tải khớp với mặt kính nghiêng giữa hai cụm điều khiển. Dùng nền đen, nét xanh mảnh, radar bên trái và sơ đồ tàu bên phải. Ẩn radar khi màn hình hẹp.
+- Màn chọn hồ sơ nhìn từ ghế lái tàu Bình Minh ra Sao Hỏa. [Ảnh nền buồng lái](../src/ui/cockpit-clear.png) tạo bằng OpenAI ImageGen cho dự án. Bảng hồ sơ, PLAY và tiến độ tải khớp với mặt kính nghiêng giữa hai cụm điều khiển. Dùng nền đen, nét xanh mảnh, radar bên trái và sơ đồ tàu bên phải. Ẩn radar khi màn hình hẹp. Hai thước trên kính trượt sau mũi chỉ cố định. Khi hai tàu bay ngang, hiện cảnh báo và vòng đỏ theo từng tàu.
 - Khoa học viễn tưởng nhìn từ trên cao. Nền không gian nhìn về Trái Đất, bề mặt Sao Hỏa màu đất đỏ, đá như đỉnh núi, đường bê tông ghép tấm. Phobos, lõi tàu và Mặt Trăng có bối cảnh riêng.
 - Lối quái vào có dấu đỏ, mục tiêu phòng thủ màu xanh. Đọc được đường mặt đất, chỗ thắt và đường bay nét đứt khi thu nhỏ. Màn 05 cần thấy rõ vị trí xe cuối và hang đang hoạt động. Màn 06 có một đường xoắn ốc trên nền Mặt Trăng. Hai luống cà chua dưới mái kính trong suốt nằm ở tâm. Giữ đường bay nét đứt từ tổ ong bên phải tới cổng xanh. Màn 07 có ba chảo ăng-ten, vòng vàng nét đứt ở cửa ra đường hầm và [cảnh kết Selene](../src/ui/selene.png) tạo bằng OpenAI ImageGen.
 - Màn 08 có hai nhánh đường băng nhập ở nút vàng, ba bồn nước bạc trên nền móng 4×2 ô, tinh thể xanh và hiệu ứng bão băng. [Cảnh kết Shackleton](../src/ui/shackleton.png) tạo bằng OpenAI ImageGen cho dự án.
 - Thân trụ bằng kim loại xám bạc, viền đỏ ở cấp 1–3 và chuyển sang cam ở cấp 4 trên cả 7 loại trụ. Cấp 4 bổ sung cánh giáp Gatling, giáp hai bên tháp pháo xe tăng, ốp bệ tên lửa, tinh thể băng phụ, điện cực phụ, đầu phun lửa đôi và ngàm hội tụ laser. Xe tăng thấp với hai dải xích tách mắt và bánh dẫn. Trụ băng có lõi tinh thể xanh, đầu phun dẹt và hai bình làm lạnh từ cấp 2. Quái tối hơn nền đường. Giữ tương phản cho thanh máu, giáp, vòng chọn trụ và vùng ngắm.
-- Bảng điều khiển nền xanh đậm, điểm nhấn xanh ngọc. Thanh % trên mỗi trụ đang xây hoặc nâng. Khi hoàn thành cấp 4, dấu ★ + nhắc chọn nhánh đến khi người chơi chọn xong.
+- Bảng điều khiển nền xanh đậm, điểm nhấn xanh ngọc. Thanh % trên mỗi trụ đang xây hoặc nâng. Khi hoàn thành cấp 4, bỏ thanh tiến độ và chọn nhánh trong bảng trụ bên trái. Không đặt dấu sao trên trụ.
 
 Khi có thưởng từ một lần hạ quái, mảnh vàng bay từ vị trí quái về bộ đếm Siêu vũ khí (cấp 4). Mảnh xanh ghi mức tăng sát thương và biểu tượng trụ bay về thông báo thưởng. Chuyển động theo đồng hồ trận, độc lập với việc cộng và lưu thưởng.
 

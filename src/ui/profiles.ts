@@ -22,6 +22,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
         <path d="M0 34h70l8 8h13m48 0h13l8-8h70M115 0v15m-6 20 6-6 6 6M92 60h46"/>
         <circle cx="115" cy="34" r="24" stroke-dasharray="24 13.7" transform="rotate(17 115 34)"/>
       </svg>
+      <div class="contact-alert" aria-hidden="true"><span>Cảnh báo</span></div>
     </div>
     <section>
     <header>
@@ -57,6 +58,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
   radar.onclick=()=>radar.setAttribute('aria-pressed',String(radar.getAttribute('aria-pressed')!=='true'));
   let guide:ReturnType<typeof armory>|undefined;
   const manage=screen.querySelector<HTMLButtonElement>('.balance-open')!;
+  if(import.meta.env.MODE==='store') manage.remove();
   music?.mount(screen.querySelector('.canopy')!,'profile');
   const stop=localize(screen);
   const list=screen.querySelector<HTMLElement>('.pilots')!;
@@ -77,7 +79,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
       screen.append(guide.dialog);
       guide.open(null,1,false);
     };
-    manage.onclick=()=>{
+    if(import.meta.env.MODE!=='store') manage.onclick=()=>{
       if(active) openBalance(screen,active,()=>{error.textContent='Đã lưu cấu hình.';});
     };
     function select(p:Profile){

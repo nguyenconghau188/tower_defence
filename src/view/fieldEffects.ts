@@ -358,20 +358,18 @@ export function fieldEffects(scene:Scene,config:GameConfig,exhaust?:ReturnType<t
     ctx.textAlign='center';
     ctx.textBaseline='middle';
     for(const tower of s.towers){
-      if(tower.state!=='deploying' && (tower.level!==4 || tower.branch)) continue;
+      if(tower.state!=='deploying') continue;
       const p=project(tower.position.x,tower.position.z,1.3);
       const x=Math.round(p.x), y=Math.max(13,Math.round(p.y)-7);
       const progress=tower.deployProgress;
       const width=Math.max(26,Math.min(42,Math.round(unit)-2));
-      const color=tower.upgradingTo===4||tower.level===4?'#ffdc7c':'#71f6db';
+      const color=tower.upgradingTo===4?'#ffdc7c':'#71f6db';
       ctx.fillStyle='#041225ed';
       ctx.beginPath();ctx.roundRect(x-width/2,y-10,width,21,5);ctx.fill();
       ctx.fillStyle=color;
-      ctx.fillText(tower.level===4?'★ +':Math.floor(progress*100)+'%',x,y-2,width-2);
-      if(tower.state==='deploying'){
-        ctx.fillStyle='#34475a';ctx.fillRect(x-width/2+2,y+6,width-4,3);
-        ctx.fillStyle=color;ctx.fillRect(x-width/2+2,y+6,(width-4)*progress,3);
-      }
+      ctx.fillText(Math.floor(progress*100)+'%',x,y-2,width-2);
+      ctx.fillStyle='#34475a';ctx.fillRect(x-width/2+2,y+6,width-4,3);
+      ctx.fillStyle=color;ctx.fillRect(x-width/2+2,y+6,(width-4)*progress,3);
     }
     ctx.restore();
   }

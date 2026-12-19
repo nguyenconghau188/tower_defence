@@ -581,6 +581,7 @@ describe('CP07 Vietnamese HUD', () => {
 
     const firstHit = projectCell(4.5, 1.5);
     canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: firstHit.clientX, clientY: firstHit.clientY, bubbles: true }));
+    canvas.dispatchEvent(new PointerEvent('pointerup', { button: 0, clientX: firstHit.clientX, clientY: firstHit.clientY, bubbles: true }));
     expect(game.getState().inspectedTowerId).toBe(1);
     expect(liveRoot.textContent).toContain('Xe tăng hạng nặng #1');
     expect(liveRoot.textContent).toContain('Tiền: 100');
@@ -595,6 +596,7 @@ describe('CP07 Vietnamese HUD', () => {
     expect(game.getState().paused).toBe(true);
 
     canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: firstHit.clientX, clientY: firstHit.clientY, bubbles: true }));
+    canvas.dispatchEvent(new PointerEvent('pointerup', { button: 0, clientX: firstHit.clientX, clientY: firstHit.clientY, bubbles: true }));
     expect(game.getState().inspectedTowerId).toBe(1);
     expect(liveRoot.textContent).toContain('Xe tăng hạng nặng #1');
 
@@ -1201,7 +1203,7 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   expect(fifth.disabled).toBe(true);
   ship.emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
   expect(fifth.disabled).toBe(false);
-  expect(fifth.textContent).toContain('32 đợt');
+  expect(fifth.textContent).toContain('30 đợt');
   ship.getButton('Màn 05 · Đoàn xe Mặt Trăng →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(5);
   let value:string|null=null;
@@ -1213,7 +1215,7 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   moon.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:14})})});
   expect(moon.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('haven.png');
   expect(createProgress(storage).best(5)).toBe(2);
-  expect(moon.root.textContent).toContain('Đã mở Nhà kính Trăng non · 34 đợt.');
+  expect(moon.root.textContent).toContain('Đã mở Nhà kính Trăng non · 29 đợt.');
   moon.getButton('Màn 06 · Nhà kính Trăng non →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(6);
   const garden=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level6Config);
@@ -1225,7 +1227,7 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   expect(createProgress(storage).best(5)).toBe(2);
   garden.getButton('Màn 07 · Đài tiếp sóng Selene →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(7);
-  expect(garden.root.textContent).toContain('Đã mở Đài tiếp sóng Selene · 36 đợt.');
+  expect(garden.root.textContent).toContain('Đã mở Đài tiếp sóng Selene · 28 đợt.');
   const relay=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level7Config);
   const story7=relay.root.querySelector<HTMLDialogElement>('.mission-story')!;
   expect(story7.textContent).toContain('Bản tin còn thiếu');
@@ -1233,7 +1235,7 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   relay.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:12})})});
   expect(createProgress(storage).best(7)).toBe(2);
   expect(relay.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('selene.png');
-  expect(relay.root.textContent).toContain('Đã mở Trạm băng Shackleton · 38 đợt.');
+  expect(relay.root.textContent).toContain('Đã mở Trạm băng Shackleton · 30 đợt.');
   relay.getButton('Màn 08 · Trạm băng Shackleton →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(8);
   const ice=setupHud(makeState(),{...campaign,progress:createProgress(storage)},level8Config);
@@ -1264,17 +1266,19 @@ it.each([true,false])('opens the frost guide and restores pause state %s',async 
 it('opens stages 6–8 immediately for the current test profile from the stage menu',()=>{
   const save=profileSave('tester',()=>sessionStorage);
   const campaign={mapTesting:save,available:save.available,unlocked:false,clear:vi.fn(),change:vi.fn()};
-  const {root}=setupHud(makeState(),campaign,level5Config);
+  const {root,controls}=setupHud(makeState(),campaign,level5Config);
   const toggle=root.querySelector<HTMLButtonElement>('.map-testing')!;
   const lastThree=Array.from(root.querySelectorAll('.stage-list strong')).slice(5).map(el=>el.closest('button')!);
   expect(lastThree.map(b=>b.disabled)).toEqual([true,true,true]);
   toggle.click();
+  expect(controls.restart).toHaveBeenCalledOnce();
   expect(lastThree.map(b=>b.disabled)).toEqual([false,false,false]);
   expect(profileSave('tester',()=>sessionStorage).available(8)).toBe(true);
   expect(profileSave('other',()=>sessionStorage).available(8)).toBe(false);
   lastThree[2].click();
   expect(campaign.change).toHaveBeenCalledWith(8);
   toggle.click();
+  expect(campaign.change).toHaveBeenLastCalledWith(1);
   expect(lastThree.every(b=>b.disabled)).toBe(true);
   expect(save.cleared.size).toBe(0);
 });

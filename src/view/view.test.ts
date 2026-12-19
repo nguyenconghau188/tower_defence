@@ -32,6 +32,42 @@ describe('CP06 headless presentation (not visual evidence)', () => {
     view.dispose(); view.dispose(); expect(engine.scenes).toHaveLength(0); engine.dispose();
   });
 
+  it('anchors zoom, drags in CSS pixels, and only places on a click', () => {
+    const engine = new NullEngine();
+    const view = createGameScene(engine, prototypeConfig);
+    const canvas = new EventTarget() as HTMLCanvasElement;
+    canvas.getBoundingClientRect = () => ({ left: 20, top: 10, width: 800, height: 600 } as DOMRect);
+    const place = vi.fn();
+    const input = createInput(canvas, view.scene, prototypeConfig.grid, { ...view.camera, place, hover: vi.fn() });
+    const send = (type: string, clientX: number, clientY: number) =>
+      canvas.dispatchEvent(Object.assign(new Event(type), { pointerId: 1, button: 0, clientX, clientY, deltaY: -900 }));
+    const pick = (x: number, y: number) => pickCell(view.scene, canvas, prototypeConfig.grid, x, y);
+    const start = pick(340, 270);
+    expect(start).not.toBeNull();
+    send('wheel', 340, 270);
+    expect(pick(340, 270)).toEqual(start);
+    send('pointerdown', 340, 270);
+    send('pointermove', 420, 310);
+    send('pointerup', 420, 310);
+    expect(pick(420, 310)).toEqual(start);
+    send('pointerdown', 420, 310);
+    send('pointercancel', 420, 310);
+    send('pointerup', 420, 310);
+    expect(place).not.toHaveBeenCalled();
+    send('pointerdown', 420, 310);
+    send('pointerup', 420, 310);
+    expect(place).toHaveBeenCalledWith(start);
+    const cam = view.camera.camera;
+    view.camera.pan(100, -100);
+    const edge = cam.orthoLeft;
+    view.camera.pan(1, -1);
+    expect(cam.orthoLeft).toBe(edge);
+    view.camera.zoom(9999);
+    expect(cam.orthoLeft).toBe(-cam.orthoRight!);
+    expect(cam.orthoTop).toBe(-cam.orthoBottom!);
+    input.dispose(); view.dispose(); engine.dispose();
+  });
+
   it('uses query cells/verdict for preview, renders modular deploy/aim/recoil and tick effects without changing sim', () => {
     const engine = new NullEngine(); const view = createGameScene(engine, prototypeConfig);
     const sim = createSimulation(prototypeConfig, 1);
@@ -96,6 +132,7 @@ describe('CP06 headless presentation (not visual evidence)', () => {
       hover() { hovers++; },
       place() { places++; },
       zoom() { zooms++; },
+      pan() {},
     });
     // Events whose target is not canvas (such as an overlaid HUD element) must be ignored.
     const overlaidTarget = new EventTarget();

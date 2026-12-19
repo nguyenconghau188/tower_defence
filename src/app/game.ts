@@ -9,7 +9,7 @@ import type { GameConfig } from '../sim/config';
 import { createClock } from '../sim/clock';
 import { createSimulation } from '../sim/simulation';
 import { cellToWorld, queryBuild } from '../sim/grid';
-import { detachedReadonly, type BuildPreview, type Cell, type Command, type CommandResult, type EntityId, type SimEvent, type SimSnapshot, type TowerSnapshot, type TowerType } from '../sim/types';
+import { type BuildPreview, type Cell, type Command, type CommandResult, type EntityId, type SimEvent, type SimSnapshot, type TowerSnapshot, type TowerType } from '../sim/types';
 import { createGameScene } from '../view/scene';
 import { createInput } from '../view/input';
 import type { CreatureAssetStatus } from '../view/creatureView';
@@ -133,7 +133,7 @@ export function createGame(options: GameOptions): Game {
       const point=project(event.drop.x,event.drop.z,event.airborne?1.2:.35);
       if(point) (dropOrigins??={})[event.id]=Object.freeze({x:point.x,y:point.y});
     }
-    const update = Object.freeze({ state: state(), visualTime, dropOrigins:Object.freeze(dropOrigins), events: detachedReadonly(events), results: detachedReadonly(results) });
+    const update = Object.freeze({ state: state(), visualTime, dropOrigins:Object.freeze(dropOrigins), events: Object.freeze(events), results: Object.freeze(results) });
     for (const listener of [...listeners]) listener(update);
   };
   const towerAtCell = (cell: Cell): TowerSnapshot | undefined =>
@@ -190,7 +190,10 @@ export function createGame(options: GameOptions): Game {
     view = createGameScene(engine, config);
     const controls = controlsFor(epoch);
     input = createInput(canvas, view.scene, config.grid, {
-      hover(cell) { hoverCell = cell; updatePreview(); publish(); },
+      hover(cell) {
+        if (cell?.x===hoverCell?.x && cell?.z===hoverCell?.z) return;
+        hoverCell = cell; updatePreview(); publish();
+      },
       place(cell) {
         if(aiming){
           if(paused||cell.x<0||cell.z<0||cell.x>=config.grid.width||cell.z>=config.grid.depth) return;
@@ -210,7 +213,8 @@ export function createGame(options: GameOptions): Game {
         }
         controls.buildAt(cell);
       },
-      zoom(delta) { view.camera.zoom(delta); },
+      zoom: view.camera.zoom,
+      pan: view.camera.pan,
     });
     const owner = epoch;
     view.world.creatures.ready?.finally(() => {
