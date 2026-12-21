@@ -1,14 +1,13 @@
 .profile-home {--mint:#65f5d2;position:fixed;inset:0;overflow:auto}
 .profile-screen {
-  --flyby:13s;
   --deck:max(100dvh,580px);
-  --glass:max(100vw,1070px);
+  --glass:min(166vw,max(100vw,1070px));
   position:relative;height:var(--deck);color:#ecfaff;
-  background:#020710 url('./cockpit-clear.png') center top/var(--glass) 100% no-repeat;
+  background:#020710 url('./mars-gatling.png') center top/var(--glass) 100% no-repeat;
   display:grid;grid-template-rows:64% 36%;justify-items:center;
 }
 .canopy {
-  width:100%;position:relative;text-align:center;padding-top:10vh;
+  width:100%;position:relative;text-align:center;padding-top:3.1vh;
   text-shadow:0 2px 7px #001126,0 0 24px #48ceff66;
 }
 .callsign {
@@ -23,25 +22,24 @@
   font-size:clamp(29px,min(4.1vw,7.3vh),88px);font-weight:900;
   text-transform:uppercase;letter-spacing:.05em;line-height:1.22;margin-top:.4vh;
 }
-.flight-scale {
-  position:absolute;left:50%;top:67%;width:min(58vw,105vh);transform:translate(-50%,-50%);
-  color:#99ffe7;opacity:.8;filter:drop-shadow(0 1px 2px #002e38);pointer-events:none;
+.gun-sight {
+  position:absolute;width:min(12vw,21vh);left:50%;top:59.4%;transform:translate(-50%,-50%);
+  color:#ff3025;filter:drop-shadow(0 0 1px #490000) drop-shadow(0 0 2px #ffbda8);
 }
-.flight-mark {
-  position:absolute;width:min(15vw,27vh);left:50%;top:67%;transform:translate(-50%,-50%);color:#a4ffed;
-  filter:drop-shadow(0 1px 2px #003040);
-}
-/* The artwork's glass spans 48% at the top and 52% along the lower edge.
-   Project the entire interactive surface onto that plane, including hit targets. */
+/* Inner bezel on the 1672 × 941 artwork: y=590…917, widths 878 at
+   y=611 and 979 at y=889. Project controls and hit areas together.
+   The cut corners below are expressed before perspective division. */
 .profile-screen section {
   --line:#77f8ef70;
   --phosphor:#9affdc;
   --cyan:#9df6ff;
   --pad:clamp(6px,.75vw,16px);
-  position:absolute;bottom:0;width:calc(var(--glass)*.519);height:calc(var(--deck)*.392);
+  position:absolute;bottom:calc(var(--deck)*24/941);
+  width:calc(var(--glass)*.5916);height:calc(var(--deck)*.40376);
   transform-origin:center bottom;
-  transform:perspective(var(--deck)) rotateX(12deg);
-  clip-path:polygon(2.5% 0,97.5% 0,100% 7%,100% 100%,0 100%,0 7%);
+  transform:perspective(calc(var(--deck)*.615)) rotateX(12deg);
+  clip-path:polygon(2.55% 0,97.55% 0,100% 7.24%,99.9% 92.39%,
+    97% 100%,3% 100%,0 92.39%,0 7.24%);
   display:grid;grid-template-columns:24% minmax(0,1fr);
   grid-template-rows:17% minmax(0,1fr) 14%;
   padding:0 .55% .25%;color:var(--phosphor);
@@ -59,7 +57,7 @@
 }
 .profile-screen :is(header,footer) {
   grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
-  padding:0 2.5%;gap:1em;color:var(--cyan);
+  padding:0 3%;gap:1em;color:var(--cyan);
 }
 .profile-screen header {border-bottom:1px solid var(--cyan)}
 .profile-screen h2 {
@@ -118,7 +116,7 @@
   0% {opacity:1;transform:scale(.65)}
   18%,100% {opacity:0;transform:scale(2.5)}
 }
-.roster {display:grid;grid-template-columns:62% 38%;min-height:0}
+.roster {display:grid;grid-template-columns:60% 40%;min-height:0}
 .roster[hidden] {display:none}
 .crew,.flight-actions {
   min-width:0;min-height:0;display:flex;flex-direction:column;
@@ -151,7 +149,17 @@
 .pilots:empty + form {display:grid;align-content:center;gap:.7em}
 .pilots:empty + form button {border-color:var(--phosphor);background:#1becc530}
 .flight-actions {border-left:1px solid var(--line)}
-.flight-diagram {min-height:0;flex:1;width:100%;color:var(--phosphor)}
+.gun-stats {display:flex;align-items:center;justify-content:center;gap:5%;flex:1;min-height:0;font-size:clamp(10px,.83em,19px)}
+.gun-stats svg {height:100%;max-width:41%;overflow:visible}
+.gun-scan {animation:scan-gun 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px currentColor)}
+@keyframes scan-gun {to {transform:translateY(70px)}}
+.telemetry {flex:1;max-width:11em;line-height:1.16}
+.telemetry strong {white-space:nowrap}
+.telemetry div {display:flex;justify-content:space-between;gap:.25em}
+@media(max-height:670px) and (min-width:601px) {
+  .flight-actions {gap:4px;padding-block:4px}
+  .gun-stats {font-size:10px}
+}
 .profile-screen .enter {
   border:1px solid var(--phosphor);background:#2cecc530;
   box-shadow:inset 0 0 0 3px #041a1266,inset 0 0 0 4px #75ffdb99;
@@ -163,7 +171,7 @@
   color:var(--cyan);font-size:.88em;padding:.55em .2em;border-color:#48b9ac;
 }
 .profile-guide svg {width:1.3em;height:1.3em;flex-shrink:0}
-.profile-screen footer {border-top:1px solid var(--line);padding:0 1.4%}
+.profile-screen footer {border-top:1px solid var(--line);padding:0 3%}
 .profile-screen small {font:500 clamp(11px,.85em,17px)/1.25 system-ui;color:#afe7dc}
 .profile-screen footer small {color:#ade7e2}
 .bus {display:flex;gap:.6em;align-items:center;font-size:.85em}
@@ -177,7 +185,10 @@
 .profile-screen progress::-webkit-progress-bar {background:#041612}
 .profile-screen progress::-webkit-progress-value {background:repeating-linear-gradient(90deg,var(--phosphor) 0 6px,transparent 6px 9px)}
 @media(max-width:600px){
-  .profile-screen {--glass:188vw;--deck:max(100dvh,740px)}
+  .profile-screen {--deck:max(100dvh,740px)}
+  .gun-stats {flex-direction:column;gap:2px}
+  .gun-stats svg {height:48%;max-width:100%;min-height:0}
+  .gun-stats>div {flex:0;width:100%;text-align:center}
   .profile-screen section {padding-inline:1%;grid-template-columns:1fr;grid-template-rows:15% minmax(0,1fr) 14%}
   .scope {display:none}
   .roster {grid-template-columns:minmax(0,1fr) 34%}
@@ -187,9 +198,8 @@
   .profile-screen h2 {font-size:.95em;letter-spacing:.04em}
   .profile-screen header {gap:.6em}
   .profile-screen .profile-guide {flex-wrap:wrap}
-  .canopy {padding-top:8vh}
-  .flight-scale {width:94%}
-  .flight-mark {width:25%}
+  .canopy {padding-top:4vh}
+  .gun-sight {width:26%}
 }
 @media(max-height:579px){
   .profile-screen {--deck:580px}
@@ -222,71 +232,90 @@
 
 /* The canopy scrolls with the cockpit, including the cropped portrait view. */
 .profile-screen {overflow:clip}
-.orbital-scene {position:absolute;top:0;left:50%;width:var(--glass);height:100%;transform:translateX(-50%);pointer-events:none}
-.orbital-scene .viewport {
-  position:absolute;inset:0;
-  clip-path:polygon(12% 7%,88% 7%,96% 30%,90% 54%,86% 59%,14% 59%,10% 54%,4% 30%);
+.range-glass {
+  position:absolute;top:0;left:50%;width:var(--glass);height:100%;transform:translateX(-50%);
+  clip-path:polygon(8% 0,92% 0,95.5% 8%,94% 25%,88% 49%,85.4% 51.7%,14.6% 51.7%,12% 49%,6% 25%,4.5% 8%);
+  background:#101733;pointer-events:none;
 }
-.orbital-scene .viewport svg {display:block;width:100%;overflow:visible}
-.patrol,.wingman {
-  position:absolute;width:19%;left:0;top:31%;transform-origin:79% 50%;
-  animation:flyby var(--flyby) linear var(--entry,0s) infinite both;
+.range-land,.range-effects {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.range-land:before {
+  content:"";position:absolute;width:156%;height:137%;left:-28.78%;top:-56.1%;
+  background:linear-gradient(#101733 39%,#0c153cc9 45%,transparent 57%),url('./pass.png') center/100% 100%;
 }
-.wingman {top:27%;--entry:.46s;--ship-size:.66}
-@keyframes flyby {
-  0% {transform:translate(-110%,90%) rotate(-10deg) scale(.55)}
-  14% {transform:translate(72%,0) rotate(-4deg) scale(.78)}
-  24% {transform:translate(237%,-17%) rotate(1deg) scale(.97)}
-  33% {transform:translate(414%,-7%) rotate(-4deg) scale(1.22)}
-  41%,100% {transform:translate(630%,-120%) rotate(-14deg) scale(1.5)}
+.range-land:after {
+  content:"";position:absolute;left:65.4%;top:17%;transform:translate(-50%,-50%);
+  width:calc(var(--deck)*.066);height:6.6%;
+  background:url('./mars-gatling.png') calc(65.4% - var(--deck)*.0102) calc(17% + var(--deck)*.02178) / calc(var(--deck)*1.777) var(--deck);
+  mask-image:radial-gradient(circle,#000 32%,transparent 38%);
 }
-.patrol>svg,.wingman>svg {
-  transform-origin:79% 50%;scale:var(--ship-size,1);
-  animation:bank var(--flyby) linear var(--entry,0s) infinite both;
+/* The single barrels and the tracers use the same 1672 × 941 coordinate system. */
+.range-gun {
+  position:absolute;pointer-events:none;
+  background:url('./cannons.png') center/100% 100% no-repeat;
 }
-@keyframes bank {
-  0%,41%,100% {transform:rotateX(0)}
-  14% {transform:rotateX(22deg)}
-  24% {transform:rotateX(51deg)}
-  33% {transform:rotateX(28deg)}
+.range-gun.left {clip-path:inset(0 50% 0 0)}
+.range-gun.right {clip-path:inset(0 0 0 50%)}
+.range-glass:after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(125deg,transparent 10%,#fff2 10.1%,transparent 12%,#fff1 15%,transparent 15.2%),
+    linear-gradient(55deg,transparent 80%,#cedfff0f 80.2%,transparent 83%);
 }
-.proximity-ring {
-  position:absolute;left:79%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;
-  border:2px solid #ff594c;border-radius:50%;
-  box-shadow:0 0 7px #ff281ec9,inset 0 0 7px #ff281e9c;
-  animation:proximity var(--flyby) ease-in-out var(--entry,0s) infinite both;
+.practicing .range-glass {pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none}
+.practicing .canopy {pointer-events:none}
+.practicing .music-toggle,.range-toggle {pointer-events:auto}
+.range-toggle {
+  position:absolute;top:89%;left:50%;translate:-50% -50%;border:1px solid #ffc16f;
+  box-shadow:0 0 10px #ff771844,inset 0 0 9px #ffad4855;
+  background:#281912;color:#ffd695;padding:.38em 1.25em;border-radius:4px;
+  text-transform:uppercase;font:700 clamp(12px,1vw,17px) monospace;letter-spacing:.08em;cursor:pointer;
 }
-.wingman .proximity-ring {width:33%}
-@keyframes proximity {
-  0%,5%,35%,100% {opacity:0}
-  8%,16%,24%,32% {opacity:1}
-  12%,20%,28% {opacity:.48}
+.range-toggle:hover {background:#613215}
+.range-info,.practicing .callsign,.practicing h1,.range-toggle span:last-child,.practicing .range-toggle span:first-child {display:none}
+.practicing .range-toggle span:last-child,.practicing .range-info {display:block}
+.range-info {font:700 clamp(12px,1.1vw,18px)/1.6 monospace;color:#befff9;max-width:70%;margin:auto}
+.range-info strong {display:block;color:#ffd594}
+.runner {
+  position:absolute;width:clamp(8px,.73vw,20px);transform:translate(-50%,-50%);
 }
-.flight-tape {animation:instrument-drift 6.2s ease-in-out infinite}
-.flight-tape.altitude {animation-duration:8.1s;animation-direction:reverse;animation-delay:-1.4s}
-@keyframes instrument-drift {
-  0%,100% {transform:translateY(-9px)}
-  28% {transform:translateY(32px)}
-  46% {transform:translateY(19px)}
-  75% {transform:translateY(-38px)}
+.runner:nth-child(2) {width:clamp(10px,.94vw,24px)}
+.runner svg {display:block;width:100%;overflow:visible}
+.runner:first-child .stride {animation-duration:.2s}
+.runner:nth-child(3) .stride {animation-duration:.4s}
+.runner:after {
+  content:"";position:absolute;inset:-5px;border:1.8px solid #ff251d;
+  box-shadow:0 0 2px 1px #450000,inset 0 0 2px #450000;
+  clip-path:polygon(0 0,28% 0,28% 33%,72% 33%,72% 0,100% 0,100% 100%,72% 100%,72% 67%,28% 67%,28% 100%,0 100%);
 }
-.pitch-ladder {transform-origin:360px 94px;animation:pitch 7s ease-in-out infinite}
-@keyframes pitch {
-  0%,100% {transform:translateY(-3px) rotate(-1.5deg)}
-  40% {transform:translateY(9px) rotate(2.5deg)}
-  76% {transform:translateY(-8px) rotate(.5deg)}
+.contact-tag {
+  position:absolute;bottom:calc(100% + 19px + var(--row,0)*clamp(34px,4vh,48px));left:50%;transform:translateX(-50%);
+  color:#ff493e;-webkit-text-stroke:2px #320304;paint-order:stroke fill;
+  text-shadow:0 1px 3px #170304,0 0 4px #270000;
+  text-align:center;font:700 clamp(11px,.85vw,17px)/1.2 Consolas,monospace;white-space:nowrap;
 }
-.flight-mark,.tape-pointers {animation:instrument-pulse 2.3s ease-in-out infinite;pointer-events:none}
-@keyframes instrument-pulse {0%,100% {opacity:1} 47% {opacity:.51} 61% {opacity:.96} 70% {opacity:.74}}
+.contact-tag i {font-style:normal}
+@media(max-width:1280px) {
+  .contact-tag b {display:block}
+  .contact-tag {bottom:calc(100% + 19px + var(--row,0)*42px)}
+}
+@media(max-width:760px) {
+  .contact-tag {font-size:clamp(8px,2.2vw,10px)}
+  .range-info {max-width:63%;font-size:11px}
+  .range-toggle {white-space:nowrap}
+}
+.stride {transform-origin:50px 24px;animation:stride .31s ease-in-out infinite alternate}
+.stride.back {fill:#61303a;animation-direction:alternate-reverse}
+.carapace {animation:bound .155s ease-in-out infinite alternate}
+@keyframes stride {from {transform:rotate(-23deg)} to {transform:rotate(23deg)}}
+@keyframes bound {to {transform:translateY(-3px)}}
 .canopy:before,.contact-alert {
-  position:absolute;pointer-events:none;animation:contact var(--flyby) ease-in-out infinite both;
+  position:absolute;pointer-events:none;opacity:0;transition:opacity .25s;
 }
 .canopy:before {
   content:'';inset:0 0 4%;background:radial-gradient(ellipse at center,transparent 50%,#ff291d35 100%);
   mask-image:linear-gradient(transparent,#000 30%,#000 85%,transparent);
 }
 .contact-alert {
-  left:50%;top:85%;translate:-50% -50%;display:flex;align-items:center;gap:9px;
+  left:50%;top:75%;translate:-50% -50%;display:flex;align-items:center;gap:9px;
   color:#ff6554;white-space:nowrap;text-transform:uppercase;
   font:700 clamp(10px,1vw,15px) monospace;letter-spacing:.13em;
 }
@@ -296,78 +325,15 @@
 }
 .contact-alert:before,.contact-alert:after {content:'';width:26px;height:8px;background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 8px)}
 .contact-alert:after {transform:scaleX(-1)}
-@keyframes contact {
-  0%,4%,39%,100% {opacity:0}
-  6%,14%,22%,30%,35% {opacity:1}
-  10%,18%,26%,33% {opacity:.48}
-}
+.detected .canopy:before,.detected .contact-alert {opacity:1}
 @media(prefers-reduced-motion:reduce) {
-  .flight-tape,.pitch-ladder,.flight-mark,.tape-pointers {animation:none}
-  .patrol,.wingman,.contact-alert,.canopy:before {display:none}
+  .stride,.carapace,.gun-scan {animation:none}
+  .canopy:before,.gun-scan {display:none}
 }
-/* Sun centre is at 70.5% / 23.4% of the full glass. Keep blasts just below the rim. */
-.horizon-strikes {position:absolute;left:62%;top:25%;width:14%;height:5%;mix-blend-mode:screen}
-.horizon-strikes i {
-  position:absolute;left:18%;top:54%;width:28%;aspect-ratio:1;transform:translate(-50%,-50%);
-  --delay:1.2s;
-}
-.horizon-strikes i:nth-child(2) {left:29%;top:65%;width:18%;--delay:1.63s}
-.horizon-strikes i:nth-child(3) {left:86%;top:39%;width:23%;--delay:6.7s}
-.horizon-strikes i:nth-child(4) {left:44%;top:22%;width:16%;--delay:10.4s}
-.horizon-strikes i:before,.horizon-strikes i:after {
-  content:"";position:absolute;inset:0;transform-origin:50% 55%;
-  animation:distant-flash 14s ease-out var(--delay) infinite both;
-  background:radial-gradient(ellipse 50% 5% at 50% 55%,#fffde0,#ffad4a66 36%,transparent),
-    radial-gradient(ellipse 38% 32% at 50% 52%,#fff 5%,#ffedac 14%,#ff943cab 32%,#ff5a162a 64%,transparent);
-}
-.horizon-strikes i:after {
-  animation-name:ground-glow;
-  background:radial-gradient(ellipse 46% 12% at 50% 55%,#ffb544cc,#ff661b55 45%,transparent),
-    radial-gradient(ellipse 15% 18% at 48% 49%,#fff1aa,#ff841c99 46%,transparent);
-}
-@keyframes distant-flash {
-  0%,100% {opacity:0;transform:scale(.16)}
-  .72% {opacity:1;transform:scale(1)}
-  2.4% {opacity:.48;transform:scale(.78)}
-  5%,99% {opacity:0;transform:scale(.55)}
-}
-@keyframes ground-glow {
-  0%,100% {opacity:0;transform:scale(.35)}
-  1.4% {opacity:.95;transform:scale(.84)}
-  4% {opacity:.65;transform:scale(1)}
-  11%,99% {opacity:0;transform:scale(1.28,.68)}
-}
-.orbital-scene>i {
-  position:absolute;top:62.35%;left:31.45%;width:1.45%;height:.42%;transform:translate(-50%,-50%);
-  border-radius:50%;background:#fffaaa;box-shadow:0 0 5px 2px #ffbf37,0 0 16px 5px #ff7400aa;
-  animation:panel-beacon 3s ease-in-out infinite;
-}
-.orbital-scene>i:last-child {left:68.5%;animation-delay:-1.5s}
 @keyframes panel-beacon {0%,44%,100% {opacity:.04} 15%,24% {opacity:1}}
 .profile-screen h2:after {transform:scaleX(-1)}
 @keyframes panel-sweep {0% {background-position:100% 0} 78%,100% {background-position:0 0}}
-.flight-diagram {--cycle:11s}
-.scope-fighter {transform-origin:85px 29px;animation:ship-dock var(--cycle) ease-in-out infinite}
-.scope-grid {animation:grid-dim var(--cycle) ease-in-out infinite}
-.instrument-scan {animation:ship-scan var(--cycle) linear infinite;filter:drop-shadow(0 0 2px #75ffdf)}
-.ship-systems {animation:systems-panel var(--cycle) ease-in-out infinite}
-.system-row {animation:read-system var(--cycle) ease-out var(--lag) infinite both}
-.system-fill {animation:charge-system var(--cycle) ease-out var(--lag) infinite both}
-@keyframes ship-scan {
-  0%,4% {opacity:0;transform:translateY(1px)}
-  7%,20% {opacity:.72}
-  23%,100% {opacity:0;transform:translateY(57px)}
-}
-@keyframes ship-dock {
-  0%,23%,96%,100% {transform:none}
-  34%,85% {transform:translateX(-50px) scale(.72)}
-}
-@keyframes grid-dim {0%,23%,96%,100% {opacity:1} 32%,86% {opacity:0}}
-@keyframes systems-panel {0%,31%,85%,100% {opacity:0} 36%,79% {opacity:1}}
-@keyframes read-system {
-  0%,34% {opacity:0;transform:translateX(5px)}
-  38%,99% {opacity:1;transform:none}
-  100% {opacity:0}
-}
-@keyframes charge-system {0%,36% {transform:scaleX(0)} 43%,100% {transform:scaleX(1)}}
 .bus i {animation:panel-beacon 2.4s ease-in-out infinite}
+
+.dry,.empty-mag .dry+span {display:none}
+.empty-mag .dry,.empty-mag .range-ammo {display:inline;color:#ff8760}

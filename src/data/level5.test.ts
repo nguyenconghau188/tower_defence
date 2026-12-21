@@ -24,8 +24,8 @@ test('only a catch at the moving rear damages the convoy',()=>{
   throw Error('no catch');
 });
 test('fresh ambushes stay behind the convoy and the lead rover finishes at the gate',()=>{
-  expect(level.waves).toHaveLength(30);
-  expect([10,11,20,21,30].map(convoyLeg)).toEqual([0,1,1,2,2]);
+  expect(level.waves).toHaveLength(27);
+  expect([9,10,18,19,27].map(convoyLeg)).toEqual([0,1,1,2,2]);
   expect(level.waves.at(-1)!.spawns.some(e=>e.boss==='hunter')).toBe(true);
   expect(level.waves[0].healthScale).toBeCloseTo(1.5*1.2**4);
   const length=createPath(level.path).length;

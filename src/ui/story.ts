@@ -52,7 +52,7 @@ export const stories = {
       ['Tín hiệu từ cực Nam','Vừa rời tàu Bình Minh, Mai nhận được một cuộc gọi từ trạm nghiên cứu Mặt Trăng. Băng dưới đáy hố vừa tan. Trong tiếng rè của bộ đàm, cô nghe rõ ba tiếng gõ.'],
       ['Đừng bỏ lại xe cuối','Ba xe chở các nhà nghiên cứu đang chạy về mái vòm trú ẩn. Xe cuối chở cả kho hạt giống của trạm. Sau lưng họ, từng khe nứt trên đường lần lượt đỏ lên.']
     ],
-    goal:'Xây trụ giữa hang đỏ và xe cuối. Quái đổi hang ở đợt 11 và 21. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
+    goal:'Xây trụ giữa hang đỏ và xe cuối. Quái đổi hang ở đợt 10 và 19. Bán trụ lúc nghỉ để nhận lại toàn bộ tiền.',
     image:new URL('./haven.png',import.meta.url).href,
     alt:'Đoàn xe đưa các nhà nghiên cứu và hạt giống đến mái vòm',
     ending:'Cả ba xe đã vào trạm. Khi cửa khoang điều áp khép lại, người lái xe cuối trao cho Mai một hộp hạt giống. Trên nắp có dòng chữ “Vụ mùa đầu tiên trên Mặt Trăng”.'
@@ -89,7 +89,84 @@ export const stories = {
     image:new URL('./shackleton.png',import.meta.url).href,
     alt:'Hai nhà du hành bên đường ống dẫn nước từ trạm băng đến nhà kính',
     ending:'Ba tiếng gõ vang trong đường ống. Máy bơm chạy lại. Mai quay cận cảnh giọt nước đọng trên lá cà chua rồi gửi về nhà. “Bằng nước từ một nơi chưa từng thấy Mặt Trời, con ạ.”'
-  }
+  },
+  9:{
+    place:'Đồi Lăng Kính',
+    pages:[
+      ['Tấm gương tối','Nước đã về nhà kính, nhưng dãy đèn trồng cây vụt tắt. Mai lần theo dây điện lên sườn đồi.'],
+      ['Dãy gương','Giữa các hàng gương, một đàn bọ đang chạy dọc dây dẫn.']
+    ],
+    goal:'Đặt Gatling giữa hai đoạn đường song song để bắn được cả hai lượt.',
+    image:new URL('./luna.png',import.meta.url).href,
+    alt:'Đồi Lăng Kính',
+    ending:'Gương xoay về phía Mặt Trời. Một vệt sáng rọi xuống mỏ đá.'
+  },
+  10:{
+    place:'Mỏ Đá Trắng',
+    pages:[
+      ['Tiếng khoan','Máy khoan vẫn chạy dù thợ mỏ đã rút hết. Mai nghe thấy tiếng móng cào dưới sàn.'],
+      ['Giáp đá','Từng lớp đá vỡ ra, để lộ những chiếc mai bọc thép.']
+    ],
+    goal:'Đặt trụ xuyên giáp dọc đoạn thẳng phía trên.',
+    image:new URL('./shackleton.png',import.meta.url).href,
+    alt:'Mỏ Đá Trắng',
+    ending:'Mũi khoan dừng lại. Trong cabin có bản đồ dẫn lên vườn ươm.'
+  },
+  11:{
+    place:'Vườn Bậc Thang',
+    pages:[
+      ['Khay hạt cuối','Khi Mai tới, người làm vườn đang ôm khay hạt cuối cùng chạy xuống dốc.'],
+      ['Ổ trứng','Bọ con tràn qua từng bậc đá. Đường hẹp dần ở lối vào vườn.']
+    ],
+    goal:'Dùng sát thương vùng ở khúc cua để dọn bọ con.',
+    image:new URL('./haven.png',import.meta.url).href,
+    alt:'Vườn Bậc Thang',
+    ending:'Khay hạt được chuyển lên bãi đáp. Trên cao, một bóng đen lướt qua.'
+  },
+  12:{
+    place:'Bãi đáp Cánh Bạc',
+    pages:[
+      ['Hoãn cất cánh','Phi công vừa đóng cửa thì một chiếc ngòi xuyên qua kính buồng lái.'],
+      ['Đường bay tắt','Đàn ong bay từ bên trái, băng ngang hai cánh của bãi đáp.']
+    ],
+    goal:'Dựng phòng không dọc đường bay và giữ tên lửa cho Ong chúa.',
+    image:new URL('./liftoff.png',import.meta.url).href,
+    alt:'Bãi đáp Cánh Bạc',
+    ending:'Tàu chở hạt rời bãi đáp, hướng về kho dự trữ.'
+  },
+  13:{
+    place:'Kho Hạt Giống',
+    pages:[
+      ['Mật mã cũ','Cửa kho nhận đúng mật mã của Mai nhưng vẫn kẹt cứng. Có thứ gì đó đang đẩy từ bên trong.'],
+      ['Vệt chớp','Một chiếc vương miện tím nhô lên giữa đàn bọ. Cứ tám giây, hai đốm sáng lại lao về phía kho.']
+    ],
+    goal:'Giữ Gatling gần kho để chặn Bọ chớp do Vương hậu gọi ra.',
+    image:new URL('./haven.png',import.meta.url).href,
+    alt:'Kho Hạt Giống',
+    ending:'Cửa kho khép lại. Mai nhận được tín hiệu cầu cứu từ lò luyện.'
+  },
+  14:{
+    place:'Lò luyện Tycho',
+    pages:[
+      ['Mẻ thép cuối','Thợ máy cần thêm vài phút để đúc xong vành cửa cho tàu Bình Minh.'],
+      ['Đoàn quân trở lại','Những vết thương trên lưng bọ khép lại ngay trước mắt Mai.']
+    ],
+    goal:'Tập trung hỏa lực ở góc cua để hạ từng con trước khi chúng hồi máu.',
+    image:new URL('./reactor.png',import.meta.url).href,
+    alt:'Lò luyện Tycho',
+    ending:'Vành cửa vừa khít. Đèn dẫn đường trên tàu bật sáng.'
+  },
+  15:{
+    place:'Cổng Bình Minh',
+    pages:[
+      ['Chuyến về nhà','Qua ô cửa mới, Mai nhìn thấy Trái Đất. Trong túi áo cô là một quả cà chua chín đỏ.'],
+      ['Vương hậu Nhật thực','Chiếc vương miện tím lại xuất hiện. Lần này, Ong chúa bay ngay phía trên nó.']
+    ],
+    goal:'Giữ Gatling chặn hai Bọ chớp mỗi 8 giây. Đặt phòng không gần cổng.',
+    image:new URL('./home.png',import.meta.url).href,
+    alt:'Cổng Bình Minh',
+    ending:'Tàu Bình Minh về đến nhà. Mai bổ đôi quả cà chua. Con gái cô ăn một nửa, rồi cẩn thận nhặt từng hạt để dành cho mùa sau.'
+  },
 } as const;
 
 export function createStory(stage:keyof typeof stories, waves:number, pause:(value:boolean)=>void) {
@@ -99,7 +176,7 @@ export function createStory(stage:keyof typeof stories, waves:number, pause:(val
   dialog.setAttribute('aria-label','Cốt truyện · '+data.place);
   dialog.innerHTML=`
     <div class="mission-sky" aria-hidden="true">
-      <span>${stage>=5?'MẶT TRĂNG':stage===4?'BÌNH MINH':'SAO HỎA'} &nbsp; / &nbsp; MÀN 0${stage}</span>
+      <span>${stage>=5?'MẶT TRĂNG':stage===4?'BÌNH MINH':'SAO HỎA'} &nbsp; / &nbsp; MÀN ${String(stage).padStart(2,'0')}</span>
     </div>
     <article aria-live="polite"><small></small><h2></h2><p></p><aside></aside></article>
     <footer><button type="button">Bỏ qua</button><button type="button">Quay lại</button><button type="button" autofocus>Tiếp theo →</button></footer>`;
@@ -108,7 +185,7 @@ export function createStory(stage:keyof typeof stories, waves:number, pause:(val
   let index=0, resume=false, replay=false, completed=false;
   const draw=()=>{
     const sky=dialog.querySelector<HTMLElement>('.mission-sky')!;
-    const image=index===2?data.image:stage===8?stories[7].image:stage===6?new URL('./haven.png',import.meta.url).href:stage>=5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
+    const image=index===2?data.image:stage>=9?stories[(stage-1) as keyof typeof stories].image:stage===8?stories[7].image:stage===6?new URL('./haven.png',import.meta.url).href:stage>=5?new URL('./luna.png',import.meta.url).href:stage===4?new URL('./reactor.png',import.meta.url).href:stage===3?new URL('./phobos.png',import.meta.url).href:null;
     sky.style.backgroundImage=image?'url("'+image+'")':'';
     sky.classList.toggle('ending-sky',index===2);
     const page=data.pages[index] ?? ['Sau trận chiến',data.ending];

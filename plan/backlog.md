@@ -7,9 +7,9 @@
 - [x] Chọn hoặc tạo hồ sơ trước PLAY, giữ bản lưu cũ, thanh tải 0–100% khoảng 2 giây. [Test hồ sơ](../src/app/profiles.test.ts)
 - [x] Quản trị riêng theo hồ sơ, xem trước, chỉnh tăng trưởng chung và từng màn, hệ số từng đợt, xuất và nhập JSON. [Test cấu hình](../src/app/balance.test.ts) · [Test giao diện](../src/ui/balance.test.ts)
 - [x] Lưu màn thắng, kỷ lục sao và phân bổ điểm riêng. Chơi lại nhận điểm, mỗi điểm tăng 5% sát thương gốc. [Test tiến độ](../src/app/progress.test.ts)
-- [x] 8 màn theo tuyến truyện Bình Minh, chọn màn đã mở, bỏ qua và xem lại truyện, kết quả và đoạn kết. [Truyện](../src/ui/story.ts)
+- [x] 15 màn theo tuyến truyện Bình Minh, chọn màn đã mở, bỏ qua và xem lại truyện, kết quả và đoạn kết. [Truyện](../src/ui/story.ts)
 - [x] Tự gọi đợt, đổi tốc độ, tạm dừng, bản đồ rộng, âm thanh, VN/EN. Thanh điều khiển và kỹ năng ở dưới. [Test HUD](../src/ui/hud.test.ts)
-- [x] 7 loại trụ có vai trò riêng, ưu tiên mục tiêu, bảng so sánh và giới thiệu 3D từ màn hình hồ sơ lẫn trong trận. Bọ chớp giữ vai trò cho Gatling.
+- [x] 8 loại trụ có vai trò riêng, ưu tiên mục tiêu, bảng so sánh và giới thiệu 3D từ màn hình hồ sơ lẫn trong trận. Bọ chớp giữ vai trò cho Gatling.
 - [x] Xây và nâng theo 4 mốc thời gian, ngừng bắn, % ngay trên trụ. Cấp 4 miễn phí, mỗi trận có 3 suất ban đầu và tối đa 8 suất, chọn nhánh sau khi hoàn tất. [Test giao dịch](../src/sim/commands.test.ts)
 - [x] Boss trước đợt cuối có thể cho thêm suất cấp 4. Hạ quái có thể tăng vĩnh viễn 1% sát thương của một loại trụ ngẫu nhiên, tối đa 2 lần mỗi trận. Thông báo có biểu tượng hiện khi nhận. [Test phần thưởng](../src/sim/rewards.test.ts)
 - [x] Đóng băng, Cường hóa và Hạt nhân chọn vùng. Tăng giáp boss, giảm tốc boss cuối. [Test kỹ năng](../src/sim/tactics.test.ts)

@@ -119,7 +119,9 @@ describe('CP06 headless presentation (not visual evidence)', () => {
     const snap = sim.snapshot(); view.world.render(snap, snap, 1, 1, []);
     expect(scene.meshes.filter(m => m.name.startsWith('track-'))).toHaveLength(1);
     const staticAndTank = scene.meshes.length;
-    expect(staticAndTank).toBe(3 + 1 + 1 + 1 + 1 + 4);
+    expect(named('build-base')).toHaveLength(1);
+    expect(named('build-lift')).toHaveLength(1);
+    expect(staticAndTank).toBe(3 + 1 + 1 + 1 + 1 + 4 + 2);
     view.dispose(); expect(scene.meshes).toHaveLength(0); expect(scene.materials).toHaveLength(0); engine.dispose();
   });
 

@@ -1,3 +1,5 @@
+import {towersForStage} from './roster';
+import {terrain} from './terrain';
 import type {GameConfig} from '../sim/config';
 import {detachedReadonly,type EnemyType} from '../sim/types';
 import {buildWave,flashRunners,level1Config,roadCells,waveHealth} from './level1';
@@ -49,8 +51,8 @@ const waves=[
 ];
 
 export const level7Config:GameConfig=detachedReadonly({
-  ...level1Config,stage:7,id:'level-7-selene-relay',startingMoney:620,
-  grid:{...level1Config.grid,pathCells:roadCells(route),blockedCells:rocks.map(([x,z])=>({x,z}))},
+  ...level1Config,towers:towersForStage(7),stage:7,id:'level-7-selene-relay',startingMoney:620,
+  grid:terrain(7,{...level1Config.grid,pathCells:roadCells(route),blockedCells:rocks.map(([x,z])=>({x,z}))},[{x:2,z:2},{x:21,z:2},{x:19,z:12},{x:0,z:10}]),
   path:route.map(({x,z})=>({x:x+.5,z:z+.5})),flight:{start:{x:.5,z:10.5},arc:-1.8},
   enemies:level2Config.enemies,bottlenecks:[{center:42,length:2,taper:1}],
   waves:waves.map((groups,i)=>{

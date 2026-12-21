@@ -54,7 +54,7 @@ it('waits for Play and two seconds before launching the chosen commander',async(
   guide.click();
   const dialog=document.querySelector<HTMLDialogElement>('.armory')!;
   expect(dialog.open).toBe(true);
-  expect(dialog.querySelectorAll('nav button')).toHaveLength(7);
+  expect(dialog.querySelectorAll('nav button')).toHaveLength(8);
   expect(dialog.querySelectorAll('.armory-levels button')).toHaveLength(4);
   dialog.querySelector<HTMLButtonElement>('header button')!.click();
   expect(input.value).toBe('Orion');
@@ -109,6 +109,14 @@ it('restores Selene saves and records Shackleton separately for each commander',
   expect(restored.progress.best(7)).toBe(2);
   expect(restored.progress.best(8)).toBe(3);
   expect(restored.progress.points).toBe(11);
+  for(const stage of stages.slice(8)){
+    expect(restored.available(stage)).toBe(true);
+    expect(profileSave('other').available(stage)).toBe(false);
+    restored.clear(stage);
+    restored.progress.win(stage,20,20);
+    expect(profileSave('legacy').progress.best(stage)).toBe(3);
+  }
+  expect(restored.progress.points).toBe(32);
   expect(profileSave('other').cleared.has(8)).toBe(false);
 });
 

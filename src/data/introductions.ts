@@ -96,6 +96,13 @@ export const LEVEL1_INTRODUCTIONS: DeepReadonly<IntroductionSchedule> = detached
       counterNote: 'Đặt sát khúc cua để đánh nhiều quái trong tầm ngắn.',
     },
     {
+      towerType: 'lance',
+      name: 'Pháo xuyên tuyến',
+      unlockWave: 19,
+      role: 'Bắn xuyên tối đa 5 quái mặt đất thẳng hàng, xuyên 85% giáp.',
+      counterNote: 'Đặt ở cuối đoạn thẳng để một phát xuyên cả hàng quái.',
+    },
+    {
       towerType: 'laser',
       name: 'Trụ laser',
       unlockWave: 16,
@@ -214,7 +221,7 @@ export function getTowerLockInfo(
   const definition = config.towers.find(t => t.type === towerType);
   const unlockWave = definition?.unlockWave ?? 1;
   return {
-    unlocked: unlockWave <= availableWave,
+    unlocked: !!definition && unlockWave <= availableWave,
     unlockWave,
     availableWave,
   };

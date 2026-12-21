@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createSimulation } from '../sim/simulation';
 import { queryBuild } from '../sim/grid';
-import { level1Config } from './level1';
+import {waveUnlockFixture as level1Config} from './waveUnlockFixture';
 
 test('CP16 deterministic full Level-1 playthrough evidence', () => {
   const reports = [play(level1Config, 'A', ['gatling', 'missile', 'pulse', 'flame', 'railgun', 'laser'], 1601),

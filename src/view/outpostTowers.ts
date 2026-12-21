@@ -188,6 +188,25 @@ function buildAssembly(p:Plates, type:TowerSnapshot['towerType'], tier:number, l
         for(const x of sides) p.drum(x*.206,.11,.546,.134,.32,color,horizontal,.7);
       }
       break;
+    case 'lance':
+      if(tier===1){
+        p.plate(0,.12,-.17,.62,.4,.63,iron);
+        p.plate(0,.16,.5,.085,.09,.95,'#b6ff55');
+        for(const side of sides){
+          p.plate(side*.16,.16,.41,.15,.25,1.16,silver);
+          p.plate(side*.16,.3,.41,.07,.04,1.02,'#9ae340');
+          p.plate(side*.16,.16,.86,.19,.31,.14,ink);
+          p.plate(side*.32,.14,-.16,.12,.42,.46,color);
+        }
+      }else if(tier===2){
+        for(const z of [.16,.38,.6]) p.plate(0,.16,z,.55,.31,.066,steel);
+      }else{
+        for(const side of sides){
+          p.drum(side*.32,.36,-.12,.225,.53,iron,horizontal);
+          p.drum(side*.32,.36,.16,.17,.055,'#b6ff55',horizontal);
+        }
+      }
+      break;
     case 'laser':
       if(tier===1) {
         p.plate(0,.075,-.12,.52,.31,.63,iron);

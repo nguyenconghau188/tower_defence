@@ -58,8 +58,10 @@ export function createWorld(scene: Scene, config: GameConfig) {
   const staticMeshes: Mesh[] = [];
   const keys = (cells: readonly { x: number; z: number }[]) => new Set(cells.map(c => `${c.x},${c.z}`));
   const roads = keys(isCampaign(config) ? [] : config.grid.pathCells), blocked = keys(config.grid.blockedCells);
+  const cutouts=keys(config.grid.cutouts??[]);
   const tilesByMaterial = new Map<StandardMaterial, Mesh[]>([[terrain, []], [path, []], [dark, []]]);
   for (let x = 0; x < config.grid.width; x++) for (let z = 0; z < config.grid.depth; z++) {
+    if(cutouts.has(x+','+z)) continue;
     const tile = CreateBox(`cell-${x}-${z}`, { width: 0.97, depth: 0.97, height: 0.12 }, scene);
     const p = cellToWorld(config.grid, { x, z }); tile.position.set(p.x, -0.08, p.z);
     const m = roads.has(`${x},${z}`) ? path : blocked.has(`${x},${z}`) ? dark : terrain;

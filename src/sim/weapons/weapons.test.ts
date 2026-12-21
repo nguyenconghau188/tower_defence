@@ -74,7 +74,8 @@ describe('core weapon handlers', () => {
     expect(attack.kind).toBe('shell');
     if (attack.kind !== 'shell') throw new Error('expected shell');
     stats.damage = 999;
-    expect(attack.projectile.damage).toBe(40);
+    expect(attack.projectile.damage).toBe(44);
+    expect(attack.projectile.armorPierce).toBe(.25);
     expect(advanceShell(attack.projectile).impactPoint).toEqual({ x: 1, z: 0 });
   });
   it('homing follows moving target then permanently falls back and detonates idempotently', () => {

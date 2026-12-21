@@ -4,7 +4,7 @@ import {campaignWaveCount} from './stages';
 export const convoy = {
   entries:[0,20,40], spacing:1.4, start:15, travelTicks:510,
 };
-// Split the 30 waves into three legs of ten so each new den stays behind the rear rover.
+// Split the 27 waves into three legs of nine so each new den stays behind the rear rover.
 const wavesPerLeg=Math.ceil(campaignWaveCount(5)/convoy.entries.length);
 export function convoyLeg(wave:number){
   return Math.max(0,Math.min(convoy.entries.length-1,Math.floor((wave-1)/wavesPerLeg)));

@@ -3,8 +3,7 @@ import { detachedReadonly } from '../sim/types';
 import type { Cell, EnemyType } from '../sim/types';
 import { LANE_OFFSET } from '../sim/path';
 import { allEnemies } from './enemies';
-import { applyTowerUnlocks, LEVEL1_INTRODUCTIONS } from './introductions';
-import { allTowers } from './towers';
+import {towersForStage} from './roster';
 
 interface SpawnGroup {
   readonly boss?:SpawnDefinition['boss'];
@@ -29,7 +28,7 @@ export function waveHealth(curve: number, finale: boolean, stage=1) {
   return { healthScale: previous * 1.2, ...(finale ? { bossHealthScale: previous * 0.85 } : {}) };
 }
 
-// Six late waves were removed. Keep the original pacing through the last tower unlock.
+// Six late waves were removed. Keep the original pacing through wave 16.
 export function campaignProgress(wave:number,total:number,start:number) {
   const late = Math.max(0,wave-16)/(total-16);
   return Math.max(0,wave-start+6*late)/(total-start+6);
@@ -132,11 +131,7 @@ export const level1Config: GameConfig = detachedReadonly({
     {center:31.5,length:3,taper:1.75},
   ],
   path: route.map(({ x, z }) => ({ x:x+.5, z:z+.5 })),
-  towers: applyTowerUnlocks(allTowers, LEVEL1_INTRODUCTIONS).map(tower=>{
-    // Rank four unlocks specialization only. Keep rank three's base stats and resale value.
-    const final={...tower.levels[2],level:4 as const,cost:0};
-    return {...tower,levels:[...tower.levels,final].map(l=>({...l,stats:{...l.stats,deployTicks:(l.level*5-2)*30}}))};
-  }),
+  towers:towersForStage(1),
   enemies: allEnemies.map(enemy => enemy.type === 'armored'
     ? { ...enemy, armor: 100, maxHp: 1000 }
     : { ...enemy, maxHp: ({
@@ -160,7 +155,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'swarm', count: 8, startTick: 0, intervalTicks: 8 },
       { enemyType: 'beast', count: 2, startTick: 76, intervalTicks: 54 },
     ]),
-    // Wave 4: Unlocks pulse; fast + tough
+    // Wave 4: fast + tough
     buildWave([
       { enemyType: 'runner', count: 6, startTick: 0, intervalTicks: 24 },
       { enemyType: 'swarm', count: 10, startTick: 90, intervalTicks: 16 },
@@ -172,7 +167,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'runner', count: 6, startTick: 120, intervalTicks: 22 },
       { enemyType: 'beast', count: 3, startTick: 240, intervalTicks: 60 },
     ]),
-    // Wave 6: Introduces armored & unlocks missile to counter heavy armor
+    // Wave 6: Introduces armored enemies
     buildWave([
       { enemyType: 'swarm', count: 10, startTick: 0, intervalTicks: 18 },
       { enemyType: 'armored', count: 3, startTick: 120, intervalTicks: 70 },
@@ -194,7 +189,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'beast', count: 4, startTick: 0, intervalTicks: 55 },
       { enemyType: 'regenerator', count: 3, startTick: 140, intervalTicks: 65 },
     ]),
-    // Wave 10: Unlocks flame; heavy armored + regenerator push
+    // Wave 10: heavy armored + regenerator push
     buildWave([
       { enemyType: 'armored', boss: 'scorpion', count: 1, startTick: 290, intervalTicks: 1 },
       { enemyType: 'armored', count: 2, startTick: 100, intervalTicks: 55 },
@@ -213,7 +208,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'runner', count: 8, startTick: 0, intervalTicks: 18 },
       { enemyType: 'electricResistant', count: 6, startTick: 100, intervalTicks: 32 },
     ]),
-    // Wave 13: Unlocks railgun; lined heavy units
+    // Wave 13: lined heavy units
     buildWave([
       { enemyType: 'armored', count: 5, startTick: 0, intervalTicks: 40 },
       { enemyType: 'electricResistant', count: 6, startTick: 140, intervalTicks: 28 },
@@ -232,7 +227,7 @@ export const level1Config: GameConfig = detachedReadonly({
       { enemyType: 'splitter', count: 4, startTick: 110, intervalTicks: 50 },
       { enemyType: 'armored', count: 4, startTick: 240, intervalTicks: 50 },
     ]),
-    // Wave 16: Unlocks laser; high-HP targets + splitters
+    // Wave 16: high-HP targets + splitters
     buildWave([
       { enemyType: 'beast', count: 5, startTick: 0, intervalTicks: 45 },
       { enemyType: 'regenerator', count: 5, startTick: 120, intervalTicks: 45 },

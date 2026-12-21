@@ -66,7 +66,7 @@ export function createCreatureView(scene: Scene, load: Load = s => LoadAssetCont
     const enemyType = enemy.enemyType as RoleVisual['enemyType'];
     const root = new TransformNode('enemy-role-'+enemy.id+'-'+enemyType,scene);
     const key=enemy.boss??enemyType;
-    if(enemy.boss) root.scaling.setAll(enemy.boss==='breaker'?2.05:enemy.boss==='matriarch'?1.95:(enemy.boss==='lord'||enemy.boss==='hunter')?1.85:1.47);
+    if(enemy.boss) root.scaling.setAll(enemy.boss==='eclipse'?1.9:enemy.boss==='breaker'?2.05:enemy.boss==='matriarch'?1.95:(enemy.boss==='lord'||enemy.boss==='hunter')?1.85:1.47);
     else if(aboard && enemyType==='splitter') root.scaling.setAll(1.13);
     else if(enemy.lane) root.scaling.setAll(.78);
     let source = species.get(key);

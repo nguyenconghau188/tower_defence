@@ -112,7 +112,7 @@ export function openBalance(parent: HTMLElement, profile: Profile, onSaved: () =
         <select data-select="level" aria-label="Cấp trụ">${[1,2,3,4].map(l => option(l,l===4?'Siêu vũ khí':'Cấp '+l,level===l)).join('')}</select></div>`
         + card('Mở khóa','towers.'+tower)
         + card('Chỉ số gốc · '+(level===4?'Siêu vũ khí':'Cấp '+level),'towers.'+tower+'.levels.'+level,
-          '30 tick = 1 giây.' + (level === 4 ? ' Siêu vũ khí miễn phí. Các chỉ số chiến đấu kế thừa cấp 3 cho tới khi chỉnh riêng.' : ''));
+          '30 tick = 1 giây.' + (level === 4 ? ' Siêu vũ khí miễn phí. Kế thừa cấp 3 và tăng 20% tầm bắn nếu chưa chỉnh riêng.' : ''));
       case 'enemies': return `<select data-select="enemy" aria-label="Quái thường">
         ${enemyTypes.map(e => option(e,getEnemyName(e),enemy===e)).join('')}
         ${option('mother','Bọ mẹ · Màn 4',enemy==='mother')}</select>`
@@ -163,7 +163,7 @@ export function openBalance(parent: HTMLElement, profile: Profile, onSaved: () =
       const p = 'enemies.' + enemy;
       sample = unitRow(enemy === 'mother' ? 'Bọ mẹ' : getEnemyName(enemy),valueOf(draft,p+'.maxHp')*hp,valueOf(draft,p+'.armor')*armor);
     }
-    const t = config.towers.find(t=>t.type===tower)!.levels[level-1];
+    const t = (config.towers.find(t=>t.type===tower) ?? configuredLevel(15,draft).towers.find(t=>t.type===tower)!).levels[level-1];
     preview.innerHTML = `<div class="bal-caption">Hệ số máu <b>×${num(hp)}</b></div>
       <svg viewBox="0 0 280 90" class="bal-chart" aria-hidden="true">
         <path d="M4 8h272M4 45h272M4 82h272" stroke="#284759" stroke-dasharray="3 4"/>

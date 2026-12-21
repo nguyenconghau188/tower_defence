@@ -7,7 +7,7 @@ it('overrides only the test budget, unlocks and upgrade durations across all sta
     const original = structuredClone(base);
     const match = testMatch(base);
     expect(match.startingMoney).toBe(9999);
-    expect(match.towers).toHaveLength(7);
+    expect(match.towers).toHaveLength(base.towers.length);
     match.towers.forEach((tower, i) => {
       expect(tower.unlockWave).toBe(1);
       expect(tower.levels[0]).toEqual(base.towers[i].levels[0]);

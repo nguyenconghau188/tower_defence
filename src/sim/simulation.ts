@@ -286,8 +286,9 @@ export function createSimulation(config: GameConfig, seed: number): Simulation {
           const speed=updated.boss?bossStats[updated.boss].speed*speedScale*(finalWave ? combat.finalSpeed/100 : 1)*(1+combat.phaseSpeed/100*(phase-1)):definition.speed*pace;
           const age=state.tick-(enemy.born??state.tick);
           const road=roadFor(enemy);
-          if(enemy.boss==='matriarch' && age>0 && age%180===0){
-            const runner=enemiesByType.get('runner');
+          if(age>0 && ((enemy.boss==='matriarch' && age%180===0) ||
+            (enemy.boss==='eclipse' && age%240===0))){
+            const runner=enemiesByType.get(enemy.boss==='eclipse'?'flash':'runner');
             if(runner) for(const lane of [-.33,.33]){
               const distance=Math.max(0,enemy.pathDistance-.8);
               survivors.push({...spawnEnemy(runner,entityId++,road,lane),...road.sample(distance,lane),

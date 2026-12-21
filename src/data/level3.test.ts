@@ -46,9 +46,9 @@ test('matriarch releases two runners at her position after 6 seconds',()=>{
   }
 });
 test('mixed defenses can complete Phobos',()=>{
-  // First formation spends six stars. The second uses two more from replays.
+  // Both formations use the six stars available from the first two stages.
   const runs=[play(upgradedRun(level,1,5),'E',['gatling','missile','pulse','flame','railgun','laser'],301),
-    play(upgradedRun(level,1,7),'F',['gatling','missile','pulse','railgun','laser'],302)];
+    play(upgradedRun(level,1,5),'F',['gatling','missile','pulse','railgun','laser'],302)];
   for(const r of runs) console.log(r.name,r.phase,r.activeMinutes,r.escapes,r.durability);
   for(const r of runs) expect(r.completed).toBe(28);
 },120000);

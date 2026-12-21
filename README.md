@@ -1,6 +1,6 @@
 # Tháp Phòng Thủ · Tower Defence
 
-Game thủ thành 3D chạy trên trình duyệt, viết bằng TypeScript và Babylon.js. Chỉ huy đoàn thám hiểm Bình Minh từ Sao Hỏa đến Mặt Trăng qua **8 màn, 7 loại trụ và 3 kỹ năng**. Mặc định tiếng Việt, có thể chuyển sang tiếng Anh.
+Game thủ thành 3D chạy trên trình duyệt, viết bằng TypeScript và Babylon.js. Chỉ huy đoàn thám hiểm Bình Minh từ Sao Hỏa đến Mặt Trăng qua **15 màn, 8 loại trụ và 3 kỹ năng**. Mặc định tiếng Việt, có thể chuyển sang tiếng Anh.
 
 ## Chạy trên Windows
 
@@ -14,7 +14,7 @@ npm.cmd run dev -- --host 127.0.0.1
 
 Khi đã cài đủ thư viện, chỉ cần chạy lại lệnh dev trong thư mục dự án. Mở [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Nếu cổng 3000 bận, dùng địa chỉ Vite in ra. Nhấn Ctrl+C trong terminal để dừng.
 
-Trong bản dev, mở menu **Màn → Mở cả 8 màn để test**. Mỗi trận thử có 9.999 tiền, mở cả 7 trụ và nâng mỗi cấp trong 1 giây. Xây mới giữ thời gian gốc. Chế độ này nhớ theo hồ sơ, không lưu sao, mảnh sát thương hay chiến thắng. Bật hoặc tắt sẽ bắt đầu lại trận. Nếu màn đang thử vẫn bị khóa, tắt test sẽ đưa về màn 01.
+Trong bản dev, mở menu **Màn → Mở cả 15 màn để test**. Mỗi trận thử có 9.999 tiền, mở các trụ thuộc màn đang chơi và nâng mỗi cấp trong 1 giây. Xây mới giữ thời gian gốc. Chế độ này nhớ theo hồ sơ, không lưu sao, mảnh sát thương hay chiến thắng. Bật hoặc tắt sẽ bắt đầu lại trận. Nếu màn đang thử vẫn bị khóa, tắt test sẽ đưa về màn 01.
 
 ## Bản Windows x64 cho Microsoft Store
 
@@ -31,15 +31,16 @@ Dùng Node.js 24 và `npm.cmd run bench:sim` để đo 600 tick với 40 trụ v
 
 ## Vào trận đầu
 
-1. Trên bảng điều khiển giữa buồng lái, nhập tên chỉ huy và bấm **Tạo hồ sơ**, hoặc chọn hồ sơ có sẵn. Bấm **PLAY** để tải game. Thanh tiến độ chạy khoảng 2 giây và chờ mã game tải xong.
-2. Đọc hoặc bỏ qua intro. Đặt Gatling gần đường và chờ 3 giây để xây xong. Tắt **Tự động** nếu cần thêm thời gian trước đợt tiếp theo.
-3. Bấm vào trụ để xem tầm bắn và dùng nút Nâng cấp hoặc Bán ngay trên trụ. Đặt Tháp điện sát đường để đánh cùng lúc tối đa 10 mục tiêu mặt đất trong tầm 2 ô ở cấp 1. Trụ ngừng bắn lúc nâng cấp. Theo dõi % ngay trên trụ. Từ cấp 3 có thể nâng miễn phí lên Siêu vũ khí rồi chọn một nhánh. Mỗi trận bắt đầu với 3 suất. Hạ quái đầu tiên ở đợt 6 và 12 nhận thêm 1 suất mỗi đợt. Nếu không hạ được quái, hoàn thành đợt vẫn nhận suất. Hạ hết boss trước đợt cuối thì có **60% cơ hội** nhận thêm suất ít nhất một lần trong trận. Mỗi lần trúng được 1 hoặc 2 suất, tối đa 8 suất trong trận. Bán trụ đã lên hoặc đang lên Siêu vũ khí sẽ trả lại suất.
+1. Trên bảng điều khiển trong tháp Gatling trên Sao Hỏa, nhập tên chỉ huy và bấm **Tạo hồ sơ**, hoặc chọn hồ sơ có sẵn. Bấm **PLAY** để tải game. Thanh tiến độ chạy khoảng 2 giây và chờ mã game tải xong.
+   - Chọn **Bắn thử** ngay cả khi chưa có hồ sơ. Rê chuột trong kính để xoay ngang tối đa 30° mỗi bên và lên xuống 10°. Giữ chuột để bắn, nhấn Esc để thoát. Một hoặc hai con quái chạy ra ngẫu nhiên từ hai phía. Luôn có lượt quái mới sau khi hạ mục tiêu hoặc khi chúng khuất sau vách núi. Mỗi lượt có 2.400 viên. Khi hết đạn, thoát và vào lại để bắt đầu lượt mới. Cự ly, năng lượng, giáp và điểm hạ quái chỉ dùng cho phần mô phỏng.
+2. Đọc hoặc bỏ qua intro. Đặt Gatling gần đường và quan sát móng, thân và súng lắp lần lượt trong 3 giây. Tắt **Tự động** nếu cần thêm thời gian trước đợt tiếp theo.
+3. Bấm vào trụ để xem tầm bắn và dùng nút Nâng cấp hoặc Bán ngay trên trụ. Đặt Tháp điện sát đường để đánh cùng lúc tối đa 10 mục tiêu mặt đất trong tầm 2 ô ở cấp 1. Trụ ngừng bắn lúc nâng cấp. Theo dõi % ngay trên trụ. Từ cấp 3 có thể nâng miễn phí lên Siêu vũ khí để tăng 20% tầm bắn cho mọi loại tháp rồi chọn một nhánh. Mỗi trận bắt đầu với 3 suất. Hạ quái đầu tiên ở đợt 6 và 12 nhận thêm 1 suất mỗi đợt. Nếu không hạ được quái, hoàn thành đợt vẫn nhận suất. Hạ hết boss trước đợt cuối thì có **60% cơ hội** nhận thêm suất ít nhất một lần trong trận. Mỗi lần trúng được 1 hoặc 2 suất, tối đa 8 suất trong trận. Bán trụ đã lên hoặc đang lên Siêu vũ khí sẽ trả lại suất.
 4. Mở **Giới thiệu vũ khí** ngay dưới PLAY trước khi tạo hồ sơ hoặc cạnh tiêu đề xây dựng trong trận để xem mô hình, ưu nhược điểm và mẹo bố trí. Gatling, tên lửa và laser bắn được quái bay. Laser mặc định ưu tiên Ong chúa, làm chậm và gây sát thương gấp đôi lên boss bay. Giữ Gatling để bắt Bọ chớp.
 5. Dùng các kỹ năng ở thanh dưới. Với **Hạt nhân**, chọn kỹ năng rồi bấm vào bản đồ để đặt tâm nổ. Nhấn Esc hoặc bấm lại để huỷ ngắm.
 
 | Phím | Thao tác |
 | --- | --- |
-| 1–7 | Chọn trụ theo số trên nút xây |
+| 1–8 | Chọn trụ theo số trên nút xây |
 | N | Gọi đợt tiếp theo khi được phép |
 | P | Tạm dừng hoặc tiếp tục |
 | Cuộn chuột | Phóng to theo con trỏ hoặc thu nhỏ |
@@ -49,11 +50,17 @@ Dùng Node.js 24 và `npm.cmd run bench:sim` để đo 600 tick với 40 trụ v
 
 ## Tiến độ và hồ sơ
 
-Số đợt của màn 01–08 lần lượt là 24, 26, 28, 30, 30, 29, 28 và 30.
+Số đợt của màn 01–15 lần lượt là 24, 26, 28, 30, 27, 29, 28, 30, 26, 31, 27, 32, 29, 33 và 35.
+
+Xe tăng cấp 1 gây 44 sát thương và bỏ qua 25% giáp. Nhánh xuyên giáp của Siêu vũ khí nâng mức này lên 75%.
+
+Màn 01–05 có Gatling, xe tăng, tên lửa và trụ băng. Màn 06 mở tháp phun lửa, 08 mở tháp điện, 10 mở laser và 12 mở Pháo xuyên tuyến. Mỗi trận bắt đầu với Gatling và xe tăng. Trong số các trụ có ở màn đó, trụ băng mở ở đợt 4, tên lửa ở đợt 6, phun lửa ở đợt 10, điện ở đợt 13, laser ở đợt 16 và Pháo xuyên tuyến ở đợt 19. Pháo xuyên tuyến giá 200, bắn xuyên tối đa 5 quái mặt đất. Đặt ở cuối đoạn đường thẳng để bắn trúng cả hàng.
+
+Thắng màn 08 mở Đồi Lăng Kính. Từ màn 13, Vương hậu Nhật thực gọi hai Bọ chớp mỗi 8 giây. Giữ Gatling gần căn cứ để chặn chúng.
 
 Thắng màn 07 mở **Trạm băng Shackleton**. Màn 08 có 30 đợt. Đặt Gatling gần nút vàng để chặn cả hai đường và giữ trụ phòng không dọc đường bay.
 
-Thắng màn nhận 1–3 sao theo độ bền còn lại. Mỗi sao cho 1 điểm. Chơi lại vẫn nhận điểm, thành tích lưu số sao cao nhất của từng màn. Mỗi điểm đầu tư cộng **5% sát thương gốc** của loại trụ đó. Menu màn ở góc trên trái cho phép chọn màn đã mở, xem truyện, nâng vũ khí hoặc đổi hồ sơ.
+Thắng màn nhận 1–3 sao theo độ bền còn lại. Mỗi sao cho 1 điểm. Chơi lại chỉ nhận phần sao vượt kỷ lục cũ, tối đa 3 sao mỗi màn. Từ 2 lên 3 sao nhận thêm 1 điểm. Mỗi điểm đầu tư cộng **5% sát thương gốc** của loại trụ đó. Chỉ trên bảng kết quả lần đầu thắng mỗi màn, vào **Nâng cấp vũ khí** để dùng mỗi **2.000 tiền dư** đổi **+1% sát thương gốc** cho một loại trụ. Nâng cấp được lưu vĩnh viễn, tiền chưa dùng hết hiệu lực khi rời bảng kết quả. Menu màn ở góc trên trái cho phép chọn màn đã mở, xem truyện, nâng vũ khí hoặc đổi hồ sơ.
 
 Thanh trên hiển thị **Siêu vũ khí** (suất trống / tổng suất) và **Nhặt thêm** (số suất nhận thêm trong trận).
 
@@ -69,7 +76,7 @@ Chọn hồ sơ rồi bấm **Quản trị** ở cạnh dưới bảng điều k
 
 - **Phần thưởng** chỉnh số suất Siêu vũ khí ban đầu, giới hạn, xác suất cả trận, hai mức thưởng và tỉ lệ nhận mức lớn. Thưởng sát thương có xác suất mỗi trận, phần trăm mỗi lần và giới hạn mỗi trận.
 - **Sao & nâng cấp** chỉnh ngưỡng độ bền, điểm mỗi sao và sát thương cho các điểm sẽ đầu tư.
-- **Tháp phòng thủ**, **Quái thường** và **Boss** chỉnh chỉ số gốc. Chọn loại và cấp cần chỉnh. Mỗi giây có 30 tick. Cấp 4 vẫn miễn phí và kế thừa chỉ số chiến đấu cấp 3 cho tới khi chỉnh riêng.
+- **Tháp phòng thủ**, **Quái thường** và **Boss** chỉnh chỉ số gốc. Chọn loại và cấp cần chỉnh. Mỗi giây có 30 tick. Cấp 4 vẫn miễn phí và kế thừa chỉ số chiến đấu cấp 3 với tầm bắn nhân 1,2 cho tới khi chỉnh riêng.
 - **Màn & đợt** chỉnh tăng trưởng chung, thay riêng bước tăng từ màn trước, tiền và độ bền ban đầu. Các hệ số riêng của màn và đợt nhân với nhau. Ví dụ, hệ số máu màn 150% và đợt 80% cho ra 120% mức sau tăng trưởng. Dùng nút mũi tên cạnh ô để kế thừa lại. **Xem trước** cho thấy hệ số, máu và giáp ở từng đợt theo lịch xuất hiện hiện có.
 
 **Xuất JSON** ghi bản nháp của hồ sơ đang chọn. **Nhập JSON** chỉ nhận tệp đúng ID hồ sơ, phiên bản và phạm vi giá trị. Xem lại rồi bấm Lưu để áp dụng. Tệp cấu hình chỉ chứa các thông số đã chỉnh, không chứa tiến độ. Xem [cấu trúc JSON và cách tính](plan/implementation-contracts.md#cấu-hình-theo-hồ-sơ).
@@ -83,11 +90,11 @@ npm.cmd run build
 npm.cmd exec -- vite preview --host 127.0.0.1
 ```
 
-Build tạo `dist/`. Mở địa chỉ lệnh preview trả về. Khi triển khai, phục vụ nội dung `dist/` từ đường dẫn gốc của máy chủ tĩnh. Trang phụ [Kho tháp 3D](src/bench/towers.html) hiển thị cả 7 loại trụ ở 4 cấp.
+Build tạo `dist/`. Mở địa chỉ lệnh preview trả về. Khi triển khai, phục vụ nội dung `dist/` từ đường dẫn gốc của máy chủ tĩnh. Trang phụ [Kho tháp 3D](src/bench/towers.html) hiển thị cả 8 loại trụ ở 4 cấp.
 
 ## Tài liệu
 
-- [Kế hoạch và bảng 8 màn](plan/README.md)
+- [Kế hoạch và bảng 15 màn](plan/README.md)
 - [Quy tắc game và lưu dữ liệu](plan/implementation-contracts.md)
 - [Backlog](plan/backlog.md)
 - [Hướng dẫn cho phiên Codex tiếp theo](AGENTS.md)

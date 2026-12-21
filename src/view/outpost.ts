@@ -30,19 +30,26 @@ export function createOutpost(scene: Scene, config: GameConfig) {
   const spire = (x:number,y:number,z:number,d:number,h:number,top:number,color:string) =>
     paint(CreateCylinder('ore',{diameterBottom:d,diameterTop:top,height:h,tessellation:6},scene),x,y,z,color);
   const {width,depth,origin,blockedCells} = config.grid;
-  const cx=origin.x+width/2, cz=origin.z+depth/2;
-  box(cx,-.22,cz,width+.13,.26,depth+.13,'#582f2b');
-  box(cx,-.38,cz,width+.08,.08,depth+.08,'#46cabe');
-  box(cx,-.54,cz,width,.26,depth,'#213046');
-  for(let i=0;i<width;i+=2) {
-    box(origin.x+i+.5,-.41,origin.z-.04,.72,.38,.14,'#3d5269');
-  }
-  for(let i=0;i<depth;i+=2) {
-    box(origin.x+width+.04,-.41,origin.z+i+.5,.14,.38,.72,'#3d5269');
+  // Bake each continuous strip of the platform, including its illuminated fascia.
+  const missing=new Set(config.grid.cutouts?.map(c=>c.x+','+c.z));
+  for(let z=0;z<depth;z++){
+    let x=0;
+    while(x<width){
+      if(missing.has(x+','+z)){x++;continue;}
+      const start=x;
+      while(x<width && !missing.has(x+','+z)) x++;
+      const cx=origin.x+(start+x)/2,cz=origin.z+z+.5;
+      box(cx,-.22,cz,x-start+.06,.26,1.01,'#582f2b');
+      box(cx,-.38,cz,x-start+.04,.08,1.01,'#46cabe');
+      box(cx,-.54,cz,x-start,.26,1,'#213046');
+      if(z%2===0) box(origin.x+x+.04,-.41,cz,.14,.38,.72,'#3d5269');
+      for(let i=start;i<x;i+=2) if(!z || missing.has(i+','+(z-1)))
+        box(origin.x+i+.5,-.41,cz-.54,.72,.38,.14,'#3d5269');
+    }
   }
   // Neighbouring peaks share the same saddle at each blocked edge.
   const canyon=config.stage===2, station=config.stage===3, ice=config.stage===8;
-  const moonRock=station || config.stage===6 || config.stage===7 || ice;
+  const moonRock=station || config.stage===6 || (config.stage??0)>=7;
   const lunar:Record<string,string>={
     '#64342e':'#252135','#48272b':'#191b30','#753b2e':'#3a354d','#884332':'#423d55',
     '#b7613b':'#68627d','#813926':'#444361','#984628':'#505172','#bd6845':'#807e9b',
@@ -55,7 +62,9 @@ export function createOutpost(scene: Scene, config: GameConfig) {
   };
   const structures=config.stage===6?[...greenhouseBeds,waspNest]:
     ice?blockedCells.filter(c=>c.x>=12 && c.x<=15 && c.z>=12):[];
-  const ridges=blockedCells.filter(cell=>!structures.some(b=>b.x===cell.x && b.z===cell.z));
+  const nest=(config.stage??0)>=9 ? config.flight?.start : undefined;
+  const ridges=blockedCells.filter(cell=>!structures.some(b=>b.x===cell.x && b.z===cell.z) &&
+    !(nest && cell.x+.5===nest.x && cell.z+.5===nest.z));
   const deposits=new Set(ridges.map(c=>c.x+','+c.z));
   const ridge=new Mesh('martian-ridges',scene);
   const positions:number[]=[],colors:number[]=[],indices:number[]=[],normals:number[]=[];
@@ -320,7 +329,7 @@ export function createOutpost(scene: Scene, config: GameConfig) {
       spire(x,2.12,z,.085,.42,.055,'#253f60');
       spire(x,2.34,z,.135,.09,.13,'#ff8057');
     }
-  } else {
+  } else if((config.stage??1)<9){
     pieces.push(crashedShuttle(scene,cellToWorld(config.grid,{x:1,z:12})));
     const mine=cellToWorld(config.grid,{x:22,z:12});
     spire(mine.x,.67,mine.z,1.12,.62,.93,'#354254');

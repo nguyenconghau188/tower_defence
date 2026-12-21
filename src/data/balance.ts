@@ -1,3 +1,4 @@
+import {superweaponRange} from './roster';
 import { levels } from './campaign';
 import { stages, type Stage } from '../sim/stages';
 import { bosses } from '../sim/tactics';
@@ -43,7 +44,7 @@ stars('threeStarHealth','Độ bền tối thiểu cho 3 sao',defaultStars.three
 
 export const enemyTypes = levels[2].enemies.map(e => e.type);
 export const bossTypes = Object.keys(bosses) as Boss[];
-export const towerTypes = levels[1].towers.map(t => t.type);
+export const towerTypes = levels[15].towers.map(t => t.type);
 for (const e of [...levels[2].enemies, levels[4].enemies.find(e => e.type === 'splitter')!]) {
   const id = e.type === 'splitter' && e.splitOnDeath?.count === 4 ? 'mother' : e.type;
   const add = group('enemies.' + id);
@@ -78,7 +79,7 @@ combat('phaseSpeed','Tăng tốc mỗi pha',defaultCombat.phaseSpeed,'%',0,1000)
 combat('phaseTwoArmor','Giáp pha 2',defaultCombat.phaseTwoArmor);
 combat('phaseThreeArmor','Giáp pha 3',defaultCombat.phaseThreeArmor);
 
-for (const t of levels[1].towers) {
+for (const t of levels[15].towers) {
   const prefix = 'towers.' + t.type;
   group(prefix)('unlockWave','Đợt mở trụ',t.unlockWave,'',1,24,true);
   for (const l of t.levels) {
@@ -142,7 +143,10 @@ for (const stage of stages) {
 
 export function valueOf(values: Balance, path: string): number {
   const field = fields.get(path)!;
-  return values[path] ?? (field.inherit ? valueOf(values, field.inherit) : field.value);
+  if(values[path]!==undefined) return values[path];
+  if(!field.inherit) return field.value;
+  const inherited=valueOf(values,field.inherit);
+  return path.endsWith('.levels.4.range') ? superweaponRange(inherited) : inherited;
 }
 
 export function balanceIssue(values: Balance): {path: string; message: string} | undefined {
@@ -156,7 +160,7 @@ export function balanceIssue(values: Balance): {path: string; message: string} |
     ['rewards.smallAward','rewards.largeAward','Mức nhỏ không được lớn hơn mức lớn.'],
     ['stars.twoStarHealth','stars.threeStarHealth','Ngưỡng 2 sao không được vượt ngưỡng 3 sao.']
   ]) if (valueOf(values, a) > valueOf(values, b)) return {path: a, message};
-  if (!towerTypes.some(t => valueOf(values, 'towers.' + t + '.unlockWave') === 1))
+  if (!levels[1].towers.some(t => valueOf(values, 'towers.' + t.type + '.unlockWave') === 1))
     return {path: 'towers.gatling.unlockWave', message: 'Cần ít nhất một loại trụ mở từ đợt 1.'};
 }
 

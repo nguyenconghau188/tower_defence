@@ -45,6 +45,7 @@ export function createGatlingView(
   root: TransformNode,
   modules: TransformNode,
   surface: Material,
+  singleBore = false,
 ) {
   const trim=towerTrim(level);
   const box = (name: string, w: number, h: number, d: number, x: number, y: number, z: number, hex: string, rx = 0, ry = 0, rz = 0) => {
@@ -135,8 +136,18 @@ export function createGatlingView(
   }
   const layout = towerLayout('gatling',level);
   for (const x of layout.xs) {
+    armParts.push(box('arm-panel',.18,.15,.26,x,0,.18,GOLIATH.gunmetal));
+    if(singleBore){
+      armParts.push(
+        cyl('breech',.16,.17,12,x,0,.34,GOLIATH.gunmetal,Math.PI/2),
+        cyl('tube',.089,.52,12,x,0,.65,GOLIATH.steelMid,Math.PI/2),
+        cyl('collar',.12,.045,12,x,0,.49,trim.paint,Math.PI/2),
+        cyl('brake',.115,.104,12,x,0,.9,GOLIATH.steelLight,Math.PI/2),
+        cyl('bore',.074,.01,12,x,0,.956,GOLIATH.dark,Math.PI/2),
+      );
+      continue;
+    }
     armParts.push(
-      box('arm-panel',.18,.15,.26,x,0,.18,GOLIATH.gunmetal),
       cyl('central-tube',.074,.38,10,x,0,.45,GOLIATH.dark,Math.PI/2),
       ...Array.from({length:6},(_,i)=>{
         const a=i*Math.PI/3;

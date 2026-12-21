@@ -1,3 +1,4 @@
+import {waveUnlockFixture} from './waveUnlockFixture';
 import { mitigatedDamage } from '../sim/damage';
 import { describe, expect, it } from 'vitest';
 import { validateConfig } from '../sim/config';
@@ -10,22 +11,22 @@ import { prototypeConfig } from './prototype';
 import { allTowers, coreTowers } from './towers';
 
 describe('level1Config content & gradual unlocks', () => {
-  it('passes validateConfig with 24 waves, 7 towers x 4 levels, and 9 enemy types', () => {
+  it('passes validateConfig with 24 waves, 4 towers x 4 levels, and 9 enemy types', () => {
     expect(() => validateConfig(level1Config)).not.toThrow();
     expect(level1Config.waves).toHaveLength(24);
-    expect(level1Config.towers).toHaveLength(7);
+    expect(level1Config.towers).toHaveLength(4);
     expect(level1Config.towers.every(t => t.levels.length === 4)).toBe(true);
-    expect(new Set(level1Config.towers.map(t => t.type))).toEqual(new Set(allTowers.map(t => t.type)));
+    expect(new Set(level1Config.towers.map(t => t.type))).toEqual(new Set(coreTowers.map(t => t.type)));
     expect(level1Config.enemies).toHaveLength(9);
     expect(new Set(level1Config.enemies.map(e => e.type))).toEqual(new Set(allEnemies.map(e => e.type)));
   });
 
-  it('retains modest tank damage against heavy armor without changing normal damage', () => {
+  it('tank shells pierce a quarter of armor and retain their minimum damage', () => {
     const levels = level1Config.towers.find(t => t.type === 'tank')!.levels;
     const armor = level1Config.enemies.find(e => e.type === 'armored')!.armor;
     levels.forEach(({stats},i) => {
-      expect(mitigatedDamage(stats.damage,armor,stats)).toBeCloseTo([4,6.6,10.4,10.4][i]);
-      expect(mitigatedDamage(stats.damage,0,stats)).toBe([40,66,104,104][i]);
+      expect(mitigatedDamage(stats.damage,armor,stats)).toBeCloseTo([4.4,7.26,39.4,39.4][i]);
+      expect(mitigatedDamage(stats.damage,0,stats)).toBeCloseTo([44,72.6,114.4,114.4][i]);
     });
   });
 
@@ -87,7 +88,8 @@ describe('level1Config content & gradual unlocks', () => {
     expect(finalTypes).toEqual(new Set(allEnemies.map(e => e.type)));
   });
 
-  it('enforces gradual tower unlock in createSimulation before and at unlockWave', () => {
+  it('enforces custom tower unlock waves in createSimulation', () => {
+    const level1Config=waveUnlockFixture;
     const sim = createSimulation(level1Config, 42);
 
     // At wave 1 preparing: gatling & tank unlocked; pulse (4), missile (6), flame (10), railgun (13), laser (16) locked
@@ -137,7 +139,7 @@ describe('level1Config content & gradual unlocks', () => {
     expect(prototypeConfig.enemies).toHaveLength(1);
     expect(coreTowers).toHaveLength(4);
     expect(coreEnemies).toHaveLength(4);
-    expect(allTowers).toHaveLength(7);
+    expect(allTowers).toHaveLength(8);
     expect(allTowers.every(t => t.unlockWave === 1)).toBe(true);
     expect(allEnemies).toHaveLength(9);
   });

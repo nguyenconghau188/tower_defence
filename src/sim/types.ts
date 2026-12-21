@@ -4,9 +4,9 @@ export type DeepReadonly<T> = T extends object
   ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T;
 export type EntityId = number;
 export type RequestId = string;
-export type TowerType = 'gatling' | 'tank' | 'missile' | 'pulse' | 'railgun' | 'flame' | 'laser';
+export type TowerType = 'gatling' | 'tank' | 'missile' | 'pulse' | 'railgun' | 'flame' | 'laser' | 'lance';
 export type EnemyType = 'burrower' | 'flash' | 'swarm' | 'runner' | 'beast' | 'armored' | 'regenerator' | 'electricResistant' | 'splitter' | 'wasp';
-export type Boss = 'hunter'|'breaker'|'matriarch'|'guardian'|'scorpion'|'queen'|'lord';
+export type Boss = 'eclipse'|'hunter'|'breaker'|'matriarch'|'guardian'|'scorpion'|'queen'|'lord';
 export type Branch = 'power'|'reach';
 export type Priority = 'first'|'strong'|'weak'|'air';
 export type Ability = 'freeze'|'surge'|'nuclear';

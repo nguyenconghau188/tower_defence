@@ -1,3 +1,4 @@
+import {unlockStage} from '../data/roster';
 import {createGameAudio} from './audio';
 import type {GameConfig} from '../sim/config';
 import type {TowerType,Level} from '../sim/types';
@@ -15,6 +16,7 @@ const advice:Record<TowerType,string>={
   pulse:'Đặt ở đầu khúc cua, ngay trước cụm trụ gây sát thương. Bọ chớp miễn làm chậm.',
   flame:'Đặt sát mép đường, cạnh trụ băng để đàn quái ở trong lửa lâu hơn.',
   railgun:'Đặt sát khúc cua để đánh nhiều quái trong tầm ngắn.',
+  lance:'Đặt ở cuối đoạn thẳng để một phát xuyên cả hàng quái.',
   laser:'Đặt sát đường bay. Giữ ưu tiên trên không để khóa Ong chúa trước đàn ong con.'
 };
 
@@ -71,7 +73,7 @@ export function armory(config:GameConfig,pause?:(value:boolean)=>void){
     choices.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(towers[i]===current)));
     levels.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i+1===level)));
     dialog.querySelector('h3')!.textContent=getTowerName(type);
-    dialog.querySelector('.armory-meta')!.textContent='Đợt '+unlockWave+' · '+current.levels[0].cost+' tiền · Tầm '+Number(stats.range.toFixed(2))+' ô';
+    dialog.querySelector('.armory-meta')!.textContent='Màn '+String(unlockStage[type]).padStart(2,'0')+' · Đợt '+unlockWave+' · '+current.levels[0].cost+' tiền · Tầm '+Number(stats.range.toFixed(2))+' ô';
     dialog.querySelector('article p')!.textContent=getTowerRole(type,stats);
     dialog.querySelectorAll('dd').forEach((el,i)=>{
       el.textContent=(i===0?rule.strong:rule.weak).map(getEnemyName).join(', ');

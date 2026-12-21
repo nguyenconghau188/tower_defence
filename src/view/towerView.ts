@@ -1,3 +1,4 @@
+import { construction } from './construction';
 import { towerScale, towerLayout } from './towerLayout';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
@@ -31,6 +32,9 @@ export function createTowerView(
   } else {
     createOutpostTower(tower, root, modules, surface);
   }
+  const building = tower.state === 'deploying' && level === 1 && !tower.upgradingTo;
+  if (building) tank?.update({ ...tower, deployProgress: 1 }, 0);
+  let assembly = building ? construction(root, surface, !!tank) : undefined;
   let shotTick = -Infinity;
   return { root, level, towerType: tower.towerType,
     // Preserve the established tank inspection surface for renderer/benchmark consumers.
@@ -42,6 +46,15 @@ export function createTowerView(
     },
     shot(tick: number) { shotTick = tick; tank?.shot(tick); },
     update(snapshot: TowerSnapshot, time: number) {
+      if (assembly) {
+        if (snapshot.state === 'deploying' && !snapshot.upgradingTo) {
+          root.position.set(snapshot.position.x, 0, snapshot.position.z);
+          assembly.update(snapshot.deployProgress);
+          return;
+        }
+        assembly.finish();
+        assembly = undefined;
+      }
       if (tank) tank.update(snapshot, time);
       else {
         root.position.set(snapshot.position.x, 0, snapshot.position.z);

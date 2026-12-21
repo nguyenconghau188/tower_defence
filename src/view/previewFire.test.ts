@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {NullEngine} from '@babylonjs/core/Engines/nullEngine';
 import {Scene} from '@babylonjs/core/scene';
-import {level1Config} from '../data/level1';
+import {levels} from '../data/campaign';
 import type {TowerSnapshot} from '../sim/types';
 import {towerFinish} from './towerFinish';
 import {createTowerView} from './towerView';
@@ -12,7 +12,7 @@ it('previews all tower levels without leaving shots or materials after switching
   const scene=new Scene(engine);
   const finish=towerFinish(scene);
   const baseline=scene.materials.length;
-  for(const def of level1Config.towers) for(const {level} of def.levels){
+  for(const def of levels[15].towers) for(const {level} of def.levels){
     const tower:TowerSnapshot={id:1,towerType:def.type,level,position:{x:0,z:0},cell:{x:0,z:0},
       footprint:def.footprint,state:'ready',deployProgress:1,cooldownTicks:0,targetId:null,aimPoint:null};
     const rig=createTowerView(scene,tower,finish,finish);

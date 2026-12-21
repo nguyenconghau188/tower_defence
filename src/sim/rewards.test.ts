@@ -21,7 +21,7 @@ test.each(stages)('stage %i has a 75% chance of a shard per battle regardless of
       if(wave===config.waves.length/2) expect(events).toHaveLength(first<.5?1:0);
     }
     expect(rolls).toHaveLength(0);
-    expect(events).toEqual(Array(events.length).fill({type:'TowerPowerGained',towerType:'laser',amount:1}));
+    expect(events).toEqual(Array(events.length).fill({type:'TowerPowerGained',towerType:config.towers.at(-1)!.type,amount:1}));
     outcomes.push(events.length);
   }
   expect(outcomes).toEqual([2,1,1,0]);
@@ -85,7 +85,7 @@ test('extra slots are capped at 8 and only the amount actually credited is annou
 });
 
 test.each(stages)('stage %i gives a 60% chance of at least one slot reward across all eligible bosses', stage => {
-  const count = [2, 2, 3, 4, 2, 6, 6, 7][stage - 1];
+  const count = [2, 2, 3, 4, 2, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7][stage - 1];
   const chance = slotChancePerBoss(levels[stage].waves);
   expect(1 - (1 - chance) ** count).toBeCloseTo(0.6, 12);
   expect(1 - (1 - chance) ** (count - 1)).toBeLessThan(0.6);

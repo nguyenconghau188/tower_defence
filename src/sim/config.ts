@@ -39,7 +39,7 @@ export interface GameConfig {
   readonly rules?: BattleRules;
   readonly id: string;
   readonly grid: Readonly<{ origin: VecXZ; width: number; depth: number;
-    pathCells: readonly Cell[]; blockedCells: readonly Cell[] }>;
+    pathCells: readonly Cell[]; blockedCells: readonly Cell[]; cutouts?: readonly Cell[] }>;
   readonly path: readonly VecXZ[];
   readonly bottlenecks?:readonly Readonly<{center:number;length:number;taper:number}>[];
   readonly flight?:Readonly<{start:VecXZ; arc:number}>;
@@ -56,7 +56,7 @@ export function isCampaign(config:GameConfig):boolean {
   return config.stage!==undefined || config.id==='level-1-mining-outpost';
 }
 
-const towerTypes = ['gatling', 'tank', 'missile', 'pulse', 'railgun', 'flame', 'laser'];
+const towerTypes = ['gatling', 'tank', 'missile', 'pulse', 'railgun', 'flame', 'laser', 'lance'];
 const enemyTypes = ['burrower','flash', 'swarm', 'runner', 'beast', 'armored', 'regenerator', 'electricResistant', 'splitter', 'wasp'];
 function fail(path: string, detail: string): never { throw new Error(`${path}: ${detail}`); }
 function object(value: unknown, path: string): Record<string, unknown> {
@@ -107,14 +107,15 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
   const depth = number(g.depth, 'config.grid.depth', 1, true);
   const pathCells = new Set<string>();
   const blocked = new Set<string>();
-  for (const [field, cells] of [['pathCells', pathCells], ['blockedCells', blocked]] as const) {
+  for (const [field, cells] of [['pathCells', pathCells], ['blockedCells', blocked], ['cutouts', blocked]] as const) {
+    if(field==='cutouts' && g[field]===undefined) continue;
     array(g[field], `config.grid.${field}`).forEach((entry, i) => {
       const p = point(entry, `config.grid.${field}[${i}]`);
       number(p.x, `config.grid.${field}[${i}].x`, 0, true);
       number(p.z, `config.grid.${field}[${i}].z`, 0, true);
       if (p.x >= width || p.z >= depth) fail(`config.grid.${field}[${i}]`, 'out of bounds');
       unique(`${p.x},${p.z}`, cells, `config.grid.${field}[${i}]`);
-      if (field === 'blockedCells' && pathCells.has(`${p.x},${p.z}`)) fail(`config.grid.${field}[${i}]`, 'overlaps path');
+      if (field !== 'pathCells' && pathCells.has(`${p.x},${p.z}`)) fail(`config.grid.${field}[${i}]`, 'overlaps path');
     });
   }
   function validateRoad(raw:unknown){
@@ -267,7 +268,7 @@ export function validateConfig(value: unknown): asserts value is GameConfig {
       if(spawn.secondary!==undefined && (typeof spawn.secondary!=='boolean'||!c.secondaryPath||spawn.enemyType==='wasp')) fail(s+'.secondary','invalid route');
       if(spawn.lane!==undefined && (typeof spawn.lane!=='number'||!Number.isFinite(spawn.lane)||Math.abs(spawn.lane)>.5)) fail(s+'.lane','invalid lane');
       if (spawn.boss!==undefined) {
-        const forms={hunter:'beast',breaker:'beast',matriarch:'beast',guardian:'beast',scorpion:'armored',queen:'wasp',lord:'beast'} as const;
+        const forms={eclipse:'beast',hunter:'beast',breaker:'beast',matriarch:'beast',guardian:'beast',scorpion:'armored',queen:'wasp',lord:'beast'} as const;
         if(typeof spawn.boss!=='string'||!Object.hasOwn(forms,spawn.boss)||
            forms[spawn.boss as keyof typeof forms]!==spawn.enemyType) fail(s+'.boss','invalid boss or species');
       }

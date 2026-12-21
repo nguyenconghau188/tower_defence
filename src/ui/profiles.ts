@@ -1,5 +1,6 @@
-import {orbitalScene} from './orbit';
-import {flightRadar,flightDiagram,flightScale} from './flightInstruments';
+import {mountRange} from './range';
+import {canyon} from './canyon';
+import {flightRadar,gunMonitor,sight} from './flightInstruments';
 import {armory} from './armory';
 import {configuredLevel} from '../data/balance';
 import {balanceStore} from '../app/balance';
@@ -13,20 +14,24 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
   const screen=document.createElement('main');
   screen.className='profile-home';
   screen.innerHTML=`<div class="profile-screen">
-    ${orbitalScene}
+    <div class="range-glass">
+      <div class="range-land">${canyon}</div>
+      <div class="range-gun left"></div><div class="range-gun right"></div>
+      <canvas class="range-effects" width="1672" height="941" aria-hidden="true"></canvas>
+    </div>
     <div class="canopy">
-      <div class="callsign">BÌNH MINH &nbsp; / &nbsp; 01</div>
+      <div class="callsign"><span>SAO HỎA</span> / GT–03</div>
       <h1>Tháp Phòng Thủ</h1>
-      ${flightScale}
-      <svg class="flight-mark" viewBox="0 0 230 68" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-        <path d="M0 34h70l8 8h13m48 0h13l8-8h70M115 0v15m-6 20 6-6 6 6M92 60h46"/>
-        <circle cx="115" cy="34" r="24" stroke-dasharray="24 13.7" transform="rotate(17 115 34)"/>
-      </svg>
+      <div class="range-info"><span class="dry">Hết đạn</span><span>Rê chuột để ngắm · Giữ để bắn</span>
+        <strong><span>Hạ gục</span> <b class="range-score">0</b></strong>
+      </div>
+      <button class="range-toggle" type="button" aria-pressed="false"><span>◎ Bắn thử</span><span>Thoát bắn thử</span></button>
+      ${sight}
       <div class="contact-alert" aria-hidden="true"><span>Cảnh báo</span></div>
     </div>
     <section>
     <header>
-      <span class="instrument-id" aria-hidden="true">NAV <b>01</b></span>
+      <span class="instrument-id" aria-hidden="true">GT <b>03</b></span>
       <h2>Chọn hồ sơ</h2>
     </header>
     <div class="scope"><button type="button" aria-pressed="true" aria-label="Quét radar" title="Bật hoặc tạm dừng quét radar">${flightRadar}</button></div>
@@ -35,7 +40,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
       <form><label>Tên chỉ huy<input maxlength="20" autocomplete="off" required></label><button>Tạo hồ sơ</button></form>
       </div>
       <div class="flight-actions">
-      ${flightDiagram}
+      ${gunMonitor}
       <button class="enter" disabled>▶ PLAY</button>
       <button class="profile-guide" type="button" aria-haspopup="dialog">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
@@ -60,6 +65,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
   const manage=screen.querySelector<HTMLButtonElement>('.balance-open')!;
   if(import.meta.env.MODE==='store') manage.remove();
   music?.mount(screen.querySelector('.canopy')!,'profile');
+  const range=mountRange(screen);
   const stop=localize(screen);
   const list=screen.querySelector<HTMLElement>('.pilots')!;
   const roster=screen.querySelector<HTMLElement>('.roster')!;
@@ -73,13 +79,15 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
     const store=profiles(localStorage);
     let active:Profile|undefined=store.selected;
     screen.querySelector<HTMLButtonElement>('.profile-guide')!.onclick=()=>{
+      range.leave();
       guide?.dispose();
       guide?.dialog.remove();
-      guide=armory(configuredLevel(1,active?balanceStore(active.id).read().values:{}));
+      guide=armory(configuredLevel(15,active?balanceStore(active.id).read().values:{}));
       screen.append(guide.dialog);
       guide.open(null,1,false);
     };
     if(import.meta.env.MODE!=='store') manage.onclick=()=>{
+      range.leave();
       if(active) openBalance(screen,active,()=>{error.textContent='Đã lưu cấu hình.';});
     };
     function select(p:Profile){
@@ -124,6 +132,9 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
       if(!active||play.disabled) return;
 
       try{store.select(active);}catch{error.textContent=failed;return;}
+      range.leave();
+      const practice=screen.querySelector<HTMLButtonElement>('.range-toggle')!;
+      practice.disabled=true;
       play.disabled=manage.disabled=true;
       error.textContent='';
       roster.hidden=true;
@@ -149,6 +160,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
         app.inert=false;
         onStart(launch(active,music));
         guide?.dispose();
+        range.dispose();
         stop();
         screen.remove();
       }catch(err){
@@ -156,7 +168,7 @@ export function showProfiles(load:()=>Promise<typeof import('../launch')>,onStar
         console.error(err);
         app.inert=true;
         error.textContent='Không tải được game. Hãy thử lại.';
-        play.disabled=manage.disabled=false;
+        practice.disabled=play.disabled=manage.disabled=false;
         roster.hidden=false;
         loading.hidden=true;
       }

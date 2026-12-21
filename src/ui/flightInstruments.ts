@@ -1,3 +1,5 @@
+import gatlingDisplay from './gatling-display.png';
+
 // The beam starts at twelve o'clock and sweeps clockwise in SVG coordinates.
 function radarEcho(x:number,y:number) {
   const phase=(Math.atan2(x,-y)/(2*Math.PI)+1)%1;
@@ -47,64 +49,21 @@ export const flightRadar = `
   <path d="M-76 -56v-19h19M76 56v19H57M-76 56v19h19M76 -56v-19H57" stroke="#51bfb2"/>
 </svg>`;
 
-export const flightDiagram = `
-<svg class="flight-diagram" viewBox="0 0 170 58" stroke="currentColor" fill="none" aria-hidden="true">
-  <g class="scope-grid" stroke="#39978c">
-    <path d="M3 7h44M3 50h44M123 7h44M123 50h44M85 0v58M40 29h90" stroke-dasharray="3 3"/>
-    <path d="M4 13v32m162 0V13M7 17h11m-11 6h7m-7 6h11m-11 6h7m-7 6h11m145 0h-11m11-6h-7m7-6h-11m11-6h-7m7-6h-11"/>
-  </g>
-  <g class="scope-fighter" stroke-width="1.5" stroke-linejoin="round">
-    <path d="M85 2l5 9 3 13 9 5 2-12 3 1 2 14 19 10v4l-25-3-3 7-8-4-2 5H80l-2-5-8 4-3-7-25 3v-4l19-10 2-14 3-1 2 12 9-5 3-13z"/>
-    <path d="M77 24l1 22m15-22-1 22M68 29l2 21m32-21-2 21M80 19h10l-5-9Z"/>
-    <path d="M81 55h8m-24-2h7m26 0h7" stroke="#ffba54"/>
-    <path class="scope-grid" d="M29 13l6 5-6 5m112-10-6 5 6 5" stroke="#73eaff"/>
-  </g>
-  <path class="instrument-scan" d="M27 0h116" stroke="#ccffea" stroke-width="1.6"/>
-  <g class="ship-systems" font-family="Consolas, monospace" font-size="11" font-weight="bold" stroke="none">
-    <path d="M72 5v48" stroke="#499b94"/>
-    ${[['ENG',86,'#79eaff'],['SHD',100,'#76ffbb'],['PWR',94,'#ffc468']].map(([label,value,color],i)=>`
-      <g transform="translate(79 ${12+i*18})">
-        <g class="system-row" style="--lag:${i*.62}s">
-          <text fill="#d6fffa">${label}</text>
-          <text x="88" text-anchor="end" fill="${color}">${value}%</text>
-          <path d="M0 4h88" stroke="#295457" stroke-width="3" stroke-dasharray="4 2"/>
-          <path class="system-fill" d="M0 4h${Number(value)*.88}" stroke="${color}" stroke-width="3" stroke-dasharray="4 2"/>
-        </g>
-      </g>`).join('')}
-  </g>
-</svg>`;
+export const gunMonitor = `<div class="gun-stats">
+  <svg viewBox="0 0 106 76" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path opacity=".55" d="M1 14V2h12M93 2h12v12M1 62v12h12m80 0h12V62"/>
+    <image href="${gatlingDisplay}" x="10" y="-1" width="106" height="76"/>
+    <path class="gun-scan" d="M1 3h104" stroke-width="2"/>
+  </svg>
+  <div class="telemetry"><strong>GATLING · L3</strong>
+    <div><span>Năng lượng</span><b>98%</b></div>
+    <div><span>Đạn</span><b class="range-ammo"></b></div>
+    <div><span>Giáp</span><b>100%</b></div>
+  </div>
+</div>`;
 
-// Extra ticks beyond the clipping window keep both tapes populated during climbs.
-function flightTape(right: boolean) {
-  const x = right ? 656 : 64, direction = right ? -1 : 1;
-  return `<g class="flight-tape ${right ? 'altitude' : 'airspeed'}">
-    ${Array.from({length: 31}, (_, i) => {
-      const step = i - 15, y = 94 - step * 10;
-      const major = step % 5 === 0;
-      const label = step === 0 ? '00' : (step > 0 ? '+' : '−') + Math.abs(step * 2);
-      return `<path d="M${x} ${y}h${direction*(major ? 19 : 9)}"/>${major ?
-        `<text x="${x-direction*22}" y="${y+4}" fill="currentColor" stroke="none">${label}</text>` : ''}`;
-    }).join('')}
-  </g>`;
-}
-
-export const flightScale = `
-<svg class="flight-scale" viewBox="0 0 720 188" fill="none" stroke="currentColor" aria-hidden="true"
-     font-family="monospace" font-size="12" text-anchor="middle" stroke-width="1.3">
-  <defs><clipPath id="tape-window"><rect y="18" width="720" height="152"/></clipPath></defs>
-  <g clip-path="url(#tape-window)">
-    ${flightTape(false)}
-    ${flightTape(true)}
-  </g>
-  <path d="M64 18v152M656 18v152" opacity=".65"/>
-  <path class="tape-pointers" d="M89 89l-6 5 6 5zM631 89l6 5-6 5z" fill="currentColor"/>
-  <path d="M318 20h84M360 15v10m-30-8v6m60-6v6M350 166h20"/>
-  <g class="pitch-ladder">
-    <path d="M230 52v6h69m122 0h69v-6M194 94h60m212 0h60"/>
-    <path d="M230 136v-6h69m122 0h69v6" stroke-dasharray="9 4"/>
-    <g fill="currentColor" stroke="none">
-      <text x="213" y="62">05</text><text x="507" y="62">05</text>
-      <text x="213" y="134">−05</text><text x="507" y="134">−05</text>
-    </g>
-  </g>
+export const sight = `<svg class="gun-sight" viewBox="-80 -38 160 76" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  <path d="M-76 0h46l5 5h9m92-5H30l-5 5h-9M0-31v14M0 14v8m-7 5H7m-11 5h8"/>
+  <circle r="21" stroke-dasharray="22 11" transform="rotate(15)"/>
+  <path d="M-7 5 0-2l7 7" stroke-width="2.5"/>
 </svg>`;

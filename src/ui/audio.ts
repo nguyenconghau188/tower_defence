@@ -4,7 +4,7 @@ import type { GameReadModel, GameUpdate } from '../app/game';
 import { synthesize, type SoundCue } from './sounds';
 
 const interval: Partial<Record<SoundCue,number>> = {
-  gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.22,
+  lance:.15, gatling:.066, laser:.147, flame:.164, missile:.145, tank:.13, railgun:.22,
   pulse:.21, hit:.13, blast:.14, escaped:.6, select:.06, deny:.15,
 };
 const storageKey='outpost.audio.v1';
@@ -37,7 +37,7 @@ export function createGameAudio(music?:Music) {
     const now=context.currentTime;
     if(now-(last.get(cue)??-Infinity)<(interval[cue]??.05)) return;
     // Leave two voices free for warnings, controls and wave transitions.
-    const combat=['gatling','laser','flame','missile','tank','railgun','pulse','hit','blast'].includes(cue);
+    const combat=['lance','gatling','laser','flame','missile','tank','railgun','pulse','hit','blast'].includes(cue);
     if(combat && voices.size>=8) return;
     if(voices.size>=10) {
       const victim=[...voices].find(([,lowPriority])=>lowPriority)?.[0] ?? voices.keys().next().value;
@@ -219,7 +219,10 @@ export function createGameAudio(music?:Music) {
       }
     };
   }
-  return {mount,previewElectric(){
+  return {mount,previewRange(cue:'gatling'|'blast'|'select'|'hit'){
+    activate();
+    play(cue);
+  },silenceRange:stop,previewElectric(){
     if(!context) activate();
     play('railgun');
   },dispose(){

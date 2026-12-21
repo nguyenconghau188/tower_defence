@@ -9,17 +9,17 @@ import {
   getWavePreview,
   LEVEL1_INTRODUCTIONS,
 } from './introductions';
-import { level1Config } from './level1';
+import {waveUnlockFixture as level1Config} from './waveUnlockFixture';
 import { prototypeConfig } from './prototype';
 import { allTowers, coreTowers } from './towers';
 
 describe('LEVEL1_INTRODUCTIONS and helpers', () => {
-  it('covers all 7 tower types and 9 enemy types with unique entries and valid wave numbers', () => {
+  it('covers all 8 tower types and 9 enemy types with unique entries and valid wave numbers', () => {
     const towerTypes = LEVEL1_INTRODUCTIONS.towers.map(t => t.towerType);
     const enemyTypes = LEVEL1_INTRODUCTIONS.enemies.map(e => e.enemyType);
 
     expect(new Set(towerTypes)).toEqual(new Set(allTowers.map(t => t.type)));
-    expect(towerTypes).toHaveLength(7);
+    expect(towerTypes).toHaveLength(8);
     expect(new Set(enemyTypes)).toEqual(new Set(allEnemies.map(e => e.type)));
     expect(enemyTypes).toHaveLength(9);
 
@@ -53,7 +53,7 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
     const beforeProto = structuredClone(prototypeConfig);
 
     const unlocked = applyTowerUnlocks(allTowers, LEVEL1_INTRODUCTIONS);
-    expect(unlocked).toHaveLength(7);
+    expect(unlocked).toHaveLength(8);
     expect(Object.isFrozen(unlocked)).toBe(true);
     expect(Object.isFrozen(unlocked[0])).toBe(true);
 
@@ -99,7 +99,7 @@ describe('LEVEL1_INTRODUCTIONS and helpers', () => {
       for (const e of intro.newEnemies) seenEnemies.add(e.enemyType);
     }
 
-    expect(seenTowers.size).toBe(7);
+    expect(seenTowers.size).toBe(8);
     expect(seenEnemies.size).toBe(9);
     expect(getWaveIntroductions(LEVEL1_INTRODUCTIONS, 2).newTowers).toHaveLength(0);
     expect(getWaveIntroductions(LEVEL1_INTRODUCTIONS, 4).newTowers.map(t => t.towerType)).toEqual(['pulse']);

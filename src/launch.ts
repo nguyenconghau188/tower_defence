@@ -32,10 +32,10 @@ if(import.meta.env.DEV && !preview && !params.has('cp16')){
 }
 const requested=stages.find(n=>String(n)===params.get('level'))
   ?? [...stages].reverse().find(available)!;
-const bossPreview = requested===8 ? {
-  ...levels[8],startingMoney:3600,
-  towers:levels[8].towers.map(t=>({...t,unlockWave:1})),
-  waves:[levels[8].waves[13],levels[8].waves[18],levels[8].waves.at(-1)!]
+const bossPreview = requested>=8 ? {
+  ...levels[requested],startingMoney:3600,
+  towers:levels[requested].towers.map(t=>({...t,unlockWave:1})),
+  waves:[levels[requested].waves[13],levels[requested].waves[requested===8?18:17],levels[requested].waves.at(-1)!]
 } : requested===7 ? {
   ...levels[7],startingMoney:3600,
   towers:levels[7].towers.map(t=>({...t,unlockWave:1})),
@@ -48,7 +48,7 @@ const bossPreview = requested===8 ? {
   ...levels[5],startingMoney:3600,
   towers:levels[5].towers.map(t=>({...t,unlockWave:1})),
   waves:[{...levels[5].waves.at(-1)!,spawns:[{atTick:0,enemyType:'beast' as const,boss:'hunter' as const}]},
-    levels[5].waves[9],levels[5].waves[19]]
+    levels[5].waves[8],levels[5].waves[17]]
 } : requested===4 ? {
   ...levels[4],startingMoney:3600,
   towers:levels[4].towers.map(t=>({...t,unlockWave:1})),

@@ -13,6 +13,7 @@ export const matchups:Record<TowerType,Matchup>={
   missile:{strong:['wasp','armored'],weak:['swarm','runner'],air:true},
   flame:{strong:['swarm','regenerator'],weak:['armored','beast'],air:false},
   railgun:{strong:['armored','electricResistant'],weak:['swarm','runner'],air:false},
+  lance:{strong:['armored','beast'],weak:['runner','splitter'],air:false},
   laser:{strong:['beast','regenerator'],weak:['swarm','splitter'],air:true},
 };
 export function defaultPriority(type?:TowerType):Priority {

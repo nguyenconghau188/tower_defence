@@ -23,7 +23,7 @@ Khởi động Vite theo [README](../README.md). Các đường dẫn dưới đ
 - `/` dùng luồng thật. Không truyền màn thì chọn màn cao nhất hồ sơ đã mở. `/?level=2` yêu cầu màn 2 sau PLAY nếu hồ sơ đủ điều kiện.
 - `/?level=8&boss=1` là trận thử ở chế độ dev với các đợt 14, 19 và 30 của Shackleton. Bỏ qua hồ sơ, mở trụ sớm, thay tiền và đợt, không ghi chiến thắng chiến dịch. Dùng để kiểm tra hình ảnh và input. Muốn kiểm tra hệ số tốc độ đợt cuối, chạy đúng đợt cuối của chiến dịch.
 - `/?cp16=1` là luồng kiểm tra dev cũ có thể dùng bản lưu legacy. Dùng trình duyệt thử riêng nếu cần. Tránh dùng để kiểm tra cách ly hồ sơ.
-- `/src/bench/towers.html` hiển thị cả 7 loại trụ ở 4 cấp. Ở màn hình hồ sơ hoặc trong trận, mở **Giới thiệu vũ khí** để kiểm tra cấp 4 và bản dịch.
+- `/src/bench/towers.html` hiển thị cả 8 loại trụ ở 4 cấp. Ở màn hình hồ sơ hoặc trong trận, mở **Giới thiệu vũ khí** để kiểm tra cấp 4 và bản dịch.
 
 ## Kiểm thử theo thay đổi
 

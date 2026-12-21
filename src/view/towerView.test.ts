@@ -222,3 +222,29 @@ it('renders an airborne wasp, moving wings, frost crystals and the selection rin
   expect(snow.isDisposed()).toBe(true);
   world.dispose();scene.dispose();engine.dispose();
 });
+
+for (const {type, footprint} of allTowers) it(type+' assembles once from the foundation and releases the rig', () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  const surface = new StandardMaterial('surface', scene);
+  const tower: TowerSnapshot = { id: 1, towerType: type, level: 1, cell: { x: 1, z: 1 },
+    position: { x: 2, z: 2 }, footprint, state: 'deploying', deployProgress: 0,
+    cooldownTicks: 0, targetId: null, aimPoint: null };
+  const rig = createTowerView(scene,tower,surface,surface);
+  const parts = scene.meshes.filter(m => !m.name.startsWith('build-'));
+  expect(scene.getMeshByName('build-base')?.isEnabled()).toBe(true);
+  expect(parts.every(m => !m.isEnabled())).toBe(true);
+  const midway = {...tower, deployProgress:.45};
+  rig.update(midway,40);
+  expect(parts.some(m => m.isEnabled())).toBe(true);
+  expect(parts.some(m => !m.isEnabled())).toBe(true);
+  const pose = parts.map(m => m.position.clone());
+  rig.update(midway,80);
+  expect(parts.map(m => m.position)).toEqual(pose);
+  rig.update({...tower,state:'ready',deployProgress:1},90);
+  expect(scene.meshes.length).toBe(parts.length);
+  rig.update({...tower,upgradingTo:2},91);
+  expect(parts.every(m => m.isEnabled())).toBe(true);
+  rig.dispose();
+  expect(scene.meshes).toHaveLength(0);
+  engine.dispose();
+});

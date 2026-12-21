@@ -26,7 +26,7 @@ interface ShotVisual {
   readonly jet?: ReturnType<typeof createFlameJet>;
   readonly rounds?: {head: Mesh; flash: Mesh; start: Vector3; end: Vector3}[];
   readonly mesh: Mesh;
-  readonly kind: 'tracer' | 'muzzle' | 'pulse' | 'electric' | 'flame';
+  readonly kind: 'lance' | 'tracer' | 'muzzle' | 'pulse' | 'electric' | 'flame';
   readonly tick: number;
   readonly duration: number;
 }
@@ -84,6 +84,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
 
   const blastMaterial = makeMat('fx-blast', '#ff983f', '#ff6020', 0.85);
   const missileImpactMaterial = makeMat('fx-missile-impact', '#fb7185', '#e11d48', 0.9);
+  const lanceMaterial=makeMat('fx-lance','#ecffb0','#91ff37',.94);
   const gatlingMaterial = makeMat('fx-gatling', '#f9ffff', '#c9faff', 0.95);
   const muzzleMaterial = makeMat('fx-muzzle', '#fdba74', '#f97316', 0.9);
   const frost=frostSprays(scene);
@@ -92,6 +93,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   const ownedMaterials = [
     blastMaterial,
     missileImpactMaterial,
+    lanceMaterial,
     gatlingMaterial,
     muzzleMaterial,
 
@@ -111,7 +113,7 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   const effectMesh = (key: string, name: string, create: () => Mesh): Mesh => {
     let template = templates.get(key);
     if (!template) { template = create(); template.name = `template-${key}`; template.isVisible = false; template.isPickable = false;
-      template.material = ({ gatling: gatlingMaterial, flash: muzzleMaterial, tail: blastMaterial, tank: muzzleMaterial, missile: muzzleMaterial,
+      template.material = ({ lance:lanceMaterial, gatling: gatlingMaterial, flash: muzzleMaterial, tail: blastMaterial, tank: muzzleMaterial, missile: muzzleMaterial,
         impact: blastMaterial, 'missile-impact': missileImpactMaterial } as Record<string, StandardMaterial>)[key];
       templates.set(key, template); }
     const mesh = template.clone(name, null, true)!; mesh.isVisible = true; return mesh;
@@ -123,6 +125,16 @@ export function createWeaponEffects(scene: Scene, tips?: (id: number) => Vector3
   ): ShotVisual | null => {
     const towerType=tower.towerType;
     switch (towerType) {
+      case 'lance': {
+        const start=tips?.(tower.id)?.[0] ?? new Vector3(event.from.x,.52,event.from.z);
+        const yaw=Math.atan2(event.impactPoint.x-event.from.x,event.impactPoint.z-event.from.z);
+        const length=towerRange?.(tower)??5.8;
+        const end={x:event.from.x+length*Math.sin(yaw),z:event.from.z+length*Math.cos(yaw)};
+        const mesh=effectMesh('lance','fx-lance-'+event.id,()=>
+          CreateCylinder('template',{diameter:.085,height:1,tessellation:8},scene));
+        mesh.scaling.y=orientAlongSegment(mesh,start,start.y,end,.27);
+        return {mesh,kind:'lance',tick:event.tick,duration:7};
+      }
       case 'gatling':
       case 'missile':
       case 'tank': {

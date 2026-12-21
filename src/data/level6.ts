@@ -1,3 +1,5 @@
+import {towersForStage} from './roster';
+import {terrain} from './terrain';
 import {greenhouseBeds,waspNest} from './greenhouse';
 import type {GameConfig} from '../sim/config';
 import {detachedReadonly,type EnemyType,type Cell} from '../sim/types';
@@ -52,8 +54,8 @@ const waves=[
 ];
 
 export const level6Config:GameConfig=detachedReadonly({
-  ...level1Config,stage:6,id:'level-6-lunar-greenhouse',startingMoney:580,
-  grid:{...level1Config.grid,pathCells:roadCells(spiral),blockedCells:[...rocks,...greenhouseBeds,waspNest]},
+  ...level1Config,towers:towersForStage(6),stage:6,id:'level-6-lunar-greenhouse',startingMoney:580,
+  grid:terrain(6,{...level1Config.grid,pathCells:roadCells(spiral),blockedCells:[...rocks,...greenhouseBeds,waspNest]},[...greenhouseBeds,waspNest]),
   path:spiral.map(center),bottlenecks:[],
   flight:{start:center(waspNest),arc:4.5},
   waves:waves.map((groups,i)=>{

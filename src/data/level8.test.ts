@@ -39,9 +39,9 @@ test('the first ice storm lasts exactly ten seconds',()=>{
   expect(sim.snapshot().stormTicks).toBe(0);
 });
 test('mixed defence holds Shackleton against both bosses',()=>{
-  const run=play(upgradedRun(level,7,8),'M',['gatling','missile','pulse','flame','railgun','laser'],801);
+  const run=play(upgradedRun(level,7,8),'M',['gatling','missile','pulse'],801);
   expect(run.completed).toBe(30);
-  expect(run.builtTypes).toEqual(expect.arrayContaining(['gatling','missile','laser']));
+  expect(run.builtTypes).toEqual(expect.arrayContaining(['gatling','missile','pulse']));
   expect(run.phase).toBe('won');
 },120000);
 test('ground-only defence cannot hold the ice station',()=>{

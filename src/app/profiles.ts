@@ -2,7 +2,7 @@ import {createProgress} from './progress';
 
 import {stages,type Stage} from '../sim/stages';
 export {stages};
-const flags={1:'tower-defence.unlocked.2',2:'tower-defence.cleared.2',3:'tower-defence.cleared.3',4:'tower-defence.cleared.4',5:'tower-defence.cleared.5',6:'tower-defence.cleared.6',7:'tower-defence.cleared.7',8:'tower-defence.cleared.8'};
+const flags=Object.fromEntries(stages.map(n=>[n,n===1?'tower-defence.unlocked.2':'tower-defence.cleared.'+n]));
 const prefix='tower-defence.profile.';
 const last=prefix+'selected';
 export type Profile={id:string;name:string};

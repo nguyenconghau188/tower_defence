@@ -30,6 +30,7 @@ export function queryBuild(config: GameConfig, snapshot: SimSnapshot, towerType:
   for (let z = cell.z; z < cell.z + tower.footprint.depth; z++) {
     for (let x = cell.x; x < cell.x + tower.footprint.width; x++) cells.push({ x, z });
   }
+  if (cells.some(c=>config.grid.cutouts?.some(p=>p.x===c.x && p.z===c.z))) return result('OUT_OF_BOUNDS');
   const blocked = [...config.grid.pathCells, ...config.grid.blockedCells];
   if (cells.some(candidate => blocked.some(other => other.x === candidate.x && other.z === candidate.z))) {
     return result('BLOCKED_CELL');

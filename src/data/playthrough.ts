@@ -1,3 +1,4 @@
+import {stages} from '../sim/stages';
 import {convoyLeg,convoy} from '../sim/convoy';
 import {createProgress} from '../app/progress';
 import { createSimulation } from '../sim/simulation';
@@ -9,6 +10,7 @@ import type { GameConfig } from '../sim/config';
 // Deterministic player policy: no injected money, HP, enemies, unlocks or sim time.
 // Every accepted/rejected intent is retained with its exact pre-step tick.
 export function play(config:GameConfig,name: string, types: readonly TowerType[], seed: number) {
+  types=types.filter(type=>config.towers.some(t=>t.type===type));
   const sim = createSimulation(config, seed);
   const commands: unknown[] = [], waves: unknown[] = [], escapes: Record<string, number> = {};
   let activeTicks = 0, serial = 0, sold = false;
@@ -28,7 +30,20 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
   // Extend the defence along the road before filling distant edge cells.
   for (const [x,z] of [[6,5],[7,6],[11,4],[12,2],[12,6],[15,7],[17,8],[18,8],[16,5],[18,5],[10,5],[5,3],[11,2],[8,2],[15,2],[19,7],[13,6],[15,5],[13,8],[15,9],[19,6],[21,7]])
     cells.push({x,z});
+  if((config.stage??0)>=9){
+    // Prefer bends with multiple firing angles and coverage of the air approach.
+    const end=config.path.at(-1)!;
+    const start=config.flight!.start;
+    const ranked=allCells.map(cell=>{
+      const nearby=config.grid.pathCells.filter(p=>Math.hypot(p.x-cell.x,p.z-cell.z)<=3).length;
+      const air=Math.min(...Array.from({length:16},(_,i)=>Math.hypot(
+        cell.x+.5-start.x-(end.x-start.x)*i/15,cell.z+.5-start.z-(end.z-start.z)*i/15)));
+      return {cell,score:nearby+Math.max(0,4-air)+Math.max(0,6-Math.hypot(end.x-cell.x,end.z-cell.z))};
+    }).sort((a,b)=>b.score-a.score);
+    cells.splice(0,cells.length,...ranked.map(r=>r.cell));
+  }
   const placement=(type:TowerType)=>{
+    if((config.stage??0)>=9) return cells;
     if(type==='railgun' && config.stage===1) return [{x:9,z:0},{x:4,z:9},{x:14,z:11},...cells,...allCells];
     if(type==='railgun' && config.stage===8) return [{x:16,z:8},{x:21,z:11},...cells,...allCells];
     const nearBends=type==='railgun' ? [{x:6,z:7},{x:8,z:3},{x:13,z:3}]
@@ -56,7 +71,7 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
     cells.splice(0,cells.length,...[[6,6],[10,6],[5,6],[9,8],[9,4],[12,7],[12,5],[7,6],[10,8],[10,4],[13,7],[13,5],[14,8],[16,8],[16,5],[18,6],[17,9],[18,9],[19,8],[20,4],[16,3],[19,3],[20,6],[3,8],[3,4],[5,8],[5,3],[10,9],[10,3]].map(([x,z])=>({x,z})));
   }
   let relocated=0;
-  while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < (config.stage===8?150000:100000)) {
+  while (!['won', 'lost'].includes(sim.snapshot().phase) && sim.snapshot().tick < Math.max(100000,config.waves.length*5000)) {
     const s = sim.snapshot();
     let redeploying=false;
     if(config.stage===5 && s.phase!=='combat'){
@@ -143,7 +158,8 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
         const upgrade = s.towers.find(t => t.level<3 && s.towers.filter(v=>v.state==='ready').length>4 && queryUpgrade(config, s, t.id).verdict.accepted);
         if (upgrade) send({ type: 'UpgradeTower', towerId: upgrade.id });
         else if (s.towers.length < (s.wave.current >= 16 ? 27 : available.length===1 && config.stage!==1?3:15)) {
-          const type = config.stage===8 && available.includes('laser') && s.towers.length%4===2 ? 'laser'
+          const type = (config.stage??0)>=9 && s.towers.length%5===0 ? 'gatling'
+            : config.stage===8 && available.includes('laser') && s.towers.length%4===2 ? 'laser'
             : available.includes('missile') && (config.stage===1 ? s.towers.length % 3 === 0 : s.wave.current>=6 && s.towers.length % 4 !== 3)
             ? 'missile' : available[s.towers.length % available.length];
           for (const cell of placement(type)) {
@@ -184,9 +200,12 @@ export function play(config:GameConfig,name: string, types: readonly TowerType[]
 
 export function upgradedRun(config:GameConfig,gatling:number,missile:number){
   const progress=createProgress(()=>({getItem:()=>null,setItem:()=>{}}));
+  for(const stage of stages){
+    if(stage>=(config.stage??1)) break;
+    progress.win(stage,20,20);
+  }
   for(let i=0;i<gatling+missile;i++){
-    if(!progress.points) progress.win(1,20,20);
-    progress.upgrade(i<gatling?'gatling':'missile');
+    if(!progress.upgrade(i<gatling?'gatling':'missile')) throw Error('Not enough stars from earlier stages');
   }
   return progress.apply(config);
 }

@@ -14,7 +14,7 @@ import {level3Config} from '../data/level3';
 import {level5Config} from '../data/level5';
 import {level4Config} from '../data/level4';
 import { level2Config } from '../data/level2';
-import { level1Config } from '../data/level1';
+import {waveUnlockFixture as level1Config} from '../data/waveUnlockFixture';
 import { prototypeConfig } from '../data/prototype';
 import { createGame, type GameControls, type GameReadModel, type GameUpdate } from '../app/game';
 import type { Phase, RejectReason, SimSnapshot } from '../sim/types';
@@ -818,7 +818,7 @@ describe('CP15 Vietnamese M2 HUD with level1Config', () => {
   it('renders 7-tower build palette with costs, footprints, unlock waves, and unlocks dynamically', () => {
     const { root, controls, emit } = setupLevel1Hud();
     const buildBtns = Array.from(root.querySelectorAll('.hud-tower-build-btn')) as HTMLButtonElement[];
-    expect(buildBtns).toHaveLength(7);
+    expect(buildBtns).toHaveLength(8);
 
     const pulseBtn = buildBtns.find(b => b.dataset.towerType === 'pulse')!;
     const gatlingBtn = buildBtns.find(b => b.dataset.towerType === 'gatling')!;
@@ -1129,13 +1129,14 @@ it('unlocks Phobos on a Blue Canyon victory and travels there',()=>{
 it('awards once on victory, spends from results and remembers stars in the menu',()=>{
   const progress=createProgress(()=>({getItem:()=>null,setItem:vi.fn()}));
   const {root,emit}=setupHud(makeState({epoch:1}),{progress,unlocked:true,clear:vi.fn(),change:vi.fn()});
-  const finish=(phase:Phase)=>emit({state:makeState({snapshot:makeSnapshot({phase,baseDurability:20})})});
+  const finish=(phase:Phase)=>emit({state:makeState({snapshot:makeSnapshot({phase,baseDurability:20,money:2570})})});
   finish('lost');
   expect(progress.points).toBe(0);
   finish('preparing');
   finish('won');
   finish('won');
   expect(progress.points).toBe(3);
+  expect(progress.surplus).toBe(2570);
   expect(root.querySelector('.stage-record')!.textContent).toBe('★★★');
   root.querySelector<HTMLButtonElement>('.battle-reward button')!.click();
   const button=root.querySelector<HTMLButtonElement>('.upgrade-shop section button')!;
@@ -1143,9 +1144,21 @@ it('awards once on victory, spends from results and remembers stars in the menu'
   expect(progress.points).toBe(2);
   expect(progress.rank('gatling')).toBe(1);
   expect(button.querySelector('b')!.textContent).toBe('+5%');
+  const buy=root.querySelector<HTMLButtonElement>('.surplus-buy')!;
+  buy.click();
+  expect(buy.disabled).toBe(true);
+  expect(button.querySelector('b')!.textContent).toBe('+6%');
+  expect(progress.surplus).toBe(570);
+  expect(progress.points).toBe(2);
   root.querySelector<HTMLButtonElement>('.upgrade-shop > button')!.click();
   expect(root.querySelector('.upgrade-shop')).toBeNull();
   expect(root.querySelector('.battle-reward button')!.textContent).toContain('★ 2');
+  finish('preparing');
+  expect(progress.surplus).toBe(0);
+  finish('won');
+  expect(progress.surplus).toBe(0);
+  expect(progress.points).toBe(2);
+  expect(root.querySelector('.battle-stars')!.textContent).toContain('+0');
 });
 
 it('uses saved points in the stage menu and keeps an active match intact',async()=>{
@@ -1203,7 +1216,7 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   expect(fifth.disabled).toBe(true);
   ship.emit({state:makeState({snapshot:makeSnapshot({phase:'won'})})});
   expect(fifth.disabled).toBe(false);
-  expect(fifth.textContent).toContain('30 đợt');
+  expect(fifth.textContent).toContain('27 đợt');
   ship.getButton('Màn 05 · Đoàn xe Mặt Trăng →')!.click();
   expect(campaign.change).toHaveBeenCalledWith(5);
   let value:string|null=null;
@@ -1245,15 +1258,15 @@ it('unlocks lunar escort after Dawn and records the arrival',()=>{
   ice.emit({state:makeState({snapshot:makeSnapshot({phase:'won',baseDurability:20})})});
   expect(createProgress(storage).best(8)).toBe(3);
   expect(ice.root.querySelector<HTMLImageElement>('.ending-image')!.src).toContain('shackleton.png');
-  ice.getButton('← Màn 01 · Tiền đồn khai khoáng')!.click();
-  expect(campaign.change).toHaveBeenCalledWith(1);
+  ice.getButton('Màn 09 · Đồi Lăng Kính →')!.click();
+  expect(campaign.change).toHaveBeenCalledWith(9);
 });
 it.each([true,false])('opens the frost guide and restores pause state %s',async paused=>{
   const {root,controls}=setupHud(makeState({epoch:1,selectedTower:'pulse',paused}),{unlocked:true,clear:vi.fn(),change:vi.fn()});
   root.querySelector<HTMLButtonElement>('.build-heading button')!.click();
   const dialog=root.querySelector<HTMLDialogElement>('.armory')!;
   expect(dialog.open).toBe(true);
-  expect(dialog.querySelectorAll('nav button')).toHaveLength(7);
+  expect(dialog.querySelectorAll('nav button')).toHaveLength(8);
   expect(dialog.querySelector('h3')!.textContent).toBe('Trụ băng');
   dialog.querySelectorAll<HTMLButtonElement>('.armory-levels button')[2].click();
   expect(dialog.textContent).toContain('3.1');
@@ -1263,20 +1276,20 @@ it.each([true,false])('opens the frost guide and restores pause state %s',async 
   else expect(controls.setPaused).toHaveBeenLastCalledWith(false);
 });
 
-it('opens stages 6–8 immediately for the current test profile from the stage menu',()=>{
+it('opens stages 13–15 immediately for the current test profile from the stage menu',()=>{
   const save=profileSave('tester',()=>sessionStorage);
   const campaign={mapTesting:save,available:save.available,unlocked:false,clear:vi.fn(),change:vi.fn()};
   const {root,controls}=setupHud(makeState(),campaign,level5Config);
   const toggle=root.querySelector<HTMLButtonElement>('.map-testing')!;
-  const lastThree=Array.from(root.querySelectorAll('.stage-list strong')).slice(5).map(el=>el.closest('button')!);
+  const lastThree=Array.from(root.querySelectorAll('.stage-list strong')).slice(-3).map(el=>el.closest('button')!);
   expect(lastThree.map(b=>b.disabled)).toEqual([true,true,true]);
   toggle.click();
   expect(controls.restart).toHaveBeenCalledOnce();
   expect(lastThree.map(b=>b.disabled)).toEqual([false,false,false]);
-  expect(profileSave('tester',()=>sessionStorage).available(8)).toBe(true);
-  expect(profileSave('other',()=>sessionStorage).available(8)).toBe(false);
+  expect(profileSave('tester',()=>sessionStorage).available(15)).toBe(true);
+  expect(profileSave('other',()=>sessionStorage).available(15)).toBe(false);
   lastThree[2].click();
-  expect(campaign.change).toHaveBeenCalledWith(8);
+  expect(campaign.change).toHaveBeenCalledWith(15);
   toggle.click();
   expect(campaign.change).toHaveBeenLastCalledWith(1);
   expect(lastThree.every(b=>b.disabled)).toBe(true);

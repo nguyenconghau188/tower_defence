@@ -13,7 +13,7 @@ test('the relay finale starts with the Guardian shielding the escort but not the
   expect(enemies.some(e=>e.boss==='hunter' && !e.shielded)).toBe(true);
 });
 test('mixed defence keeps the relay online',()=>{
-  const run=play(upgradedRun(level,6,7),'K',['gatling','missile','pulse','flame','railgun','laser'],702);
+  const run=play(upgradedRun(level,6,7),'K',['gatling','missile','pulse'],702);
   console.log(run.phase,run.completed,run.durability,run.escapes,run.activeMinutes);
   expect(run.completed).toBe(28);
   expect(run.phase).toBe('won');

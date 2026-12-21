@@ -9,7 +9,7 @@ export const coreTowers = [
     } }] },
   { type: 'tank', footprint: { width: 2, depth: 2 }, unlockWave: 1,
     levels: [{ level: 1, cost: 100, refund: 70, stats: {
-      damage: 40, range: 4.5, cooldownTicks: 36, shellSpeed: 12, blastRadius: 1.5, deployTicks: 30,
+      damage: 44, armorPierce: .25, range: 4.5, cooldownTicks: 36, shellSpeed: 12, blastRadius: 1.5, deployTicks: 30,
       minDamageRatio: .1, weapon: { kind: 'shell' },
     } }] },
   { type: 'missile', footprint: { width: 1, depth: 1 }, unlockWave: 1,
@@ -43,6 +43,11 @@ const roster = [
       damage: 1.5, range: 2.835, cooldownTicks: 1, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
       armorPierce: .8, minDamageRatio: .2, weapon: { kind: 'laser', rampTicks: 60, maxMultiplier: 5 },
     } }] },
+  { type: 'lance', footprint: { width: 1, depth: 1 }, unlockWave: 1,
+    levels: [{ level: 1, cost: 200, refund: 140, stats: {
+      damage: 105, range: 5.8, cooldownTicks: 54, shellSpeed: 1, blastRadius: 0, deployTicks: 0,
+      armorPierce: .85, weapon: { kind: 'line', width: .95, pierceLimit: 5 },
+    } }] },
 ] as const satisfies readonly TowerDefinition[];
 
 /** Upgrade cost is incremental; refund is the configured total sale value at that level.
@@ -69,7 +74,7 @@ type Upgraded<T extends TowerDefinition> = Omit<T, 'levels'> & {
     { readonly level: 3; readonly cost: number; readonly refund: number; readonly stats: TankStats }];
 };
 type FullRoster = readonly [Upgraded<typeof roster[0]>, Upgraded<typeof roster[1]>, Upgraded<typeof roster[2]>,
-  Upgraded<typeof roster[3]>, Upgraded<typeof roster[4]>, Upgraded<typeof roster[5]>, Upgraded<typeof roster[6]>];
+  Upgraded<typeof roster[3]>, Upgraded<typeof roster[4]>, Upgraded<typeof roster[5]>, Upgraded<typeof roster[6]>, Upgraded<typeof roster[7]>];
 export const allTowers = roster.map(tower => {
   const base = tower.levels[0];
   const secondCost = Math.round(base.cost * 1.4), thirdCost = Math.round(base.cost * 2.2);

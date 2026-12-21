@@ -3,6 +3,7 @@ import { defaultCombat, type BattleRules } from './rules';
 import type { TowerType, EnemySnapshot, Boss, Branch } from './types';
 
 export const bosses = {
+  eclipse:{name:'Vương hậu Nhật thực',hp:8800,armor:24,speed:.82,reward:350,leak:15,trait:'Gọi hai Bọ chớp mỗi 8 giây'},
   hunter:{name:'Thợ săn Nguyệt thực',hp:5600,armor:19.2,speed:.79,reward:300,leak:12,trait:'Tăng tốc hai lần khi mất máu'},
   breaker:{name:'Kẻ phá cửa',hp:6200,armor:21.6,speed:.76,reward:325,leak:12,trait:'Phá cửa khoang phải · giáp dày'},
   matriarch:{name:'Mẫu Hậu Phobos',hp:6700,armor:19.2,speed:.94,reward:310,leak:10,trait:'Gọi hai Bọ chạy nhanh mỗi 6 giây'},
@@ -30,18 +31,19 @@ const reachBonus = .5;
 const laserReach = .35;
 const reachLabel = 'Tầm +'+reachBonus.toLocaleString('vi-VN')+' ô';
 export const branches:Record<TowerType,[string,string]>={
-  tank:['Xuyên 65% giáp','Nổ lan +1 ô'],
+  tank:['Xuyên 75% giáp','Nổ lan +1 ô'],
   missile:['Sát thương +30%','Nổ lan +0,8 ô'],
   gatling:['Sát thương +30%',reachLabel],
   pulse:['Lạnh sâu hơn',reachLabel],
   flame:['Cháy ×2','Góc phun rộng'],
   railgun:['Sát thương +30%','Tầm +1 ô'],
+  lance:['Sát thương +30%',reachLabel],
   laser:['Tích lực nhanh ×2','Tầm +'+laserReach.toLocaleString('vi-VN')+' ô']
 };
 export function specialize(stats:TankStats,type:TowerType,branch?:Branch):TankStats {
   if (!branch) return stats;
   const a=branch==='power', w=stats.weapon;
-  if(type==='tank' && a) return {...stats,armorPierce:.65};
+  if(type==='tank' && a) return {...stats,armorPierce:Math.max(stats.armorPierce??0,.75)};
   if(!a && (type==='tank'||type==='missile')) return {...stats,blastRadius:stats.blastRadius+(type==='tank'?1:.8)};
   if(w?.kind==='pulse' && a) return {...stats,weapon:{...w,slow:{...w.slow,factor:Math.max(.1,w.slow.factor-.162)}}};
   if(w?.kind==='laser' && a) return {...stats,weapon:{...w,rampTicks:Math.ceil(w.rampTicks/2)}};

@@ -174,6 +174,16 @@ export function buildBrood(scene:Scene,type:Species,material:StandardMaterial,bo
     }
     oval(0,.87,0,.52,.63,.52,'#8cfaff');
   }
+  if(boss==='eclipse'){
+    // A crown of violet spines around a bright amber core.
+    for(let i=-3;i<=3;i++){
+      const angle=i*.42;
+      const x=.78*Math.sin(angle),y=.63+.72*Math.cos(angle);
+      spine([x*.34,.52,-.16],[x,y,-.36],.23,.025,'#a067ec');
+      oval(x,y,-.36,.12,.14,.12,'#ffd970');
+    }
+    oval(0,.79,.14,.42,.42,.48,'#ffb032');
+  }
   if(boss==='hunter'){
     for(const side of [-1,1]){
       for(let i=0;i<4;i++){

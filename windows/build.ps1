@@ -26,20 +26,19 @@ function Get-BuildPackage($name,$version,$hash) {
 }
 
 function New-GameLogo($size,$file) {
+    $source = [Drawing.Image]::FromFile("$root\public\gatling-3.png")
     $bmp = New-Object Drawing.Bitmap($size,$size)
     $g = [Drawing.Graphics]::FromImage($bmp)
-    $g.Clear([Drawing.Color]::FromArgb(8,19,31))
-    $g.SmoothingMode = 'AntiAlias'
-    $g.ScaleTransform(($size/100),($size/100))
-    $brush = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(80,238,206))
-    $points = [Drawing.Point[]]@('16,17','31,17','31,30','42,30','42,17','58,17','58,30','69,30','69,17','84,17','84,54','50,88','16,54')
-    $g.FillPolygon($brush,$points)
-    $brush.Color = $bmp.GetPixel(0,0)
-    $g.FillPolygon($brush,[Drawing.Point[]]@('29,44','71,44','71,51','50,72','29,51'))
-    $bmp.Save($file,[Drawing.Imaging.ImageFormat]::Png)
-    $brush.Dispose()
-    $g.Dispose()
-    $bmp.Dispose()
+    try {
+        $g.InterpolationMode = 'HighQualityBicubic'
+        $g.PixelOffsetMode = 'HighQuality'
+        $g.DrawImage($source,0,0,$size,$size)
+        $bmp.Save($file,[Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $g.Dispose()
+        $bmp.Dispose()
+        $source.Dispose()
+    }
 }
 
 $label = 'preview'
@@ -71,9 +70,21 @@ foreach ($module in 'core','loaders') {
 New-GameLogo 44 "$stage\Assets\Icon.png"
 New-GameLogo 50 "$stage\Assets\StoreLogo.png"
 New-GameLogo 150 "$stage\Assets\Tile.png"
-$png = [IO.File]::ReadAllBytes("$stage\Assets\Tile.png")
-$ico = [byte[]]@(0,0,1,0,1,0,150,150,0,0,1,0,32,0) + [BitConverter]::GetBytes($png.Length) + [BitConverter]::GetBytes(22) + $png
-[IO.File]::WriteAllBytes("$cache\game.ico",$ico)
+# PNG-backed ICO entries for Explorer, taskbar and high-DPI displays.
+$sizes = @(16,24,32,48,64,128,256)
+$offset = 6 + 16 * $sizes.Count
+$header = [byte[]]@(0,0,1,0,$sizes.Count,0)
+$images = [byte[]]@()
+foreach ($size in $sizes) {
+    $path = "$cache\gatling-$size.png"
+    New-GameLogo $size $path
+    $png = [IO.File]::ReadAllBytes($path)
+    $side = $size % 256
+    $header += [byte[]]@($side,$side,0,0,1,0,32,0) + [BitConverter]::GetBytes($png.Length) + [BitConverter]::GetBytes([int]$offset)
+    $images += $png
+    $offset += $png.Length
+}
+[IO.File]::WriteAllBytes("$cache\game.ico",($header + $images))
 & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$stage\TowerDefence.exe" /win32manifest:windows\app.manifest "/win32icon:$cache\game.ico" "/reference:$stage\Microsoft.Web.WebView2.Core.dll" "/reference:$stage\Microsoft.Web.WebView2.WinForms.dll" windows\Game.cs
 if ($LASTEXITCODE) { throw 'Windows host compilation failed' }
 

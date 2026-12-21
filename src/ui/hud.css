@@ -47,7 +47,7 @@
 .hud-top-bar {height:var(--bar); justify-content:space-between; padding:0 18px}
 .hud-stats-group {gap:clamp(14px,2.4vw,50px)}
 .hud-brand {font-weight:800;font-size:18px;line-height:1.25;padding-left:46px;position:relative}
-.hud-brand:before {content:""; position:absolute;left:0;top:2px;background:linear-gradient(145deg,#92ffe4,#15bcbe);width:34px;height:36px;clip-path:polygon(0 0,25% 0,25% 20%,40% 20%,40% 0,60% 0,60% 20%,75% 20%,75% 0,100% 0,100% 66%,50% 100%,0 66%,0 45%,50% 75%,76% 58%,76% 43%,50% 60%,0 30%)}
+.hud-brand:before {content:"";position:absolute;left:0;top:1px;background:url("/gatling-3.png") center/contain no-repeat;width:36px;height:36px}
 .hud-brand small {display:block;font-size:12px;font-weight:500;color:var(--muted); margin-top:2px}
 .hud-stat {position:relative}
 .hud-stat-label,.hud-readout-muted,.hud-stats-note {color:var(--muted)}
@@ -387,11 +387,12 @@ summary::marker {color:var(--mint)}
 .stage-menu summary::-webkit-details-marker {display:none}
 .stage-menu summary:after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .stage-menu[open] summary:after {transform:translateY(2px) rotate(225deg)}
-.stage-list {position:absolute;left:0;top:calc(100% + 9px);width:min(265px,90vw);padding:6px;box-shadow:0 12px 30px #030a13aa}
+.stage-list {max-height:calc(100dvh - 95px);overflow-y:auto;position:absolute;left:0;top:calc(100% + 9px);width:min(265px,90vw);padding:6px;box-shadow:0 12px 30px #030a13aa}
 .stage-list button {display:grid;width:100%;gap:4px;text-align:left;font:14px system-ui;padding:12px;border:1px solid transparent;background:transparent;border-radius:9px;color:#eef6ff;cursor:pointer}
 .stage-list button:has(strong) {grid-template-columns:1fr auto;padding:8px 10px;gap:2px 4px}
 .stage-list button.map-testing {color:var(--mint);font-weight:700;padding:8px 10px;border-color:#377771}
 .stage-list strong {grid-column:1/-1}
+.stage-list .stage-unlock {grid-column:1/-1;color:var(--mint)}
 .stage-list .stage-record {grid-column:2;grid-row:2}
 .stage-list small {font-size:13px;color:#b6c5d6}
 .stage-list [aria-current] {color:var(--mint);background:#16383e}

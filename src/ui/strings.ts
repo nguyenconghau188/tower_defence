@@ -30,6 +30,7 @@ export const TOWER_NAMES: Readonly<Record<TowerType, string>> = Object.freeze({
   pulse: 'Trụ băng',
   railgun: 'Tháp điện',
   flame: 'Tháp phun lửa',
+  lance: 'Pháo xuyên tuyến',
   laser: 'Trụ laser',
 });
 
@@ -69,6 +70,7 @@ export const TOWER_ROLES: Readonly<Record<TowerType, string>> = Object.freeze({
   pulse: 'Phun tuyết hình quạt 75°, làm chậm quái mặt đất.',
   railgun: 'Phóng điện vào tối đa 10 mục tiêu mặt đất cùng lúc, xuyên 95% giáp.',
   flame: 'Phun lửa hình nón, gây cháy theo thời gian.',
+  lance: 'Bắn xuyên tối đa 5 quái mặt đất thẳng hàng, xuyên 85% giáp.',
   laser: 'Giữ tia tăng sát thương. Làm chậm quái bay, gây ×2 sát thương lên boss bay.',
 });
 
@@ -76,7 +78,7 @@ export function getTowerRole(type: TowerType, stats?: TankStats): string {
   const text = TOWER_ROLES[type] ?? '';
   if (!stats) return text;
   if (type === 'tank') return text.replace('3s',Number((stats.deployTicks / 30).toFixed(2)) + 's');
-  if (type === 'missile' || type === 'railgun')
+  if (type === 'missile' || type === 'railgun' || type === 'lance')
     return text.replace(/\d+%/,Number(((stats.armorPierce ?? 0) * 100).toFixed(4)) + '%');
   return text;
 }

@@ -1,3 +1,5 @@
+import {towersForStage} from './roster';
+import {terrain} from './terrain';
 import type {GameConfig} from '../sim/config';
 import {detachedReadonly, type EnemyType} from '../sim/types';
 import {buildWave,flashRunners,level1Config,roadCells,waveHealth} from './level1';
@@ -59,8 +61,8 @@ const waves=[
   [elite('guardian'),armor(14,30),swarm(48,190),elite('queen',304),air(18,365),heal(19,593),rush(34,808)]
 ];
 export const level8Config:GameConfig=detachedReadonly({
-  ...level1Config,stage:8,id:'level-8-shackleton',startingMoney:660,
-  grid:{...level1Config.grid,pathCells:[...roads.values()],blockedCells:rocks.map(([x,z])=>({x,z}))},
+  ...level1Config,towers:towersForStage(8),stage:8,id:'level-8-shackleton',startingMoney:660,
+  grid:terrain(8,{...level1Config.grid,pathCells:[...roads.values()],blockedCells:rocks.map(([x,z])=>({x,z}))},[{x:0,z:6},{x:12,z:12},{x:15,z:12}]),
   path:path(north),secondaryPath:path(south),mergeDistance:22,
   flight:{start:{x:.5,z:6.5},arc:-1.2},bottlenecks:[{center:23.5,length:1.2,taper:.6}],
   waves:waves.map((groups,i)=>{
@@ -71,7 +73,9 @@ export const level8Config:GameConfig=detachedReadonly({
     const spawns=flashRunners(buildWave(groups).spawns,number,3).map(e=>({
       ...e,atTick:Math.round(e.atTick*(1-.3*p)),...(e.enemyType==='wasp'?{}:{secondary:ground++%2===1})
     }));
-    return {spawns,...waveHealth(1+.7*p+2.95*p**2.5,number===waves.length,8),speedScale:1+.2*p,
+    // Without the laser, missile batteries need more time against the late Queens.
+    const health=waveHealth(1+.7*p+2.95*p**2.5,number===waves.length,8);
+    return {spawns,...health,bossHealthScale:(health.bossHealthScale??health.healthScale)*.72,speedScale:1+.2*p,
       ...([5,10,14,18,22,25,28,30].includes(number)?{stormTick:number<14?240:360}:{})};
   })
 });

@@ -1,5 +1,5 @@
 .upgrade-shop {
-  pointer-events:auto; margin:auto; padding:22px; width:min(440px,95vw); max-height:94dvh;
+  pointer-events:auto; margin:auto; padding:22px; width:min(550px,95vw); max-height:94dvh;
   background:#101f30; color:#edf6ff; border:1px solid #45607b; border-radius:18px;
   box-shadow:0 22px 90px #0009; text-align:left; font:16px system-ui;
 }
@@ -13,6 +13,21 @@
   padding:7px 10px;border-radius:10px;border:1px solid #304860;background:#182d42;
   color:inherit;font:15px system-ui;text-align:left;cursor:pointer;
 }
+.upgrade-shop section>div {display:flex;gap:6px}
+.upgrade-shop section button:first-child {flex:1;min-width:0}
+.upgrade-shop [hidden] {display:none!important}
+.upgrade-shop .surplus {display:flex;justify-content:space-between;color:#ffda89;font-size:16px}
+.upgrade-shop section .surplus-buy {display:block;color:#ffda89;border-color:#976f37;white-space:nowrap;font-weight:700}
+.upgrade-shop section .surplus-buy:disabled {opacity:.5}
+.upgrade-shop section span {white-space:nowrap}
+@media(max-width:510px){
+  .upgrade-shop {padding:12px}
+  .upgrade-shop p {margin:7px 0;font-size:13px}
+  .upgrade-shop section {gap:4px}
+  .upgrade-shop section button {grid-template-columns:1fr auto;gap:2px;font-size:13px;padding:4px}
+  .upgrade-shop section strong {grid-column:1/-1}
+  .upgrade-shop section svg {display:none}
+}
 .upgrade-shop svg {color:var(--tone);width:25px}
 .upgrade-shop section button:enabled:hover {background:#213f55;border-color:var(--mint)}
 .upgrade-shop section b {color:var(--mint)}
@@ -20,7 +35,7 @@
 .upgrade-shop section button:disabled {cursor:default}
 .upgrade-shop section button:disabled span {opacity:.35}
 .upgrade-shop small:not(:empty) {display:block;color:#ffcc85;margin-bottom:10px}
-.upgrade-shop > button {width:100%}
+.upgrade-shop > button {width:100%;position:sticky;bottom:0}
 .stage-list {max-height:78dvh;overflow:auto}
 .stage-list button.upgrade-trigger {color:var(--mint);font-weight:700}
 .battle-reward {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}

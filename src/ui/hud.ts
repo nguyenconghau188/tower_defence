@@ -1,6 +1,7 @@
+import {unlockStage} from '../data/roster';
 import {campaignWaveCount,stages,type Stage} from '../sim/stages';
 import {armory} from './armory';
-import type {Progress} from '../app/progress';
+import {surplusCost,type Progress} from '../app/progress';
 import {stars,upgrades} from './upgrades';
 import {SIM_DT} from '../sim/clock';
 import {createStory, stories} from './story';
@@ -60,26 +61,36 @@ export function mountHud(
       trait:'Đi tắt dưới đất, miễn sát thương khi đang đào.',
       counterNote:'Canh vòng vàng ở điểm trồi lên hoặc chặn ngay sau chỗ nhập đường.'
     }].map(e=>({...e,
-      ...(config.stage===4 && e.enemyType==='splitter'?{name:'Bọ mẹ',trait:'Khi chết tách thành 4 bọ con.',counterNote:'Dùng lửa ở khúc cua.'}:{}),
+      ...(config.stage===4 && e.enemyType==='splitter'?{name:'Bọ mẹ',trait:'Khi chết tách thành 4 bọ con.',counterNote:'Đặt xe tăng ở khúc cua để dọn bọ con.'}:{}),
       introducedAtWave:config.waves.findIndex(w=>w.spawns.some(s=>s.enemyType===e.enemyType))+1})),
   }:LEVEL1_INTRODUCTIONS;
-  const schedule = config.rules ? {
-    towers:introductions.towers.map(t=>{
-      const tower=config.towers.find(d=>d.type===t.towerType);
-      return tower ? {...t,unlockWave:tower.unlockWave,role:getTowerRole(t.towerType,tower.levels[0].stats)} : t;
+  const schedule = {
+    towers:config.towers.flatMap(tower=>{
+      const intro=introductions.towers.find(t=>t.towerType===tower.type);
+      if(!intro) return [];
+      // Repeat the four starter hints only on the first map. Later maps
+      // introduce their new tower or any delayed unlock set by the player.
+      if(config.stage && config.stage>1 && tower.unlockWave===1 && unlockStage[tower.type]!==config.stage) return [];
+      return [{...intro,unlockWave:tower.unlockWave,role:getTowerRole(tower.type,tower.levels[0].stats)}];
     }),
     enemies:introductions.enemies.map(e=>{
-      const def=config.enemies.find(d=>d.type===e.enemyType);
-      if (def?.splitOnDeath) return {...e,trait:'Khi chết tách thành '+def.splitOnDeath.count+' bọ con.'};
-      if (def?.type==='electricResistant') return {...e,trait:'Kháng làm chậm · '+Number(((def.slowResist ?? 0)*100).toFixed(4))+'%'};
-      return e;
+      const type=e.enemyType;
+      const def=config.rules && config.enemies.find(d=>d.type===type);
+      const stage=config.stage??1;
+      const hint=stage<8 && (type==='armored' || type==='electricResistant') ? 'Dùng tên lửa để xuyên giáp.'
+        : stage<10 && type==='wasp' ? 'Dùng Gatling và tên lửa chặn đường bay.'
+        : stage<6 && type==='regenerator' ? 'Tập trung hỏa lực để bọ không kịp hồi máu.'
+        : stage<6 && type==='splitter' ? 'Đặt xe tăng ở khúc cua để dọn bọ con.' : e.counterNote;
+      const trait=def?.splitOnDeath ? 'Khi chết tách thành '+def.splitOnDeath.count+' bọ con.'
+        : def?.type==='electricResistant' ? 'Kháng làm chậm · '+Number(((def.slowResist ?? 0)*100).toFixed(4))+'%' : e.trait;
+      return {...e,counterNote:hint,trait};
     })
-  } : introductions;
+  };
   const hudUid = ++hudIdCounter;
   let disposed = false;
   let selectedExistingTowerId: EntityId | null = initial.inspectedTowerId ?? null;
   let lastInspectedTowerId: EntityId | null = initial.inspectedTowerId ?? null;
-  let lastCommandMessage = config.stage===8?'Đặt Gatling cạnh nút vàng để chặn cả hai đường.':config.stage===7?'Đặt Gatling cạnh vòng vàng để đón Bọ đào hang khi chúng trồi lên.':config.stage===6?'Đặt trụ giữa hai vòng đường. Giữ Gatling bên phải để chặn ong từ đợt 3.':config.stage===5?'Xây trụ giữa hang đỏ và xe cuối.':config.stage===4?'Giữ lõi xanh ở giữa tàu. Chặn cả hai cửa đỏ.':config.stage===3?'Phobos · Canh các đợt trọng lực yếu để đóng băng đàn quái.':config.stage===2?'Hẻm núi Lam · Hai hang quái · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
+  let lastCommandMessage = config.stage && config.stage>=9 ? stories[config.stage].goal : config.stage===8?'Đặt Gatling cạnh nút vàng để chặn cả hai đường.':config.stage===7?'Đặt Gatling cạnh vòng vàng để đón Bọ đào hang khi chúng trồi lên.':config.stage===6?'Đặt trụ giữa hai vòng đường. Giữ Gatling bên phải để chặn ong từ đợt 3.':config.stage===5?'Xây trụ giữa hang đỏ và xe cuối.':config.stage===4?'Giữ lõi xanh ở giữa tàu. Chặn cả hai cửa đỏ.':config.stage===3?'Phobos · Canh các đợt trọng lực yếu để đóng băng đàn quái.':config.stage===2?'Hẻm núi Lam · Hai hang quái · Hai tuyến nhập ở nút vàng.':'Chọn ô đất trống để xây tháp trước khi gọi đợt đầu.';
   let lastCommandType: 'info' | 'success' | 'error' = 'info';
   let lastHoverKey: string | null = null;
   let commandFeedbackSticky = false;
@@ -110,7 +121,7 @@ export function mountHud(
   brand.textContent = UI_TEXTS.gameTitle;
   if (isCampaign(config)) {
     const level = document.createElement('small');
-    level.textContent = config.waves.length===3?'Thử boss · 3 đợt':'0'+config.stage+'  /  '+stories[config.stage??1].place;
+    level.textContent = config.waves.length===3?'Thử boss · 3 đợt':String(config.stage).padStart(2,'0')+'  /  '+stories[config.stage??1].place;
     brand.append(level);
   }
   statsGroup.append(brand);
@@ -284,7 +295,9 @@ export function mountHud(
   const criteria=document.createElement('small');
   const starRules=config.rules?.stars;
   criteria.textContent=starRules ? '★ Thắng trận · ★★ ≥ '+starRules.twoStarHealth+'% · ★★★ ≥ '+starRules.threeStarHealth+'%' : config.stage===5?'★ Về đích · ★★ Còn ít nhất 50% · ★★★ Đoàn xe nguyên vẹn':'★ Thắng trận · ★★ Còn ít nhất 50% · ★★★ Căn cứ nguyên vẹn';
-  reward.append(rating,spend,criteria);
+  const reminder=document.createElement('small');
+  reminder.textContent='Dùng tiền dư trước khi rời màn này.';
+  reward.append(rating,spend,reminder,criteria);
   function returnToProfiles() {
     const {snapshot} = currentState;
     const leave = () => location.assign(location.pathname);
@@ -306,7 +319,7 @@ export function mountHud(
     const menu = document.createElement('details');
     menu.className = 'stage-menu';
     const trigger = document.createElement('summary');
-    trigger.textContent = 'Màn 0'+config.stage;
+    trigger.textContent = 'Màn '+String(config.stage).padStart(2,'0');
     trigger.setAttribute('aria-label', 'Chọn màn · ' + trigger.textContent);
     trigger.title = 'Chọn màn';
     const list = document.createElement('div');
@@ -319,7 +332,7 @@ export function mountHud(
       toggle.type='button';
       toggle.className='map-testing';
       const renderToggle=()=>{
-        toggle.textContent=testing.testMaps?'Đã mở 8/8 màn · Tắt test':'Mở cả 8 màn để test';
+        toggle.textContent=testing.testMaps?'Đã mở 15/15 màn · Tắt test':'Mở cả 15 màn để test';
         toggle.setAttribute('aria-pressed',String(testing.testMaps));
       };
       toggle.title='9.999 tiền · Mở mọi trụ · Nâng cấp 1 giây · Không lưu thưởng';
@@ -348,11 +361,18 @@ export function mountHud(
       const button = document.createElement('button');
       button.type = 'button';
       const title = document.createElement('strong');
-      title.textContent = '0'+stage+' · '+stories[stage].place;
+      title.textContent = String(stage).padStart(2,'0')+' · '+stories[stage].place;
       const status = document.createElement('small');
       const record=document.createElement('small');
       record.className='stage-record';
       button.append(title,status);
+      const unlock=Object.entries(unlockStage).find(([,n])=>n===stage && n>1);
+      if(unlock){
+        const notice=document.createElement('small');
+        notice.className='stage-unlock';
+        notice.textContent='+ '+getTowerName(unlock[0] as TowerType);
+        button.append(notice);
+      }
       if(progress) button.append(record);
       if (stage === config.stage) button.setAttribute('aria-current', 'step');
       button.onclick = () => {
@@ -373,7 +393,7 @@ export function mountHud(
     const review=document.createElement('button');
     review.type='button';
     review.className='story-trigger';
-    review.textContent='Cốt truyện · Màn 0'+config.stage;
+    review.textContent='Cốt truyện · Màn '+String(config.stage).padStart(2,'0');
     review.onclick=()=>{
       menu.open=false;
       trigger.focus();
@@ -416,13 +436,17 @@ export function mountHud(
     }
     list.append(languagePicker());
     refreshStages = () => {
-      if(progress) manage.textContent=spend.textContent='Nâng cấp vũ khí · ★ '+progress.points;
+      if(progress){
+        manage.textContent='Nâng cấp vũ khí · ★ '+progress.points;
+        reminder.hidden=progress.surplus<surplusCost;
+        spend.textContent=manage.textContent+(progress.surplus?' · Tiền dư '+progress.surplus:'');
+      }
       for (const {stage, button, status,record} of options) {
         const best=progress?.best(stage);
         record.textContent=best?stars(best):'';
         record.hidden=!best;
         button.disabled = stage!==config.stage && !(campaign.available?.(stage) ?? (stage===1 || (stage===2 && campaign.unlocked)));
-        status.textContent = button.disabled ? 'Khóa · Thắng màn 0'+(stage-1)+' để mở'
+        status.textContent = button.disabled ? 'Khóa · Thắng màn '+String(stage-1).padStart(2,'0')+' để mở'
           : (stage === config.stage ? 'Đang chơi · Chơi lại' : 'Đã mở') + ' · '+campaignWaveCount(stage)+' đợt';
       }
     };
@@ -706,15 +730,15 @@ export function mountHud(
   }
   const shortcuts = document.createElement('div');
   shortcuts.className = 'shortcuts';
-  shortcuts.textContent = '1–7  Chọn tháp   ·   Esc  Hủy   ·   N  Gọi đợt   ·   P  Tạm dừng   ·   M  Bản đồ rộng';
+  shortcuts.textContent = '1–'+config.towers.length+'  Chọn tháp   ·   Esc  Hủy   ·   N  Gọi đợt   ·   P  Tạm dừng   ·   M  Bản đồ rộng';
   instructionsList.after(shortcuts);
   if(tactics) {
     const r = config.rules?.rewards;
     for(const tip of [
-      config.stage===5?'Đổi hang ở đợt 11 và 21. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
+      config.stage===5?'Đổi hang ở đợt 10 và 19. Có 35 giây để bố trí lại trụ.':'Gọi đợt sớm trong 10 giây nghỉ để nhận tối đa 20 tiền.',
       'Đóng băng giữ chân quái 3 giây. Cường hóa tăng 50% sát thương trực tiếp trong 6 giây.',
       r ? `Suất Siêu vũ khí ban đầu · ${r.initialSlots}/${r.maxSlots}. Đợt 6 và 12 mỗi đợt thêm 1 suất, tối đa theo giới hạn. Hạ hết boss trước đợt cuối · ${r.slotChance}% cơ hội nhận thêm ${r.smallAward}–${r.largeAward} suất mỗi lần trúng.` :
-      'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất Siêu vũ khí miễn phí. Đợt 6 và 12 mỗi đợt thêm 1 suất, đảm bảo ít nhất 5 suất. Boss trước đợt cuối có thể rơi thêm 1–2 suất, tối đa 8. Nâng xong chọn một nhánh.',
+      'Xây và nâng cấp mất 3/8/13/18 giây. Mỗi trận có 3 suất Siêu vũ khí miễn phí. Đợt 6 và 12 mỗi đợt thêm 1 suất, đảm bảo ít nhất 5 suất. Boss trước đợt cuối có thể rơi thêm 1–2 suất, tối đa 8. Siêu vũ khí tăng 20% tầm bắn trước khi chọn nhánh.',
       r ? `Cơ hội rơi mảnh mỗi trận · ${r.powerChance}% · Sát thương vĩnh viễn +${r.powerPercent}% · Số lần tối đa mỗi trận · ${r.maxPowerDrops}.` :
       'Mỗi trận có 75% cơ hội nhận ít nhất 1 mảnh, tối đa 2 mảnh. Mỗi mảnh tăng vĩnh viễn 1% sát thương cho một loại trụ ngẫu nhiên.',
       'Vạch xanh xám biểu thị mức giáp cố định. Vạch máu ngắn dần khi quái bị thương.'
@@ -737,7 +761,7 @@ export function mountHud(
     const key = e.key.toLowerCase();
     if(key==='escape' && currentState.aiming){controls.aimStrike?.(false);e.preventDefault();return;}
     const button = key === 'm' ? expand : key === 'p' ? pauseBtn : key === 'n' ? startWaveBtn
-      : key === 'escape' ? cancelBuildBtn : /^[1-7]$/.test(key) ? Array.from(towerBuildButtons.values())[Number(key)-1] : null;
+      : key === 'escape' ? cancelBuildBtn : /^[1-8]$/.test(key) ? Array.from(towerBuildButtons.values())[Number(key)-1] : null;
     if (button && !button.disabled) {
       e.preventDefault();
       button.click();
@@ -804,7 +828,7 @@ export function mountHud(
   if(campaign){
     travel.type='button';
     travel.className='hud-btn hud-btn-primary';
-    travel.textContent=destination===1?'← Màn 01 · Tiền đồn khai khoáng':'Màn 0'+destination+' · '+stories[destination].place+' →';
+    travel.textContent=destination===1?'← Màn 01 · Tiền đồn khai khoáng':'Màn '+String(destination).padStart(2,'0')+' · '+stories[destination].place+' →';
     travel.onclick=()=>campaign.change(destination);
     actions.append(travel);
     if (campaign.profile) actions.append(profileButton());
@@ -911,6 +935,7 @@ export function mountHud(
   const closeTerminalModal = (restoreFocus: boolean) => {
     if (!terminalOpen) return;
     terminalOpen = false;
+    progress?.endVictory();
     document.removeEventListener('keydown', onDocumentKeyDown, true);
     document.removeEventListener('focusin', onDocumentFocusIn, true);
     terminalOverlay.classList.add('hud-hidden');
@@ -1387,9 +1412,11 @@ export function mountHud(
       terminalTitle.className = 'hud-terminal-title won';
       if (!terminalOpen) {
         if(progress && config.stage){
-          const earned=progress.win(config.stage,snap.baseDurability,config.baseDurability,starRules);
+          const prior=progress.points;
+          const starsWon=progress.win(config.stage,snap.baseDurability,config.baseDurability,starRules,
+            campaign?.completed?0:snap.money);
           reward.hidden=false;
-          rating.textContent=stars(earned)+'  +'+(earned*(starRules?.pointsPerStar ?? 1))+' điểm';
+          rating.textContent=stars(starsWon)+'  +'+(progress.points-prior)+' điểm';
           if(!progress.saved) criteria.textContent='Không lưu được trên trình duyệt này.';
         }
         campaign?.clear();

@@ -26,7 +26,7 @@ test.each(stages)('a single reward edit preserves the exact stage %i campaign, i
 test('all declared numeric fields round trip through a profile-specific JSON document', () => {
   const values = Object.fromEntries([...fields].map(([path,f])=>[path,f.value]));
   const doc = balanceDocument('legacy',values);
-  expect(doc).toMatchObject({schemaVersion:2,profileId:'legacy',settings:{
+  expect(doc).toMatchObject({schemaVersion:3,profileId:'legacy',settings:{
     stages:{8:{waves:{30:{hp:100}}}},rewards:{slotChance:60,powerChance:75},towers:{gatling:{levels:{1:{damage:6}}}}
   }});
   expect(readBalanceDocument('legacy',JSON.parse(JSON.stringify(doc)))).toEqual(values);
@@ -35,12 +35,12 @@ test('all declared numeric fields round trip through a profile-specific JSON doc
 
 test('rejects unknown paths, invalid JSON types, conflicting bounds and invalid percentages', () => {
   const doc = {schemaVersion:1,profileId:'A',settings:{}};
-  for (const input of [null,[],{...doc,schemaVersion:3},{...doc,extra:0},{...doc,settings:[]},
+  for (const input of [null,[],{...doc,schemaVersion:4},{...doc,extra:0},{...doc,settings:[]},
     ...[{constructor:1},{'rewards.slotChance':20},{towers:{gatling:{levels:[1]}}},{stages:{1:{waves:{25:{hp:50}}}}},
       {rewards:{slotChance:'20'}},{rewards:{powerChance:101}},{rewards:{initialSlots:9}},
       {stars:{twoStarHealth:60,threeStarHealth:50}},{stars:{pointsPerStar:1.5}},
       {bosses:{queen:{speed:0}}},{enemies:{flash:{maxHp:NaN}}},{growth:{hp:Infinity}},
-      {towers:{gatling:{unlockWave:2},tank:{unlockWave:3}}}].map(settings=>({...doc,settings}))])
+      {towers:{gatling:{unlockWave:2},tank:{unlockWave:3},missile:{unlockWave:2},pulse:{unlockWave:2}}}].map(settings=>({...doc,settings}))])
     expect(()=>readBalanceDocument('A',input)).toThrow();
 });
 
@@ -113,10 +113,10 @@ test('enemy variants, level 4 inheritance, weapon stats, prices and unlocks are 
   const tank = config.towers.find(t=>t.type==='tank')!;
   expect(tank.levels[0].refund).toBe(84);
   expect(tank.levels[3]).toMatchObject({cost:0,refund:336,stats:{damage:87}});
-  const flame = config.towers.find(t=>t.type==='flame')!;
+  const flame = configuredLevel(6,values).towers.find(t=>t.type==='flame')!;
   expect(flame.levels[2].stats.weapon).toMatchObject({burn:{damage:9}});
   expect(flame.levels[3].stats.weapon).toMatchObject({burn:{damage:12}});
-  const laser = config.towers.find(t=>t.type==='laser')!;
+  const laser = configuredLevel(10,values).towers.find(t=>t.type==='laser')!;
   expect(laser.unlockWave).toBe(2);
   expect(laser.levels[0].stats.weapon).toMatchObject({rampTicks:9});
 });
@@ -150,8 +150,9 @@ test('legacy rail settings preserve valid overrides and use the new defaults on 
   expect(values).toEqual({'towers.railgun.levels.1.damage':93});
   for(const stage of stages){
     const tower=configuredLevel(stage,values).towers.find(t=>t.type==='railgun')!;
+    if(stage<8){expect(tower).toBeUndefined();continue;}
     expect(tower.levels[0].stats.damage).toBe(93);
-    expect(tower.levels.map(l=>l.stats.range)).toEqual([2,2.14,2.28,2.28]);
+    expect(tower.levels.map(l=>l.stats.range)).toEqual([2,2.14,2.28,2.736]);
     expect(tower.levels.every(l=>l.stats.weapon?.kind==='electric')).toBe(true);
   }
 });
@@ -160,7 +161,32 @@ test('legacy wave overrides follow retained encounters and migrate only once',()
   const values=readBalanceDocument('A',{schemaVersion:1,profileId:'A',settings:{stages:{
     5:{waves:{9:{hp:90},11:{hp:150}}},8:{money:700,waves:{19:{bossHp:115},38:{hp:130}}}
   }}});
-  expect(values).toEqual({'stages.5.waves.10.hp':150,'stages.8.money':700,
+  expect(values).toEqual({'stages.5.waves.9.hp':150,'stages.8.money':700,
     'stages.8.waves.19.bossHp':115,'stages.8.waves.30.hp':130});
   expect(readBalanceDocument('A',balanceDocument('A',values))).toEqual(values);
+});
+
+test('version 2 preserves finale and boss overrides when tracks change length',()=>{
+  const values=readBalanceDocument('A',{schemaVersion:2,profileId:'A',settings:{stages:{
+    5:{waves:{10:{hp:111},20:{speed:112},30:{bossHp:113}}},
+    9:{waves:{26:{hp:114},28:{hp:115},30:{hp:116}}},
+    15:{waves:{30:{armor:117}}}
+  }}});
+  expect(values).toEqual({'stages.5.waves.9.hp':111,'stages.5.waves.18.speed':112,
+    'stages.5.waves.27.bossHp':113,'stages.9.waves.23.hp':114,'stages.9.waves.25.hp':115,
+    'stages.9.waves.26.hp':116,'stages.15.waves.35.armor':117});
+  expect(readBalanceDocument('A',balanceDocument('A',values))).toEqual(values);
+});
+
+test('each superweapon inherits 120% range, including custom level 3 ranges',()=>{
+  const base=levels[15];
+  for(const tower of base.towers){
+    const [,,third,final]=tower.levels;
+    expect(final.stats.range).toBeCloseTo(third.stats.range*1.2,8);
+    const prefix='towers.'+tower.type+'.levels.';
+    const custom=configuredLevel(15,{[prefix+'3.range']:5,[prefix+'4.damage']:80});
+    expect(custom.towers.find(t=>t.type===tower.type)!.levels[3].stats.range).toBe(6);
+  }
+  const custom=configuredLevel(15,{'towers.tank.levels.3.range':5,'towers.tank.levels.4.range':7});
+  expect(custom.towers.find(t=>t.type==='tank')!.levels[3].stats.range).toBe(7);
 });

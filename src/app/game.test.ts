@@ -192,23 +192,27 @@ describe('app clock/event/lifecycle integration', () => {
     expect(stdEnemy!.position.x).toBeCloseTo(0.6375, 4);
     const body = standard.engine.scenes[0].meshes.find(m => m.name === 'body-1');
     // Built at tick 1: tick 2 is 1/30, tick 3 is 2/30. At alpha 0.75 -> 1.75 / 30.
-    const expectedBodyY = 0.68 - 0.22 * (1.75 / 30);
-    expect(body!.position.y).toBeCloseTo(expectedBodyY, 4);
+    expect(body!.isEnabled()).toBe(false);
+    const base = standard.engine.scenes[0].getMeshByName('build-base')!;
+    const t = (1.75 / 30) / .13;
+    const expectedWidth = .35 + .65 * t * t * (3 - 2 * t);
+    expect(base.scaling.x).toBeCloseTo(expectedWidth, 4);
 
     standard.game.setPaused(true);
     standard.frame(50);
     expect(stdEnemy!.position.x).toBeCloseTo(0.6375, 4);
-    expect(body!.position.y).toBeCloseTo(expectedBodyY, 4);
+    expect(base.scaling.x).toBeCloseTo(expectedWidth, 4);
 
     standard.game.setPaused(false);
     standard.frame(0);
     expect(stdEnemy!.position.x).toBeCloseTo(0.6375, 4);
-    expect(body!.position.y).toBeCloseTo(expectedBodyY, 4);
+    expect(base.scaling.x).toBeCloseTo(expectedWidth, 4);
 
     // Forward progression after unpause continues smoothly
     standard.frame(10); // 10ms + 25ms remainder = 35ms > SIM_DT (33.3ms) -> tick 4
     expect(standard.game.getState().snapshot.tick).toBe(4);
     expect(stdEnemy!.position.x).toBeGreaterThan(0.6375);
+    expect(base.scaling.x).toBeGreaterThan(expectedWidth);
 
     standard.game.dispose();
   });
